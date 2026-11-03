@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Times Tables Trainer</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f4f3ef;
+  --card: #fcfcfb;
+  --card-2: #f0efec;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #7a7873;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --border: rgba(11,11,11,0.10);
+  --accent: #2a78d6;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3eefc;
+  --good: #0ca30c;
+  --good-ink: #006300;
+  --good-soft: #e5f5e5;
+  --bad: #d03b3b;
+  --bad-ink: #b02a2a;
+  --bad-soft: #fbe9e9;
+  --lvl0: #ebeae5;
+  --lvl0-ink: #9a9891;
+  --lvl1: #b7d3f6;
+  --lvl1-ink: #0d366b;
+  --lvl2: #5598e7;
+  --lvl2-ink: #ffffff;
+  --lvl3: #104281;
+  --lvl3-ink: #ffffff;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --card: #1a1a19;
+    --card-2: #242423;
+    --ink: #f0efec;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --border: rgba(255,255,255,0.10);
+    --accent: #3987e5;
+    --accent-ink: #ffffff;
+    --accent-soft: #17283d;
+    --good: #0ca30c;
+    --good-ink: #3ec43e;
+    --good-soft: #142814;
+    --bad: #e66767;
+    --bad-ink: #f08a8a;
+    --bad-soft: #321a1a;
+    --lvl0: #2a2a28;
+    --lvl0-ink: #6f6d68;
+    --lvl1: #184f95;
+    --lvl1-ink: #e6f0fd;
+    --lvl2: #3987e5;
+    --lvl2-ink: #ffffff;
+    --lvl3: #9ec5f4;
+    --lvl3-ink: #0d366b;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --card: #1a1a19; --card-2: #242423; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10); --accent: #3987e5; --accent-ink: #ffffff;
+  --accent-soft: #17283d; --good: #0ca30c; --good-ink: #3ec43e; --good-soft: #142814; --bad: #e66767; --bad-ink: #f08a8a;
+  --bad-soft: #321a1a; --lvl0: #2a2a28; --lvl0-ink: #6f6d68; --lvl1: #184f95; --lvl1-ink: #e6f0fd; --lvl2: #3987e5;
+  --lvl2-ink: #ffffff; --lvl3: #9ec5f4; --lvl3-ink: #0d366b; --shadow: none;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 16px 48px; }
+
+/* Header */
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 0 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 20px; }
+.brand h1 { font-size: 19px; margin: 0; letter-spacing: -0.01em; }
+.brand .sub { font-size: 13px; color: var(--ink-2); margin: 0; line-height: 1.2; }
+nav.tabs { display: flex; gap: 4px; background: var(--card-2); padding: 4px; border-radius: 12px; }
+nav.tabs button {
+  border: 0; background: transparent; padding: 8px 14px; border-radius: 9px; cursor: pointer; font-weight: 550; color: var(--ink-2);
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+nav.tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.badge { background: var(--bad); color: #fff; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 0 7px; line-height: 19px; min-width: 19px; text-align: center; }
+.badge:empty, .badge[data-n="0"] { display: none; }
+
+/* Cards */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); margin-top: 16px; }
+.card h2 { font-size: 17px; margin: 0 0 4px; letter-spacing: -0.01em; }
+.card h3 { font-size: 15px; margin: 0 0 4px; }
+.card .lead { color: var(--ink-2); margin: 0 0 16px; font-size: 14.5px; }
+.hidden { display: none !important; }
+
+.banner { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.banner p { margin: 0; color: var(--ink-2); }
+.banner strong { color: var(--ink); }
+
+/* Stat tiles */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+.tile { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); }
+.tile .label { font-size: 13px; color: var(--ink-2); }
+.tile .value { font-size: 28px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; margin-top: 2px; }
+.tile .value small { font-size: 15px; color: var(--muted); font-weight: 500; }
+.tile .note { font-size: 12.5px; color: var(--muted); }
+
+/* Table picker */
+.picker { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; }
+.chip {
+  border: 1.5px solid var(--border); background: var(--card); border-radius: 12px; height: 52px; cursor: pointer;
+  font-weight: 650; font-size: 18px; display: grid; place-items: center; position: relative; transition: background .12s, border-color .12s;
+}
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip .mini { position: absolute; left: 6px; right: 6px; bottom: 5px; height: 3px; border-radius: 2px; background: var(--grid); overflow: hidden; }
+.chip .mini i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.chip[aria-pressed="true"] .mini { background: rgba(255,255,255,.3); }
+.chip[aria-pressed="true"] .mini i { background: #fff; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row.space { justify-content: space-between; }
+.quick { margin-top: 12px; }
+.seg { display: inline-flex; background: var(--card-2); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 550; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.field-label { font-size: 14px; font-weight: 600; margin: 20px 0 8px; display: block; }
+
+.btn {
+  border: 1px solid var(--border); background: var(--card); border-radius: 10px; padding: 9px 16px; cursor: pointer; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+}
+.btn:hover { background: var(--card-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.07); }
+.btn.big { padding: 13px 26px; font-size: 17px; border-radius: 12px; }
+.btn.small { padding: 5px 11px; font-size: 14px; }
+.btn.danger { color: var(--bad-ink); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; align-items: center; }
+.hint-text { font-size: 13.5px; color: var(--muted); }
+
+/* Quiz */
+.quiz-top { display: flex; align-items: center; gap: 14px; }
+.progress { flex: 1; height: 8px; background: var(--card-2); border-radius: 99px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .25s; }
+.quiz-count { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stage { text-align: center; padding: 36px 0 12px; }
+.tag { display: inline-block; font-size: 12.5px; font-weight: 650; color: var(--bad-ink); background: var(--bad-soft); padding: 2px 10px; border-radius: 99px; margin-bottom: 10px; }
+.question { font-size: clamp(48px, 13vw, 88px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.answer-box { margin-top: 22px; display: flex; justify-content: center; gap: 10px; }
+#answer {
+  width: 180px; font-size: 40px; font-weight: 650; text-align: center; padding: 8px 12px; border-radius: 14px;
+  border: 2px solid var(--axis); background: var(--card); outline: none; font-variant-numeric: tabular-nums;
+}
+#answer:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+#answer.good { border-color: var(--good); background: var(--good-soft); }
+#answer.bad { border-color: var(--bad); }
+.feedback { min-height: 92px; margin-top: 18px; font-size: 17px; }
+@media (pointer: coarse) { .feedback { min-height: 0; } .feedback:not(:empty) { margin-bottom: 4px; } #checkBtn { display: none; } }
+.fb-good { color: var(--good-ink); font-weight: 650; display: inline-flex; align-items: center; gap: 8px; }
+.fb-bad { display: inline-block; text-align: left; background: var(--bad-soft); border-radius: 12px; padding: 12px 16px; max-width: 520px; }
+.fb-bad .line1 { font-weight: 650; color: var(--bad-ink); display: flex; align-items: center; gap: 8px; }
+.fb-bad .line2 { margin-top: 4px; color: var(--ink); }
+.fb-bad .tip { margin-top: 6px; color: var(--ink-2); font-size: 15px; }
+.icon { width: 20px; height: 20px; flex: none; }
+.shake { animation: shake .35s; }
+@keyframes shake { 20%,60% { transform: translateX(-6px);} 40%,80% { transform: translateX(6px);} }
+.timer-dot { font-size: 13px; color: var(--muted); }
+
+/* Keypad (shown on touch devices) */
+.keypad { display: none; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 300px; margin: 18px auto 0; }
+.keypad button { height: 54px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-2); font-size: 22px; font-weight: 600; cursor: pointer; }
+.keypad button.go { background: var(--accent); color: #fff; border-color: var(--accent); }
+@media (pointer: coarse) { .keypad { display: grid; } }
+
+/* Summary */
+.score-hero { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.score-hero .big { font-size: 56px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+.score-hero .of { font-size: 20px; color: var(--ink-2); }
+.delta { font-size: 14px; font-weight: 600; padding: 2px 10px; border-radius: 99px; }
+.delta.up { color: var(--good-ink); background: var(--good-soft); }
+.delta.down { color: var(--bad-ink); background: var(--bad-soft); }
+.delta.flat { color: var(--ink-2); background: var(--card-2); }
+.mistake-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.mistake-list li { background: var(--card-2); border-radius: 10px; padding: 8px 12px; font-variant-numeric: tabular-nums; }
+.mistake-list li b { font-size: 17px; }
+.mistake-list li span { display: block; font-size: 13px; color: var(--muted); }
+
+/* Progress: grid */
+.mgrid { display: grid; grid-template-columns: 34px repeat(10, minmax(0, 1fr)); gap: 4px; max-width: 620px; }
+.mgrid .hd { font-size: 13px; color: var(--muted); display: grid; place-items: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mcell {
+  aspect-ratio: 1 / 1; border-radius: 6px; display: grid; place-items: center; font-size: 13px; font-weight: 600; position: relative;
+  font-variant-numeric: tabular-nums; cursor: default; outline-offset: 2px;
+}
+.mcell.l0 { background: var(--lvl0); color: var(--lvl0-ink); }
+.mcell.l1 { background: var(--lvl1); color: var(--lvl1-ink); }
+.mcell.l2 { background: var(--lvl2); color: var(--lvl2-ink); }
+.mcell.l3 { background: var(--lvl3); color: var(--lvl3-ink); }
+.mcell .flag { position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 2px var(--card); }
+.mcell:hover, .mcell:focus-visible { outline: 2px solid var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 13.5px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.sw.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); }
+
+/* Bars */
+.bars { display: grid; grid-template-columns: 70px 1fr 48px; gap: 8px 10px; align-items: center; font-size: 14px; }
+.bars .bl { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bars .track { height: 14px; position: relative; border-bottom: 1px solid var(--axis); }
+.bars .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 0 4px 4px 0; min-width: 0; }
+.bars .bv { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+.bars .row-hit { display: contents; }
+
+/* Charts */
+.chart { width: 100%; position: relative; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.empty { color: var(--muted); font-size: 14.5px; padding: 26px 0; text-align: center; background: var(--card-2); border-radius: 12px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.two > .card { margin-top: 0; }
+.mt16 { margin-top: 16px; }
+
+/* Tooltip */
+#tip {
+  position: fixed; z-index: 50; pointer-events: none; background: var(--card); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 11px; font-size: 13.5px; box-shadow: 0 6px 20px rgba(0,0,0,.14); max-width: 240px; line-height: 1.4;
+  opacity: 0; transition: opacity .08s;
+}
+#tip.on { opacity: 1; }
+#tip b { font-size: 14.5px; }
+#tip .m { color: var(--ink-2); }
+
+/* History table */
+table.hist { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.hist th { text-align: left; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--axis); padding: 6px 8px; font-size: 13px; }
+table.hist td { border-bottom: 1px solid var(--grid); padding: 7px 8px; font-variant-numeric: tabular-nums; }
+table.hist td.num, table.hist th.num { text-align: right; }
+.tablewrap { overflow-x: auto; }
+.pill { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; background: var(--card-2); color: var(--ink-2); }
+.pill.fix { background: var(--bad-soft); color: var(--bad-ink); }
+
+input[type="text"].name { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--axis); background: var(--card); min-width: 220px; }
+input[type="text"].name:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.warn { background: var(--bad-soft); color: var(--bad-ink); border-radius: 12px; padding: 10px 14px; margin-top: 16px; font-size: 14.5px; }
+
+@media (max-width: 720px) {
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .two { grid-template-columns: 1fr; }
+  .picker { grid-template-columns: repeat(5, 1fr); }
+  nav.tabs { width: 100%; }
+  nav.tabs button { flex: 1; justify-content: center; padding: 8px 6px; }
+  .mcell { font-size: 11px; border-radius: 4px; }
+  .mcell .flag { width: 6px; height: 6px; top: 2px; right: 2px; box-shadow: 0 0 0 1.5px var(--card); }
+  .mgrid { gap: 3px; grid-template-columns: 26px repeat(10, minmax(0, 1fr)); }
+  .card { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top" id="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">×</div>
+      <div>
+        <h1>Times Tables Trainer</h1>
+        <p class="sub" id="greeting">Tables 1 to 10</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="practice" aria-selected="true">Practise</button>
+      <button role="tab" data-tab="fix" aria-selected="false">Fix mistakes <span class="badge" id="fixBadge"></span></button>
+      <button role="tab" data-tab="progress" aria-selected="false">Progress</button>
+    </nav>
+  </header>
+
+  <div id="storageWarn" class="warn hidden">This browser is not letting the page save, so progress will be lost when you close it. Try opening the file in Chrome, Edge or Firefox in a normal (not private) window.</div>
+
+  <!-- PRACTISE -->
+  <section id="view-practice">
+    <div class="tiles" id="homeTiles"></div>
+
+    <div class="card banner hidden" id="fixNudge">
+      <p><strong id="fixNudgeText"></strong><br><span>Clearing them is the quickest way to improve.</span></p>
+      <button class="btn" data-goto="fix">Fix them now</button>
+    </div>
+
+    <div class="card">
+      <h2>Start a practice round</h2>
+      <p class="lead">Pick the tables you want. Questions you find hard come up more often. The little bar under each number shows how much of that table you've mastered.</p>
+      <div class="picker" id="picker"></div>
+      <div class="row quick">
+        <button class="btn small" id="pickAll">All tables</button>
+        <button class="btn small" id="pickHard">My hardest tables</button>
+        <button class="btn small" id="pickNone">Clear</button>
+      </div>
+
+      <span class="field-label">How many questions?</span>
+      <div class="seg" id="lengthSeg">
+        <button data-len="10" aria-pressed="false">10</button>
+        <button data-len="20" aria-pressed="true">20</button>
+        <button data-len="30" aria-pressed="false">30</button>
+        <button data-len="50" aria-pressed="false">50</button>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary big" id="startBtn">Start</button>
+        <span class="hint-text" id="startHint"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIX -->
+  <section id="view-fix" class="hidden">
+    <div class="card">
+      <h2>Fix my mistakes</h2>
+      <p class="lead">Every question you get wrong goes on this list. Answer it correctly <strong>twice</strong> (here or in normal practice) and it comes off.</p>
+      <div id="fixBody"></div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="view-progress" class="hidden">
+    <div class="tiles" id="progTiles"></div>
+
+    <div class="card">
+      <h2>Your times table grid</h2>
+      <p class="lead">Each square is one question (row × column), coloured by how well you know it. Hover over or tap a square to see details.</p>
+      <div class="mgrid" id="mgrid" role="grid" aria-label="Mastery of each multiplication fact"></div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--lvl0)"></i>Not tried yet</span>
+        <span><i class="sw" style="background:var(--lvl1)"></i>Needs work</span>
+        <span><i class="sw" style="background:var(--lvl2)"></i>Getting there</span>
+        <span><i class="sw" style="background:var(--lvl3)"></i>Mastered</span>
+        <span><i class="sw dot"></i>On your mistakes list</span>
+      </div>
+      <p class="hint-text" style="margin:10px 0 0">Mastered = right the last 3 times in a row, answering in 5 seconds or less on average.</p>
+    </div>
+
+    <div class="card">
+      <h2>Score over time</h2>
+      <p class="lead">Percentage right first time in each round (last 30 rounds).</p>
+      <div class="chart" id="accChart"></div>
+    </div>
+
+    <div class="two mt16">
+      <div class="card">
+        <h2>Speed over time</h2>
+        <p class="lead">Average seconds per question. Lower is faster.</p>
+        <div class="chart" id="speedChart"></div>
+      </div>
+      <div class="card">
+        <h2>Mastered per table</h2>
+        <p class="lead">Out of 10 questions in each table.</p>
+        <div class="bars" id="tableBars"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recent rounds</h2>
+      <div class="tablewrap" id="histWrap"></div>
+    </div>
+
+    <div class="card">
+      <h2>Settings</h2>
+      <p class="lead">Progress is saved in this browser on this device. Use <em>Save a backup</em> to move it to another computer or to show your teacher.</p>
+      <div class="row">
+        <label for="nameInput" style="font-weight:600;font-size:14px">Your name</label>
+        <input type="text" class="name" id="nameInput" placeholder="Type your first name" maxlength="30" autocomplete="off">
+      </div>
+      <div class="actions">
+        <button class="btn" id="exportBtn">Save a backup</button>
+        <button class="btn" id="importBtn">Load a backup</button>
+        <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+        <button class="btn danger" id="resetBtn">Delete all progress</button>
+      </div>
+      <p class="hint-text" id="settingsMsg" style="margin:10px 0 0"></p>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="view-quiz" class="hidden">
+    <div class="card">
+      <div class="quiz-top">
+        <button class="btn small" id="quitBtn" title="Stop this round">Stop</button>
+        <div class="progress" aria-hidden="true"><i id="qbar"></i></div>
+        <span class="quiz-count" id="qcount"></span>
+      </div>
+      <div class="stage">
+        <div id="qtag"></div>
+        <div class="question" id="qtext" aria-live="polite"></div>
+        <form class="answer-box" id="answerForm" autocomplete="off">
+          <input id="answer" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Your answer" autocomplete="off">
+          <button class="btn primary big" type="submit" id="checkBtn">Check</button>
+        </form>
+        <div class="feedback" id="feedback" aria-live="assertive"></div>
+        <div class="keypad" id="keypad"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section id="view-summary" class="hidden">
+    <div class="card" id="summaryCard"></div>
+  </section>
+</div>
+
+<div id="tip" role="tooltip"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ---------- storage ---------- */
+const STORE = 'timesTablesTrainer.v1';
+const TABLES = [1,2,3,4,5,6,7,8,9,10];
+const MULTS  = [1,2,3,4,5,6,7,8,9,10];
+const MASTER_MS = 5000;   // average answer time needed for "mastered"
+const CLEAR_AFTER = 2;    // correct answers needed to clear a mistake
+
+let storageOK = true;
+function blank() { return { name: '', facts: {}, mistakes: {}, sessions: [], prefs: { tables: [6,7,8], length: 20 }, created: Date.now() }; }
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE);
+    if (raw) {
+      const d = JSON.parse(raw);
+      const b = blank();
+      return Object.assign(b, d, { prefs: Object.assign(b.prefs, d.prefs || {}) });
+    }
+  } catch (e) { storageOK = false; }
+  return blank();
+}
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(state)); }
+  catch (e) { storageOK = false; $('#storageWarn').classList.remove('hidden'); }
+}
+let state = load();
+try { localStorage.setItem(STORE + '.test', '1'); localStorage.removeItem(STORE + '.test'); } catch (e) { storageOK = false; }
+
+/* ---------- helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const key = (a, b) => a + 'x' + b;
+const parseKey = k => k.split('x').map(Number);
+const sum = arr => arr.reduce((x, y) => x + y, 0);
+const avg = arr => arr.length ? sum(arr) / arr.length : null;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const secs = ms => (ms / 1000).toFixed(1) + 's';
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function dayKey(t) { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function fmtDate(t, withTime) {
+  const d = new Date(t);
+  const s = d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return withTime ? s + ', ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : s;
+}
+function daysAgo(t) {
+  const a = new Date(); a.setHours(0,0,0,0);
+  const b = new Date(t); b.setHours(0,0,0,0);
+  const n = Math.round((a - b) / 86400000);
+  return n === 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago';
+}
+const ICON_OK = '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--good)"/><path d="M6 10.4l2.6 2.6L14.2 7.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_X  = '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--bad)"/><path d="M7 7l6 6M13 7l-6 6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+
+/* ---------- fact stats ---------- */
+function fact(k) { return state.facts[k] || (state.facts[k] = { n: 0, c: 0, rec: [], ms: [], last: 0 }); }
+function record(k, ok, ms) {
+  const f = fact(k);
+  f.n++; if (ok) f.c++;
+  f.rec.push(ok ? 1 : 0); if (f.rec.length > 6) f.rec.shift();
+  if (ok) { f.ms.push(Math.min(ms, 30000)); if (f.ms.length > 5) f.ms.shift(); }
+  f.last = Date.now();
+  if (ok) {
+    if (state.mistakes[k]) { state.mistakes[k]--; if (state.mistakes[k] <= 0) delete state.mistakes[k]; }
+  } else {
+    state.mistakes[k] = CLEAR_AFTER;
+  }
+}
+// 0 not tried, 1 needs work, 2 getting there, 3 mastered
+function level(k) {
+  const f = state.facts[k];
+  if (!f || !f.n) return 0;
+  if (state.mistakes[k]) return 1;
+  const last3 = f.rec.slice(-3);
+  const t = avg(f.ms.slice(-3));
+  if (last3.length >= 3 && last3.every(Boolean) && t !== null && t <= MASTER_MS) return 3;
+  if (avg(f.rec) < 0.6) return 1;
+  return 2;
+}
+const LEVEL_NAME = ['Not tried yet', 'Needs work', 'Getting there', 'Mastered'];
+function masteredCount(tables) {
+  let n = 0;
+  (tables || TABLES).forEach(a => MULTS.forEach(b => { if (level(key(a, b)) === 3) n++; }));
+  return n;
+}
+function tableScore(a) { // 0..1 progress for a table: weighted by level
+  return sum(MULTS.map(b => [0, 0.15, 0.55, 1][level(key(a, b))])) / MULTS.length;
+}
+function dayStreak() {
+  const days = new Set(state.sessions.map(s => dayKey(s.t)));
+  if (!days.size) return 0;
+  const d = new Date();
+  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1); // streak still alive if practised yesterday
+  let n = 0;
+  while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+/* ---------- hints ---------- */
+// Explain using whichever factor has the easiest strategy.
+const EASE = [1, 10, 2, 5, 4, 3, 9, 6, 8, 7];
+function hint(a, b) {
+  let t = a, n = b;
+  if (EASE.indexOf(b) < EASE.indexOf(a)) { t = b; n = a; }
+  const r = t * n;
+  switch (t) {
+    case 1:  return `1 × ${n}: one lot of ${n} is just ${n}.`;
+    case 10: return `10 × ${n}: put a zero on the end of ${n} → ${r}.`;
+    case 2:  return `2 × ${n} is double ${n}: ${n} + ${n} = ${r}.`;
+    case 5:  return `5 × ${n} is half of 10 × ${n}: half of ${10 * n} is ${r}.`;
+    case 4:  return `4 × ${n} is double, then double again: ${n} → ${2 * n} → ${r}.`;
+    case 3:  return `3 × ${n} = 2 × ${n} + ${n} = ${2 * n} + ${n} = ${r}.`;
+    case 9:  return `9 × ${n} = 10 × ${n} − ${n} = ${10 * n} − ${n} = ${r}.`;
+    case 6:  return `6 × ${n} = 5 × ${n} + ${n} = ${5 * n} + ${n} = ${r}.`;
+    case 8:  return `8 × ${n} is double three times: ${n} → ${2 * n} → ${4 * n} → ${r}.`;
+    case 7:  return `7 × ${n} = 5 × ${n} + 2 × ${n} = ${5 * n} + ${2 * n} = ${r}.`;
+  }
+  return '';
+}
+
+/* ---------- navigation ---------- */
+let currentTab = 'practice';
+function showTab(tab) {
+  currentTab = tab;
+  $$('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  ['practice', 'fix', 'progress', 'quiz', 'summary'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== tab));
+  $('nav.tabs').classList.toggle('hidden', tab === 'quiz');
+  if (tab === 'practice') renderPractice();
+  if (tab === 'fix') renderFix();
+  if (tab === 'progress') renderProgress();
+  updateHeader();
+  window.scrollTo(0, 0);
+}
+$$('nav.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) showTab(g.dataset.goto); });
+
+function updateHeader() {
+  const n = Object.keys(state.mistakes).length;
+  const badge = $('#fixBadge');
+  badge.textContent = n ? String(n) : '';
+  badge.dataset.n = n;
+  const name = state.name.trim();
+  let sub = name ? `Hi ${esc(name)}!` : 'Tables 1 to 10';
+  if (state.sessions.length) sub += ' · Last practised ' + daysAgo(state.sessions[state.sessions.length - 1].t);
+  $('#greeting').innerHTML = sub;
+}
+
+/* ---------- tiles ---------- */
+function tile(label, value, note) {
+  return `<div class="tile"><div class="label">${label}</div><div class="value">${value}</div>${note ? `<div class="note">${note}</div>` : ''}</div>`;
+}
+function tilesHTML() {
+  const m = masteredCount();
+  const last = state.sessions[state.sessions.length - 1];
+  const streak = dayStreak();
+  const mist = Object.keys(state.mistakes).length;
+  return tile('Facts mastered', `${m}<small> / 100</small>`, m === 100 ? 'Every single one!' : `${100 - m} to go`) +
+    tile('Last score', last ? Math.round(100 * last.correct / last.asked) + '%' : '–', last ? `${last.correct} of ${last.asked}, ${daysAgo(last.t)}` : 'No rounds yet') +
+    tile('Day streak', streak + (streak === 1 ? '<small> day</small>' : '<small> days</small>'), streak ? 'Practise today to keep it going' : 'Practise today to start one') +
+    tile('Mistakes to fix', mist, mist ? 'See the Fix mistakes tab' : 'All clear');
+}
+
+/* ---------- practice setup ---------- */
+let selTables = new Set(state.prefs.tables);
+let selLength = state.prefs.length;
+
+function renderPractice() {
+  $('#homeTiles').innerHTML = tilesHTML();
+  const mist = Object.keys(state.mistakes).length;
+  $('#fixNudge').classList.toggle('hidden', mist === 0);
+  $('#fixNudgeText').textContent = `You have ${mist} mistake${mist === 1 ? '' : 's'} waiting to be fixed.`;
+  $('#picker').innerHTML = TABLES.map(t =>
+    `<button class="chip" data-t="${t}" aria-pressed="${selTables.has(t)}" aria-label="${t} times table, ${Math.round(tableScore(t) * 100)}% progress">${t}<span class="mini"><i style="width:${Math.round(tableScore(t) * 100)}%"></i></span></button>`
+  ).join('');
+  $$('#lengthSeg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.len === selLength)));
+  updateStart();
+}
+function updateStart() {
+  const n = selTables.size;
+  $('#startBtn').disabled = n === 0;
+  $('#startHint').textContent = n === 0 ? 'Choose at least one table.' :
+    `${selLength} questions from the ${[...selTables].sort((a, b) => a - b).join(', ')} times table${n > 1 ? 's' : ''}.`;
+  state.prefs.tables = [...selTables];
+  state.prefs.length = selLength;
+  save();
+}
+$('#picker').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const t = +c.dataset.t;
+  selTables.has(t) ? selTables.delete(t) : selTables.add(t);
+  c.setAttribute('aria-pressed', String(selTables.has(t)));
+  updateStart();
+});
+$('#pickAll').onclick = () => { selTables = new Set(TABLES); renderPractice(); };
+$('#pickNone').onclick = () => { selTables = new Set(); renderPractice(); };
+$('#pickHard').onclick = () => {
+  const tried = TABLES.filter(t => MULTS.some(b => level(key(t, b)) > 0));
+  let pick;
+  if (tried.length < 3) pick = [6, 7, 8];
+  else pick = tried.slice().sort((a, b) => tableScore(a) - tableScore(b)).slice(0, 3);
+  selTables = new Set(pick); renderPractice();
+};
+$('#lengthSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  selLength = +b.dataset.len; renderPractice();
+});
+$('#startBtn').onclick = () => startQuiz({ mode: 'practice', tables: [...selTables].sort((a, b) => a - b), length: selLength });
+
+/* ---------- fix tab ---------- */
+function renderFix() {
+  const keys = Object.keys(state.mistakes).sort((x, y) => { const [a, b] = parseKey(x), [c, d] = parseKey(y); return a - c || b - d; });
+  if (!keys.length) {
+    $('#fixBody').innerHTML = `<div class="empty">${ICON_OK.replace('class="icon"', 'class="icon" style="vertical-align:-4px;margin-right:6px"')}No mistakes to fix. Nice work! Do a practice round to keep going.</div>
+      <div class="actions"><button class="btn primary" data-goto="practice">Go to practice</button></div>`;
+    return;
+  }
+  $('#fixBody').innerHTML =
+    `<ul class="mistake-list">${keys.map(k => {
+      const [a, b] = parseKey(k);
+      const need = state.mistakes[k];
+      return `<li><b>${a} × ${b}</b><span>${need} more correct answer${need === 1 ? '' : 's'} to clear</span></li>`;
+    }).join('')}</ul>
+    <div class="actions"><button class="btn primary big" id="fixStart">Fix ${keys.length} mistake${keys.length === 1 ? '' : 's'}</button>
+    <span class="hint-text">Tip: say the answer out loud before you type it.</span></div>`;
+  $('#fixStart').onclick = () => startQuiz({ mode: 'fix', keys });
+}
+
+/* ---------- quiz engine ---------- */
+let quiz = null;
+
+function startQuiz(opts) {
+  quiz = {
+    mode: opts.mode,
+    tables: opts.tables || [...new Set(opts.keys.map(k => parseKey(k)[0]))].sort((a, b) => a - b),
+    length: opts.mode === 'fix' ? opts.keys.length : opts.length,
+    fixQueue: opts.mode === 'fix' ? shuffle(opts.keys) : [],
+    retries: [],          // {k, due}
+    retryCount: {},       // k -> times re-asked this round
+    seenCount: {},        // k -> times asked this round
+    step: 0, asked: 0, correct: 0, times: [],
+    wrong: [],            // {k, given}
+    startMastered: masteredCount(),
+    start: Date.now(),
+    cur: null, phase: 'answer', lastKey: null, busy: false
+  };
+  showTab('quiz');
+  buildKeypad();
+  nextQuestion();
+}
+
+function pickFresh() {
+  if (quiz.mode === 'fix') return quiz.fixQueue.shift() || null;
+  if (quiz.asked >= quiz.length) return null;
+  const pending = new Set(quiz.retries.map(r => r.k));
+  const pool = [];
+  quiz.tables.forEach(a => MULTS.forEach(b => {
+    const k = key(a, b);
+    if (k === quiz.lastKey || pending.has(k)) return;
+    const lv = level(k);
+    let w = [3, 6, 2.5, 0.7][lv];
+    const f = state.facts[k];
+    if (f && f.ms.length && avg(f.ms) > MASTER_MS) w += 1.5;   // slow facts come up more
+    if (state.mistakes[k]) w += 2;
+    w /= 1 + 2 * (quiz.seenCount[k] || 0);                    // spread questions out within a round
+    pool.push([k, w]);
+  }));
+  if (!pool.length) return null;
+  let r = Math.random() * sum(pool.map(p => p[1]));
+  for (const [k, w] of pool) { if ((r -= w) <= 0) return k; }
+  return pool[pool.length - 1][0];
+}
+
+function nextQuestion() {
+  quiz.step++;
+  let item = null;
+  const dueIdx = quiz.retries.findIndex(r => r.due <= quiz.step);
+  if (dueIdx >= 0) { const r = quiz.retries.splice(dueIdx, 1)[0]; item = { k: r.k, retry: true, again: !!r.again }; }
+  else {
+    const k = pickFresh();
+    if (k) item = { k, retry: false };
+    else if (quiz.retries.length) { quiz.retries.sort((x, y) => x.due - y.due); const r = quiz.retries.shift(); item = { k: r.k, retry: true, again: !!r.again }; }
+  }
+  if (!item) return finishQuiz();
+
+  const [a, b] = parseKey(item.k);
+  const swap = a !== b && Math.random() < 0.5;
+  quiz.cur = Object.assign(item, { a, b, x: swap ? b : a, y: swap ? a : b });
+  quiz.seenCount[item.k] = (quiz.seenCount[item.k] || 0) + 1;
+  quiz.lastKey = item.k;
+  quiz.phase = 'answer';
+  quiz.busy = false;
+
+  $('#qtag').innerHTML = item.again ? '<span class="tag">Once more to clear it</span>' : item.retry ? '<span class="tag">Second chance</span>' : '';
+  $('#qtext').textContent = `${quiz.cur.x} × ${quiz.cur.y}`;
+  $('#feedback').innerHTML = '';
+  const inp = $('#answer');
+  inp.value = ''; inp.className = ''; inp.disabled = false;
+  $('#checkBtn').textContent = 'Check';
+  updateQuizBar();
+  focusAnswer();
+  quiz.shownAt = performance.now();
+}
+function focusAnswer() { if (!matchMedia('(pointer: coarse)').matches) $('#answer').focus(); }
+function updateQuizBar() {
+  const done = quiz.asked, total = quiz.length;
+  $('#qbar').style.width = Math.min(100, 100 * done / total) + '%';
+  $('#qcount').textContent = `${Math.min(done + (quiz.cur && !quiz.cur.retry && quiz.phase === 'answer' && !quiz.busy ? 1 : 0), total)} of ${total}` + (quiz.retries.length ? ` · ${quiz.retries.length} to retry` : '');
+}
+
+function submit() {
+  if (!quiz || quiz.busy) return;
+  const inp = $('#answer');
+  const raw = inp.value.trim();
+  if (raw === '' || !/^\d+$/.test(raw)) { shake(inp); return; }
+  const given = +raw;
+  const q = quiz.cur, product = q.a * q.b;
+
+  if (quiz.phase === 'answer') {
+    const ms = performance.now() - quiz.shownAt;
+    const ok = given === product;
+    record(q.k, ok, ms);
+    if (!q.retry) { quiz.asked++; quiz.times.push(Math.min(ms, 30000)); if (ok) quiz.correct++; }
+    save();
+    if (ok) {
+      quiz.busy = true;
+      inp.className = 'good'; inp.disabled = true;
+      // In a fix round, ask it again a few questions later so the mistake can be cleared in one go
+      if (quiz.mode === 'fix' && state.mistakes[q.k] && !quiz.retries.some(r => r.k === q.k)) quiz.retries.push({ k: q.k, due: quiz.step + 4, again: true });
+      const praise = ms < 2500 ? 'Correct, and fast!' : ms < MASTER_MS ? 'Correct!' : 'Correct, now try to get it quicker.';
+      $('#feedback').innerHTML = `<span class="fb-good">${ICON_OK}${praise}</span>`;
+      updateQuizBar();
+      setTimeout(nextQuestion, ms < MASTER_MS ? 650 : 1100);
+    } else {
+      if (!q.retry) quiz.wrong.push({ k: q.k, x: q.x, y: q.y, given });
+      const rc = quiz.retryCount[q.k] || 0;
+      if (rc < 2) { quiz.retryCount[q.k] = rc + 1; quiz.retries.push({ k: q.k, due: quiz.step + 3 }); }
+      quiz.phase = 'correct';
+      inp.className = 'bad';
+      inp.value = '';
+      $('#checkBtn').textContent = 'Continue';
+      $('#feedback').innerHTML =
+        `<div class="fb-bad"><div class="line1">${ICON_X}Not quite. You typed ${given}.</div>
+         <div class="line2">${q.x} × ${q.y} = <b>${product}</b>. Type <b>${product}</b> to continue.</div>
+         <div class="tip">How to work it out: ${hint(q.a, q.b)}</div></div>`;
+      updateQuizBar();
+      focusAnswer();
+    }
+  } else {
+    if (given === product) { quiz.busy = true; inp.className = 'good'; setTimeout(nextQuestion, 350); }
+    else { inp.value = ''; shake(inp); }
+  }
+}
+function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+$('#answerForm').addEventListener('submit', e => { e.preventDefault(); submit(); });
+$('#answer').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3); });
+
+function buildKeypad() {
+  const kp = $('#keypad');
+  if (matchMedia('(pointer: coarse)').matches) $('#answer').readOnly = true; // use the on-screen keypad, not the phone keyboard
+  if (kp.childElementCount) return;
+  kp.innerHTML = ['1','2','3','4','5','6','7','8','9','⌫','0','OK'].map(k =>
+    `<button type="button" data-k="${k}" class="${k === 'OK' ? 'go' : ''}" aria-label="${k === '⌫' ? 'Delete' : k === 'OK' ? 'Check' : k}">${k}</button>`).join('');
+  kp.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !quiz || quiz.busy) return;
+    const inp = $('#answer'), k = b.dataset.k;
+    if (k === 'OK') submit();
+    else if (k === '⌫') inp.value = inp.value.slice(0, -1);
+    else if (inp.value.length < 3) inp.value += k;
+  });
+}
+
+$('#quitBtn').onclick = () => {
+  if (!quiz) return;
+  if (quiz.asked === 0) { quiz = null; showTab('practice'); return; }
+  if (confirm('Stop this round? The questions you have answered so far will still be saved.')) finishQuiz();
+};
+
+function finishQuiz() {
+  const q = quiz; quiz = null;
+  if (q.asked === 0) { showTab(q.mode === 'fix' ? 'fix' : 'practice'); return; }
+  const prev = [...state.sessions].reverse().find(s => s.mode === q.mode);
+  const session = {
+    t: Date.now(), mode: q.mode, tables: q.tables, asked: q.asked, correct: q.correct,
+    avgMs: Math.round(avg(q.times)), durMs: Date.now() - q.start, wrong: q.wrong.map(w => w.k)
+  };
+  state.sessions.push(session);
+  if (state.sessions.length > 500) state.sessions.shift();
+  save();
+
+  const pct = Math.round(100 * q.correct / q.asked);
+  let deltaHTML = '';
+  if (prev) {
+    const d = pct - Math.round(100 * prev.correct / prev.asked);
+    deltaHTML = d > 0 ? `<span class="delta up">▲ ${d}% better than last time</span>` :
+                d < 0 ? `<span class="delta down">▼ ${-d}% lower than last time</span>` :
+                        `<span class="delta flat">Same as last time</span>`;
+  }
+  const gained = masteredCount() - q.startMastered;
+  const mistLeft = Object.keys(state.mistakes).length;
+  const msg = pct === 100 ? 'Perfect round!' : pct >= 90 ? 'Excellent work.' : pct >= 75 ? 'Good effort, keep going.' : pct >= 50 ? 'Getting there. Practice makes this easier.' : 'Tough round. Fixing your mistakes will help a lot.';
+
+  $('#summaryCard').innerHTML = `
+    <h2>${q.mode === 'fix' ? 'Mistake fixing done' : 'Round complete'}</h2>
+    <p class="lead">${msg}</p>
+    <div class="score-hero"><span class="big">${pct}%</span><span class="of">${q.correct} of ${q.asked} right first time</span>${deltaHTML}</div>
+    <div class="tiles">
+      ${tile('Average speed', secs(session.avgMs), 'per question')}
+      ${tile('Time taken', session.durMs < 60000 ? Math.round(session.durMs / 1000) + '<small> sec</small>' : Math.round(session.durMs / 60000) + '<small> min</small>', '')}
+      ${tile('Newly mastered', (gained > 0 ? '+' : '') + gained, `${masteredCount()} of 100 in total`)}
+      ${tile('Mistakes to fix', mistLeft, mistLeft ? 'across all rounds' : 'All clear!')}
+    </div>
+    ${q.wrong.length ? `<h3 style="margin-top:20px">Your mistakes this round</h3>
+      <ul class="mistake-list">${q.wrong.map(w => { return `<li><b>${w.x} × ${w.y} = ${w.x * w.y}</b><span>You said ${w.given}</span></li>`; }).join('')}</ul>` : ''}
+    <div class="actions">
+      ${mistLeft ? `<button class="btn primary" id="sumFix">Fix my mistakes (${mistLeft})</button>` : ''}
+      <button class="btn ${mistLeft ? '' : 'primary'}" id="sumAgain">${q.mode === 'fix' ? 'Back to practice' : 'Practise again'}</button>
+      <button class="btn" data-goto="progress">See my progress</button>
+    </div>`;
+  showTab('summary');
+  const f = $('#sumFix'); if (f) f.onclick = () => startQuiz({ mode: 'fix', keys: Object.keys(state.mistakes) });
+  $('#sumAgain').onclick = () => q.mode === 'fix' ? showTab('practice') : startQuiz({ mode: 'practice', tables: q.tables, length: q.length });
+}
+
+/* ---------- tooltip ---------- */
+const tipEl = $('#tip');
+function showTip(html, x, y) {
+  tipEl.innerHTML = html; tipEl.classList.add('on');
+  const r = tipEl.getBoundingClientRect();
+  let left = x + 14, top = y + 14;
+  if (left + r.width > innerWidth - 8) left = x - r.width - 14;
+  if (top + r.height > innerHeight - 8) top = y - r.height - 14;
+  tipEl.style.left = Math.max(8, left) + 'px'; tipEl.style.top = Math.max(8, top) + 'px';
+}
+function hideTip() { tipEl.classList.remove('on'); }
+window.addEventListener('scroll', hideTip, { passive: true });
+
+/* ---------- progress ---------- */
+function renderProgress() {
+  const tot = sum(state.sessions.map(s => s.asked));
+  const totC = sum(state.sessions.map(s => s.correct));
+  const mins = Math.round(sum(state.sessions.map(s => s.durMs || 0)) / 60000);
+  $('#progTiles').innerHTML =
+    tile('Facts mastered', `${masteredCount()}<small> / 100</small>`, '') +
+    tile('Rounds played', state.sessions.length, mins ? `${mins} min of practice` : '') +
+    tile('Questions answered', tot, '') +
+    tile('Overall accuracy', tot ? Math.round(100 * totC / tot) + '%' : '–', 'right first time');
+  renderGrid();
+  renderCharts();
+  renderBars();
+  renderHistory();
+  $('#nameInput').value = state.name;
+}
+
+function factTip(k) {
+  const [a, b] = parseKey(k);
+  const f = state.facts[k];
+  let h = `<b>${a} × ${b} = ${a * b}</b><br>${LEVEL_NAME[level(k)]}`;
+  if (f && f.n) {
+    h += `<br><span class="m">Right ${f.c} of ${f.n} times`;
+    if (f.ms.length) h += ` · avg ${secs(avg(f.ms))}`;
+    h += `<br>Last 3: ${f.rec.slice(-3).map(x => x ? '✓' : '✗').join(' ')}</span>`;
+  }
+  if (state.mistakes[k]) h += `<br><span class="m">On mistakes list: ${state.mistakes[k]} more correct to clear</span>`;
+  return h;
+}
+function renderGrid() {
+  let h = '<div class="hd">×</div>' + MULTS.map(b => `<div class="hd">${b}</div>`).join('');
+  TABLES.forEach(a => {
+    h += `<div class="hd">${a}</div>`;
+    MULTS.forEach(b => {
+      const k = key(a, b), lv = level(k);
+      h += `<div class="mcell l${lv}" tabindex="0" data-k="${k}" role="gridcell" aria-label="${a} times ${b} equals ${a * b}: ${LEVEL_NAME[lv]}${state.mistakes[k] ? ', on mistakes list' : ''}">${a * b}${state.mistakes[k] ? '<span class="flag"></span>' : ''}</div>`;
+    });
+  });
+  const g = $('#mgrid');
+  g.innerHTML = h;
+}
+(function wireGrid() {
+  const g = $('#mgrid');
+  const at = (e, c) => { const r = c.getBoundingClientRect(); return e && e.clientX != null ? [e.clientX, e.clientY] : [r.right, r.top]; };
+  g.addEventListener('pointerover', e => { const c = e.target.closest('.mcell'); if (c) showTip(factTip(c.dataset.k), e.clientX, e.clientY); });
+  g.addEventListener('pointermove', e => { const c = e.target.closest('.mcell'); if (c && tipEl.classList.contains('on')) showTip(factTip(c.dataset.k), e.clientX, e.clientY); });
+  g.addEventListener('pointerleave', hideTip);
+  g.addEventListener('click', e => { const c = e.target.closest('.mcell'); if (c) { const [x, y] = at(e, c); showTip(factTip(c.dataset.k), x, y); } });
+  g.addEventListener('focusin', e => { const c = e.target.closest('.mcell'); if (c) { const r = c.getBoundingClientRect(); showTip(factTip(c.dataset.k), r.right, r.top); } });
+  g.addEventListener('focusout', hideTip);
+})();
+
+function renderBars() {
+  $('#tableBars').innerHTML = TABLES.map(a => {
+    const m = MULTS.filter(b => level(key(a, b)) === 3).length;
+    return `<div class="bl">Table ${a}</div><div class="track"><div class="fill" style="width:${m * 10}%"></div></div><div class="bv">${m}/10</div>`;
+  }).join('');
+}
+
+function renderHistory() {
+  const rows = state.sessions.slice(-12).reverse();
+  if (!rows.length) { $('#histWrap').innerHTML = '<div class="empty">No rounds yet. Your rounds will show up here.</div>'; return; }
+  $('#histWrap').innerHTML = `<table class="hist"><thead><tr><th>When</th><th>Type</th><th>Tables</th><th class="num">Score</th><th class="num">Avg speed</th><th class="num">Mistakes</th></tr></thead><tbody>
+    ${rows.map(s => `<tr><td>${fmtDate(s.t, true)}</td><td><span class="pill ${s.mode === 'fix' ? 'fix' : ''}">${s.mode === 'fix' ? 'Fix' : 'Practice'}</span></td>
+      <td>${s.tables.length === 10 ? 'All' : s.tables.join(', ')}</td><td class="num">${s.correct}/${s.asked} (${Math.round(100 * s.correct / s.asked)}%)</td>
+      <td class="num">${s.avgMs ? secs(s.avgMs) : '–'}</td><td class="num">${s.wrong ? s.wrong.length : s.asked - s.correct}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+/* line chart: single series, crosshair + tooltip */
+function lineChart(el, pts, o) {
+  if (pts.length === 0) { el.innerHTML = `<div class="empty">${o.empty}</div>`; return; }
+  const W = Math.max(280, el.clientWidth || 600), H = o.height || 220;
+  const m = { l: 38, r: 14, t: 12, b: 26 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const yMax = o.yMax(pts);
+  const xs = i => m.l + (pts.length === 1 ? iw / 2 : iw * i / (pts.length - 1));
+  const ys = v => m.t + ih - ih * v / yMax;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${o.label}">`;
+  o.ticks(yMax).forEach(v => {
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(${v === 0 ? '--axis' : '--grid'})" stroke-width="1"/>`;
+    s += `<text x="${m.l - 8}" y="${ys(v) + 4}" text-anchor="end">${o.fmtTick(v)}</text>`;
+  });
+  // x labels: first, last and a few between
+  const nLab = Math.min(pts.length, W < 420 ? 3 : 6);
+  const idx = new Set(pts.length === 1 ? [0] : Array.from({ length: nLab }, (_, j) => Math.round(j * (pts.length - 1) / (nLab - 1))));
+  idx.forEach(i => s += `<text x="${xs(i)}" y="${H - 6}" text-anchor="${pts.length > 1 && i === 0 ? 'start' : pts.length > 1 && i === pts.length - 1 ? 'end' : 'middle'}">${fmtDate(pts[i].t)}</text>`);
+  if (o.target != null) {
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${ys(o.target)}" y2="${ys(o.target)}" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1"/>`;
+    s += `<text x="${m.l + 4}" y="${ys(o.target) - 5}" text-anchor="start">${o.targetLabel}</text>`;
+  }
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${xs(i).toFixed(1)},${ys(p.v).toFixed(1)}`).join('');
+  s += `<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (pts.length <= 40) pts.forEach((p, i) => s += `<circle cx="${xs(i)}" cy="${ys(p.v)}" r="4" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/>`);
+  s += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="var(--ink-2)" stroke-width="1" visibility="hidden"/>`;
+  s += `<circle class="xd" r="6" fill="var(--accent)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>`;
+  s += `<rect x="${m.l - 10}" y="0" width="${iw + 20}" height="${H}" fill="transparent" class="hit"/>`;
+  s += '</svg>';
+  el.innerHTML = s;
+  const svg = el.querySelector('svg'), xh = svg.querySelector('.xh'), xd = svg.querySelector('.xd');
+  const move = e => {
+    const r = svg.getBoundingClientRect();
+    const px = (e.clientX - r.left) * W / r.width;
+    let i = pts.length === 1 ? 0 : Math.round((px - m.l) / iw * (pts.length - 1));
+    i = Math.max(0, Math.min(pts.length - 1, i));
+    xh.setAttribute('x1', xs(i)); xh.setAttribute('x2', xs(i)); xh.setAttribute('visibility', 'visible');
+    xd.setAttribute('cx', xs(i)); xd.setAttribute('cy', ys(pts[i].v)); xd.setAttribute('visibility', 'visible');
+    showTip(o.tip(pts[i]), e.clientX, e.clientY);
+  };
+  const leave = () => { xh.setAttribute('visibility', 'hidden'); xd.setAttribute('visibility', 'hidden'); hideTip(); };
+  svg.addEventListener('pointermove', move);
+  svg.addEventListener('pointerdown', move);
+  svg.addEventListener('pointerleave', leave);
+}
+function sessionTip(s) {
+  return `<b>${fmtDate(s.t, true)}</b><br>${s.mode === 'fix' ? 'Fixing mistakes' : 'Practice'} · ${s.tables.length === 10 ? 'all tables' : 'tables ' + s.tables.join(', ')}<br>
+    <span class="m">Score ${s.correct}/${s.asked} (${Math.round(100 * s.correct / s.asked)}%) · avg ${secs(s.avgMs || 0)}</span>`;
+}
+function renderCharts() {
+  const recent = state.sessions.slice(-30);
+  lineChart($('#accChart'), recent.map(s => Object.assign({}, s, { v: 100 * s.correct / s.asked })), {
+    label: 'Score per round, percent', empty: 'Finish a round to start your graph.',
+    yMax: () => 100, ticks: () => [0, 25, 50, 75, 100], fmtTick: v => v + '%',
+    target: 90, targetLabel: 'Goal 90%', tip: sessionTip
+  });
+  lineChart($('#speedChart'), recent.filter(s => s.avgMs).map(s => Object.assign({}, s, { v: s.avgMs / 1000 })), {
+    label: 'Average seconds per question', empty: 'Finish a round to see your speed.', height: 200,
+    yMax: p => Math.max(8, Math.ceil(Math.max(...p.map(x => x.v)) / 2) * 2),
+    ticks: mx => { const st = mx <= 10 ? 2 : mx <= 20 ? 5 : 10; const t = []; for (let v = 0; v <= mx; v += st) t.push(v); return t; },
+    fmtTick: v => v + 's', target: MASTER_MS / 1000, targetLabel: 'Goal 5s', tip: sessionTip
+  });
+}
+let rz;
+window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (currentTab === 'progress') renderCharts(); }, 150); });
+
+/* ---------- settings ---------- */
+$('#nameInput').addEventListener('input', e => { state.name = e.target.value.slice(0, 30); save(); updateHeader(); });
+$('#exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  const who = (state.name || 'student').replace(/[^\w-]+/g, '_');
+  a.href = URL.createObjectURL(blob);
+  a.download = `times-tables-${who}-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $('#settingsMsg').textContent = 'Backup saved to your downloads.';
+};
+$('#importBtn').onclick = () => $('#importFile').click();
+$('#importFile').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (!d || typeof d.facts !== 'object' || !Array.isArray(d.sessions)) throw new Error('bad');
+      if (!confirm('Replace the progress on this device with the backup?')) return;
+      const b = blank();
+      state = Object.assign(b, d, { prefs: Object.assign(b.prefs, d.prefs || {}) });
+      selTables = new Set(state.prefs.tables); selLength = state.prefs.length;
+      save(); renderProgress(); updateHeader();
+      $('#settingsMsg').textContent = 'Backup loaded.';
+    } catch (err) { $('#settingsMsg').textContent = 'That file is not a Times Tables Trainer backup.'; }
+    e.target.value = '';
+  };
+  rd.readAsText(file);
+});
+$('#resetBtn').onclick = () => {
+  if (!confirm('Delete ALL progress on this device? This cannot be undone. (Tip: save a backup first.)')) return;
+  state = blank(); selTables = new Set(state.prefs.tables); selLength = state.prefs.length;
+  save(); renderProgress(); updateHeader();
+  $('#settingsMsg').textContent = 'All progress deleted.';
+};
+
+/* ---------- boot ---------- */
+if (!storageOK) $('#storageWarn').classList.remove('hidden');
+showTab('practice');
+})();
+</script>
+</body>
+</html>
