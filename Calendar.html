@@ -29,7 +29,7 @@ h2{margin:0;font:700 18px/1.2 Poppins,"Fira Sans",sans-serif}
 .name{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
 .name input{font:16px "Fira Sans",sans-serif;color:var(--ink);background:var(--pill);border:1px solid var(--pillb);border-radius:10px;padding:9px 12px;width:240px;max-width:100%}
 .name input:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.grid{display:grid;gap:16px;grid-template-columns:350px minmax(0,1fr);grid-template-areas:"cals cals" "subj list"}
+.grid{display:grid;gap:16px;grid-template-columns:380px minmax(0,1fr);grid-template-areas:"cals cals" "subj list"}
 .cals{grid-area:cals;display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .month{background:var(--card);border-radius:14px;padding:14px 14px 12px}
 .mh{font:700 17px Poppins,sans-serif;margin:0 0 6px 2px}.mh span{font:400 13px Poppins,sans-serif;color:var(--faint);margin-left:6px}
@@ -50,11 +50,12 @@ h2{margin:0;font:700 18px/1.2 Poppins,"Fira Sans",sans-serif}
 .hint{margin:2px 0 12px;font-size:13px;color:var(--mut)}
 .srow{display:flex;align-items:center;gap:8px;padding:5px 0}
 .srow .nm{flex:1;min-width:0;white-space:nowrap;font:500 15px Poppins,sans-serif;display:flex;align-items:center;gap:8px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--m);opacity:0;transition:opacity .2s}
+.dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--m);opacity:0;transition:opacity .2s}
 .srow.has .dot{opacity:1}
-.pill{font:500 13px "Fira Sans",sans-serif;color:var(--mut);background:var(--pill);border:1px solid var(--pillb);border-radius:999px;padding:0 12px;height:34px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-.pill[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink);font-weight:600}
-.pill[aria-pressed=true]::before{content:"";width:9px;height:5px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg) translate(1px,-1px)}
+.pill{position:relative;flex:none;width:100px;font:500 13px "Fira Sans",sans-serif;color:var(--mut);background:var(--pill);border:1px solid var(--pillb);border-radius:999px;padding:0 10px 0 22px;height:34px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.pill[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}
+.pill::before{content:"";position:absolute;left:11px;top:50%;width:8px;height:4px;margin-top:-4px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);opacity:0}
+.pill[aria-pressed=true]::before{opacity:1}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .btn{font:500 13px "Fira Sans",sans-serif;color:var(--ink);background:var(--pill);border:1px solid var(--pillb);border-radius:999px;height:34px;padding:0 13px;cursor:pointer;white-space:nowrap}
 .btn.dark{background:var(--on);color:var(--onink);border-color:var(--on);font-weight:600}
@@ -82,7 +83,9 @@ footer{margin-top:16px;font-size:12px;color:var(--faint)}
  header{margin-bottom:14px}
  .name,.name input{width:100%}
  .c{height:50px}
- .pill{height:40px;padding:0 14px}
+ .pill{height:40px;width:90px;padding-left:19px}
+ .pill::before{left:9px}
+ .srow .nm{gap:7px;font-size:14.5px}
  .btn{height:40px}
  .desk{display:none}
  .mob{display:block}
@@ -145,7 +148,7 @@ function save(){try{localStorage.setItem("planner2027",JSON.stringify({sel,name:
 const on=(s,l)=>!!sel[s+"_"+l];
 const chosen=()=>EX.filter(e=>on(e.s,e.l)).sort((a,b)=>(a.iso+(a.ses||"A0")+a.s).localeCompare(b.iso+(b.ses||"A0")+b.s));
 
-$("srows").innerHTML=SUBJ.map(s=>`<div class="srow s-${s[0]}" id="row-${s[0]}"><span class="nm">${s[1]}<span class="dot"></span></span>`+["AS","AL"].map(l=>`<button class="pill" type="button" id="p-${s[0]}-${l}" data-s="${s[0]}" data-l="${l}" aria-pressed="false" aria-label="${s[1]} ${LV[l]}">${LV[l]}</button>`).join("")+`</div>`).join("");
+$("srows").innerHTML=SUBJ.map(s=>`<div class="srow s-${s[0]}" id="row-${s[0]}"><span class="nm"><span class="dot"></span>${s[1]}</span>`+["AS","AL"].map(l=>`<button class="pill" type="button" id="p-${s[0]}-${l}" data-s="${s[0]}" data-l="${l}" aria-pressed="false" aria-label="${s[1]} ${LV[l]}">${LV[l]}</button>`).join("")+`</div>`).join("");
 
 function renderCals(list){
   const byDay={};list.forEach(e=>(byDay[e.iso]=byDay[e.iso]||[]).push(e));
