@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Exam Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday school tool: calm, tidy, trustworthy
+   IDEA the printed exam planner from the PDF, now a live page
+   PICTURE the three-month calendar that lights up with the student's papers
+   COLOUR white ground, warm stone cards, ink #1D2230, six muted subject tones
+   TYPE Poppins headings + Fira Sans text
+   LAYOUT laptop: months across, subjects | exams below; phone: subjects, months, exams, sticky download bar */
+:root{color-scheme:light;--bg:#ffffff;--ink:#1D2230;--mut:#6B7180;--faint:#9BA0AB;--card:#F6F4EF;--wk:#ECE8E0;--wkink:#8A7F6E;--line:#E4E1DA;--rule:#EEEBE5;--pill:#ffffff;--pillb:#D6D2C9;--on:#1D2230;--onink:#ffffff;--warn:#B03A3A;--panel:#ffffff}
+:root{--MTH-t:#EADDC8;--MTH-x:#5E4A2C;--MTH-m:#C8AE86;--PHY-t:#D8E0E8;--PHY-x:#384B5F;--PHY-m:#93A7BC;--CHE-t:#E5DBE2;--CHE-x:#594456;--CHE-m:#B39CAE;--BIO-t:#DCE4D5;--BIO-x:#435739;--BIO-m:#9CB08F;--ENG-t:#ECDAD3;--ENG-x:#6B4438;--ENG-m:#C69C8D;--IT-t:#D7E3E1;--IT-x:#3A5755;--IT-m:#8EADAA}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14161B;--ink:#ECEAE4;--mut:#A3A8B3;--faint:#7D828D;--card:#1E2128;--wk:#272A32;--wkink:#A79C8A;--line:#2E323B;--rule:#2A2E36;--pill:#1E2128;--pillb:#3A3E48;--on:#ECEAE4;--onink:#14161B;--warn:#E58A8A;--panel:#181A20;--MTH-t:#4A3F2E;--MTH-x:#F1E3CB;--PHY-t:#34404D;--PHY-x:#DCE6F0;--CHE-t:#45384A;--CHE-x:#EEDFEA;--BIO-t:#36452F;--BIO-x:#DFEBD6;--ENG-t:#4D3630;--ENG-x:#F3DED6;--IT-t:#2F4644;--IT-x:#D8EBE8}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14161B;--ink:#ECEAE4;--mut:#A3A8B3;--faint:#7D828D;--card:#1E2128;--wk:#272A32;--wkink:#A79C8A;--line:#2E323B;--rule:#2A2E36;--pill:#1E2128;--pillb:#3A3E48;--on:#ECEAE4;--onink:#14161B;--warn:#E58A8A;--panel:#181A20;--MTH-t:#4A3F2E;--MTH-x:#F1E3CB;--PHY-t:#34404D;--PHY-x:#DCE6F0;--CHE-t:#45384A;--CHE-x:#EEDFEA;--BIO-t:#36452F;--BIO-x:#DFEBD6;--ENG-t:#4D3630;--ENG-x:#F3DED6;--IT-t:#2F4644;--IT-x:#D8EBE8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:28px max(24px,env(safe-area-inset-right,0px)) 40px max(24px,env(safe-area-inset-left,0px))}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.sub{margin:0 0 4px;font-size:13px;color:var(--mut)}
+h1{margin:0;font:700 clamp(28px,4vw,36px)/1.05 Poppins,"Fira Sans",sans-serif;letter-spacing:-.02em}
+h2{margin:0;font:700 18px/1.2 Poppins,"Fira Sans",sans-serif}
+.name{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.name input{font:16px "Fira Sans",sans-serif;color:var(--ink);background:var(--pill);border:1px solid var(--pillb);border-radius:10px;padding:9px 12px;width:240px;max-width:100%}
+.name input:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.grid{display:grid;gap:16px;grid-template-columns:350px minmax(0,1fr);grid-template-areas:"cals cals" "subj list"}
+.cals{grid-area:cals;display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.month{background:var(--card);border-radius:14px;padding:14px 14px 12px}
+.mh{font:700 17px Poppins,sans-serif;margin:0 0 6px 2px}.mh span{font:400 13px Poppins,sans-serif;color:var(--faint);margin-left:6px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative}
+.wkband{position:absolute;top:0;bottom:0;left:calc(500%/7 + 2px);width:calc(200%/7 - 4px);background:var(--wk);border-radius:9px;z-index:0}
+.dn{text-align:center;font-size:11px;font-weight:600;color:var(--mut);padding:2px 0 6px;position:relative;z-index:1}
+.dn.w{color:var(--wkink)}
+.c{position:relative;z-index:1;height:46px;padding:2px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;text-align:center;font-size:13px;color:var(--mut)}
+.c.w{color:var(--wkink)}
+.c>b{font-weight:400}
+.t{border-radius:7px;display:flex;flex-direction:column;justify-content:center;align-items:center;flex:1;line-height:1.1;background:var(--t);color:var(--x)}
+.t b{font-size:14px;font-weight:700}.t i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.02em}
+.c.two{justify-content:flex-start;gap:2px}.c.two>b{font-size:11px;font-weight:700;color:var(--ink);line-height:1}
+.c.two .t{flex:1;border-radius:5px}.c.two .t i{font-size:9.5px}
+.panel{border-radius:14px;padding:18px}
+#subj{grid-area:subj;background:var(--card)}
+#list{grid-area:list;background:var(--panel);border:1px solid var(--line)}
+.hint{margin:2px 0 12px;font-size:13px;color:var(--mut)}
+.srow{display:flex;align-items:center;gap:8px;padding:5px 0}
+.srow .nm{flex:1;min-width:0;white-space:nowrap;font:500 15px Poppins,sans-serif;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--m);opacity:0;transition:opacity .2s}
+.srow.has .dot{opacity:1}
+.pill{font:500 13px "Fira Sans",sans-serif;color:var(--mut);background:var(--pill);border:1px solid var(--pillb);border-radius:999px;padding:0 12px;height:34px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.pill[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink);font-weight:600}
+.pill[aria-pressed=true]::before{content:"";width:9px;height:5px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg) translate(1px,-1px)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.btn{font:500 13px "Fira Sans",sans-serif;color:var(--ink);background:var(--pill);border:1px solid var(--pillb);border-radius:999px;height:34px;padding:0 13px;cursor:pointer;white-space:nowrap}
+.btn.dark{background:var(--on);color:var(--onink);border-color:var(--on);font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.lh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:10px}
+#count{color:var(--mut);font-size:14px}
+#clash{color:var(--warn);font-size:13px;margin-left:auto}
+#msg{font-size:13px;color:var(--mut);min-height:0}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;align-items:start}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10.5px;font-weight:600;color:var(--faint);text-align:left;padding:0 6px 5px 0;border-bottom:1px solid var(--pillb);white-space:nowrap}
+td{padding:6px 6px 6px 0;border-bottom:1px solid var(--rule);color:var(--mut);white-space:nowrap}
+td:first-child{color:var(--ink);font-weight:500}
+td.s{color:var(--ink);font-weight:500}td.s span{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--m);margin-right:7px;vertical-align:0}
+th:last-child,td:last-child{text-align:right;padding-right:0}
+.empty{display:grid;place-items:center;text-align:center;min-height:260px;color:var(--mut);font-size:14px}
+.empty b{display:block;color:var(--ink);font-weight:500;margin-bottom:4px;font-size:15px}
+.mob{display:none}
+.bar{display:none}
+footer{margin-top:16px;font-size:12px;color:var(--faint)}
+.s-MTH{--t:var(--MTH-t);--x:var(--MTH-x);--m:var(--MTH-m)}.s-PHY{--t:var(--PHY-t);--x:var(--PHY-x);--m:var(--PHY-m)}.s-CHE{--t:var(--CHE-t);--x:var(--CHE-x);--m:var(--CHE-m)}.s-BIO{--t:var(--BIO-t);--x:var(--BIO-x);--m:var(--BIO-m)}.s-ENG{--t:var(--ENG-t);--x:var(--ENG-x);--m:var(--ENG-m)}.s-IT{--t:var(--IT-t);--x:var(--IT-x);--m:var(--IT-m)}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"subj" "cals" "list"}.cals{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}#subj{display:grid;grid-template-columns:minmax(0,1fr);}}
+@media(max-width:700px){
+ .wrap{padding:18px 16px 96px}
+ header{margin-bottom:14px}
+ .name,.name input{width:100%}
+ .c{height:50px}
+ .pill{height:40px;padding:0 14px}
+ .btn{height:40px}
+ .desk{display:none}
+ .mob{display:block}
+ .cols.desk{display:none}
+ .row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+ .row .d{grid-row:span 2;text-align:center;line-height:1}.row .d b{display:block;font-size:19px;font-weight:600}.row .d i{font-style:normal;font-size:10.5px;font-weight:600;color:var(--mut)}
+ .row .a{font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:7px}.row .a span{width:9px;height:9px;border-radius:3px;background:var(--m);flex:none}
+ .row .b{font-size:13px;color:var(--mut)}
+ .row .e{grid-row:span 2;font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
+ #clash{margin-left:0;flex-basis:100%}
+ .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--bg);border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+ .bar .btn{height:42px;padding:0 18px}
+ #dlDesk{display:none}
+}
+@media(prefers-reduced-motion:reduce){.dot{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><p class="sub">Cambridge International AS &amp; A Level · June 2027 series · Zone 3</p><h1>My Exam Planner</h1></div>
+  <label class="name" for="student">Your name (shown on the PDF)<input id="student" type="text" autocomplete="name" placeholder="Optional" maxlength="40"></label>
+</header>
+<div class="grid">
+  <section class="cals" id="cals" aria-label="Exam calendar"></section>
+  <section class="panel" id="subj" aria-labelledby="subjh">
+    <h2 id="subjh">Your subjects</h2>
+    <p class="hint">Tap AS Level, A Level or both.</p>
+    <div id="srows"></div>
+    <div class="acts">
+      <button class="btn" id="allAS" type="button">All AS Level</button>
+      <button class="btn" id="allAL" type="button">All A Level</button>
+      <button class="btn" id="reset" type="button">Reset</button>
+      <button class="btn dark" id="dlDesk" type="button">Download PDF</button>
+    </div>
+    <p id="msg" role="status"></p>
+  </section>
+  <section class="panel" id="list" aria-labelledby="listh">
+    <div class="lh"><h2 id="listh">Your exams</h2><span id="count"></span><span id="clash" hidden>Two of your exams fall in the same session. Please check with the exams office.</span></div>
+    <div id="rows"></div>
+  </section>
+</div>
+<footer>Dates from the Cambridge Final Exam Timetable June 2027, Administrative Zone 3 (Version 1). AM = morning, PM = afternoon. Practical sessions are timetabled by the school; always confirm with the exams office.</footer>
+</div>
+<div class="bar"><span id="barc">No exams yet</span><button class="btn dark" id="dlMob" type="button">Download PDF</button></div>
+<script>
+{
+const SUBJ=[["MTH","Mathematics","MATH","#C8AE86","#EADDC8","#5E4A2C"],["PHY","Physics","PHYS","#93A7BC","#D8E0E8","#384B5F"],["CHE","Chemistry","CHEM","#B39CAE","#E5DBE2","#594456"],["BIO","Biology","BIO","#9CB08F","#DCE4D5","#435739"],["ENG","English","ENG","#C69C8D","#ECDAD3","#6B4438"],["IT","IT","IT","#8EADAA","#D7E3E1","#3A5755"]];
+const SUB={};SUBJ.forEach(s=>SUB[s[0]]={k:s[0],name:s[1],short:s[2],m:s[3],t:s[4],x:s[5]});
+const RAW=[["MTH","AS","2027-04-28","AM","12","Pure Mathematics 1","1h 50m"],["MTH","AS","2027-05-11","AM","52","Probability & Statistics 1","1h 15m"],["PHY","AS","2027-04-29","PM","31","Practical","2h"],["PHY","AS","2027-05-12","PM","21","Structured questions","1h 15m"],["PHY","AS","2027-06-10","PM","11","Multiple choice","1h 15m"],["CHE","AS","2027-04-27","PM","31","Practical","2h"],["CHE","AS","2027-05-19","PM","21","Structured questions","1h 15m"],["CHE","AS","2027-06-08","PM","11","Multiple choice","1h 15m"],["BIO","AS","2027-05-06","PM","31","Practical","2h"],["BIO","AS","2027-05-13","PM","21","Structured questions","1h 15m"],["BIO","AS","2027-06-09","PM","11","Multiple choice","1h 15m"],["ENG","AS","2027-04-26","PM","11","Reading","2h 15m"],["ENG","AS","2027-05-04","PM","21","Writing","2h"],["IT","AS","2027-04-20","","02","Practical",""],["IT","AS","2027-05-10","AM","12","Theory","1h 45m"],["MTH","AL","2027-05-07","AM","62","Probability & Statistics 2","1h 15m"],["MTH","AL","2027-05-14","AM","32","Pure Mathematics 3","1h 50m"],["PHY","AL","2027-05-10","PM","41","Structured questions","2h"],["PHY","AL","2027-05-12","PM","51","Planning & evaluation","1h 15m"],["CHE","AL","2027-05-05","PM","41","Structured questions","2h"],["CHE","AL","2027-05-19","PM","51","Planning & evaluation","1h 15m"],["BIO","AL","2027-05-11","PM","41","Structured questions","2h"],["BIO","AL","2027-05-13","PM","51","Planning & evaluation","1h 15m"],["ENG","AL","2027-05-07","PM","31","Language analysis","2h 15m"],["ENG","AL","2027-05-25","PM","41","Language topics","2h 15m"],["IT","AL","2027-04-22","","04","Advanced practical",""],["IT","AL","2027-05-21","AM","32","Advanced theory","1h 45m"]];
+const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const EX=RAW.map((r,i)=>{const[y,m,d]=r[2].split("-").map(Number);const dt=new Date(Date.UTC(y,m-1,d));return{id:i,s:r[0],l:r[1],iso:r[2],y,m,d,wd:dt.getUTCDay(),ses:r[3],p:r[4],desc:r[5],dur:r[6]}});
+const LV={AS:"AS Level",AL:"A Level"};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dateLabel=e=>WD[e.wd]+" "+e.d+" "+MO[e.m-1];
+let sel={};
+const $=id=>document.getElementById(id);
+try{const v=JSON.parse(localStorage.getItem("planner2027")||"{}");if(v&&typeof v==="object")sel=v.sel||{};$("student").value=v.name||""}catch(e){}
+function save(){try{localStorage.setItem("planner2027",JSON.stringify({sel,name:$("student").value}))}catch(e){}}
+const on=(s,l)=>!!sel[s+"_"+l];
+const chosen=()=>EX.filter(e=>on(e.s,e.l)).sort((a,b)=>(a.iso+(a.ses||"A0")+a.s).localeCompare(b.iso+(b.ses||"A0")+b.s));
+
+$("srows").innerHTML=SUBJ.map(s=>`<div class="srow s-${s[0]}" id="row-${s[0]}"><span class="nm">${s[1]}<span class="dot"></span></span>`+["AS","AL"].map(l=>`<button class="pill" type="button" id="p-${s[0]}-${l}" data-s="${s[0]}" data-l="${l}" aria-pressed="false" aria-label="${s[1]} ${LV[l]}">${LV[l]}</button>`).join("")+`</div>`).join("");
+
+function renderCals(list){
+  const byDay={};list.forEach(e=>(byDay[e.iso]=byDay[e.iso]||[]).push(e));
+  $("cals").innerHTML=[[4,"April"],[5,"May"],[6,"June"]].map(([m,name])=>{
+    const first=new Date(Date.UTC(2027,m-1,1)).getUTCDay(),n=new Date(Date.UTC(2027,m,0)).getUTCDate();
+    let h=`<div class="month"><p class="mh">${name}<span>2027</span></p><div class="days"><div class="wkband"></div>`+["S","M","T","W","T","F","S"].map((d,i)=>`<div class="dn${i>4?" w":""}">${d}</div>`).join("");
+    for(let i=0;i<first;i++)h+=`<div class="c"></div>`;
+    for(let d=1;d<=n;d++){
+      const col=(first+d-1)%7,w=col>4?" w":"",iso=`2027-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`,ex=byDay[iso]||[];
+      if(!ex.length)h+=`<div class="c${w}"><b>${d}</b></div>`;
+      else if(ex.length===1){const e=ex[0];h+=`<div class="c${w}"><div class="t s-${e.s}" title="${SUB[e.s].name} ${LV[e.l]} Paper ${e.p}"><b>${d}</b><i>${SUB[e.s].short}</i></div></div>`}
+      else h+=`<div class="c two${w}"><b>${d}</b>`+ex.map(e=>`<div class="t s-${e.s}" title="${SUB[e.s].name} ${LV[e.l]} Paper ${e.p}"><i>${SUB[e.s].short}</i></div>`).join("")+`</div>`;
+    }
+    return h+`</div></div>`}).join("");
+}
+function renderList(list){
+  if(!list.length){$("rows").innerHTML=`<div class="empty"><div><b>No subjects selected yet.</b>Pick AS Level, A Level or both and your exams will be listed here by date.</div></div>`;return}
+  const head=`<thead><tr><th>Date</th><th>Subject</th><th>Level</th><th>Paper</th><th>Session</th><th>Length</th></tr></thead>`;
+  const tr=e=>`<tr class="s-${e.s}"><td>${dateLabel(e)}</td><td class="s"><span></span>${SUB[e.s].name}</td><td>${LV[e.l]}</td><td>Paper ${e.p}</td><td>${e.ses||"School"}</td><td>${e.dur||"–"}</td></tr>`;
+  const a=list.slice(0,14),b=list.slice(14);
+  const desk=`<div class="cols desk"><table>${head}<tbody>${a.map(tr).join("")}</tbody></table>`+(b.length?`<table>${head}<tbody>${b.map(tr).join("")}</tbody></table>`:"<div></div>")+`</div>`;
+  const mob=`<div class="mob">`+list.map(e=>`<div class="row s-${e.s}"><div class="d"><b>${e.d}</b><i>${MO[e.m-1]}</i></div><div class="a"><span></span>${SUB[e.s].name} <span style="background:none;width:auto;height:auto;font-weight:400;color:var(--mut);font-size:13px">${LV[e.l]}</span></div><div class="e">${e.ses||"School"}</div><div class="b">${WD[e.wd]} · Paper ${e.p} ${esc(e.desc)}${e.dur?" · "+e.dur:""}</div></div>`).join("")+`</div>`;
+  $("rows").innerHTML=desk+mob;
+}
+function update(){
+  const list=chosen();
+  document.querySelectorAll(".pill").forEach(p=>p.setAttribute("aria-pressed",on(p.dataset.s,p.dataset.l)?"true":"false"));
+  SUBJ.forEach(s=>$("row-"+s[0]).classList.toggle("has",on(s[0],"AS")||on(s[0],"AL")));
+  renderCals(list);renderList(list);
+  const n=list.length,txt=n?n+" exam"+(n>1?"s":""):"";
+  $("count").textContent=txt;$("barc").textContent=n?txt+" selected":"No exams yet";
+  let clash=false;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(list[i].ses&&list[i].iso===list[j].iso&&list[i].ses===list[j].ses)clash=true;
+  $("clash").hidden=!clash;
+  $("dlDesk").disabled=$("dlMob").disabled=!n;
+  save();
+}
+$("srows").addEventListener("click",ev=>{const p=ev.target.closest(".pill");if(!p)return;const k=p.dataset.s+"_"+p.dataset.l;if(sel[k])delete sel[k];else sel[k]=1;$("msg").textContent="";update()});
+const setAll=l=>{SUBJ.forEach(s=>["AS","AL"].forEach(x=>{const k=s[0]+"_"+x;if(l===""||x===l){if(l==="")delete sel[k];else sel[k]=1}}));update()};
+$("allAS").onclick=()=>setAll("AS");$("allAL").onclick=()=>setAll("AL");$("reset").onclick=()=>setAll("");
+$("student").addEventListener("input",save);
+
+/* ---------- PDF writer (A4 landscape, Helvetica, no libraries) ---------- */
+const WID={"Helvetica":[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584],"Helvetica-Bold":[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584]};
+const PW=842,PH=595;
+function tw(s,size,bold){const t=WID[bold?"Helvetica-Bold":"Helvetica"];let w=0;for(const ch of s){const c=ch.charCodeAt(0);w+=(c>=32&&c<=126)?t[c-32]:(ch==="–"?556:ch==="·"?278:556)}return w*size/1000}
+function pstr(s){let o="";for(const ch of s){const c=ch.charCodeAt(0);if(ch==="("||ch===")"||ch==="\\")o+="\\"+ch;else if(c>=32&&c<=126)o+=ch;else if(ch==="–")o+="\\226";else if(ch==="·")o+="\\267";else if(c>=160&&c<=255)o+="\\"+c.toString(8);else o+="?"}return o}
+const rgb=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(" ");
+function makePDF(list,name){
+  let c="";
+  const Y=y=>PH-y;
+  const fill=h=>c+=rgb(h)+" rg\n",stroke=h=>c+=rgb(h)+" RG\n";
+  const rr=(x,y,w,h,r,col)=>{fill(col);const k=0.5523*r,X=x,Yb=Y(y+h);c+=`${X+r} ${Yb} m ${X+w-r} ${Yb} l ${X+w-r+k} ${Yb} ${X+w} ${Yb+r-k} ${X+w} ${Yb+r} c ${X+w} ${Yb+h-r} l ${X+w} ${Yb+h-r+k} ${X+w-r+k} ${Yb+h} ${X+w-r} ${Yb+h} c ${X+r} ${Yb+h} l ${X+r-k} ${Yb+h} ${X} ${Yb+h-r+k} ${X} ${Yb+h-r} c ${X} ${Yb+r} l ${X} ${Yb+r-k} ${X+r-k} ${Yb} ${X+r} ${Yb} c f\n`};
+  const line=(x1,y1,x2,y2,col,w)=>{stroke(col);c+=`${w} w ${x1} ${Y(y1)} m ${x2} ${Y(y2)} l S\n`};
+  const T=(s,x,y,size,bold,col,al)=>{const w=tw(s,size,bold);if(al==="c")x-=w/2;else if(al==="r")x-=w;fill(col);c+=`BT /${bold?"F2":"F1"} ${size} Tf ${x.toFixed(2)} ${Y(y).toFixed(2)} Td (${pstr(s)}) Tj ET\n`};
+  const INK="#1D2230",MUT="#6B7180",FAINT="#9BA0AB",CARD="#F6F4EF",WK="#ECE8E0",WKI="#8A7F6E";
+  const M=28;
+  T("Cambridge International AS & A Level · June 2027 series · Zone 3",M,36,7.5,false,MUT);
+  T("My Exam Planner",M,58,20,true,INK);
+  if(name)T(name,PW-M,52,12,true,INK,"r");
+  line(M,68,PW-M,68,"#E4E1DA",0.8);
+  const byDay={};list.forEach(e=>(byDay[e.iso]=byDay[e.iso]||[]).push(e));
+  const G=14,MW=(PW-2*M-2*G)/3,P=10,CW=(MW-2*P)/7,CH=26,top=80,CHt=P+16+12+6*CH+6;
+  [[4,"April"],[5,"May"],[6,"June"]].forEach(([m,nm],i)=>{
+    const x0=M+i*(MW+G);rr(x0,top,MW,CHt,9,CARD);
+    T(nm,x0+P+2,top+P+11,11,true,INK);T("2027",x0+P+4+tw(nm,11,true),top+P+11,8,false,FAINT);
+    const gx=x0+P,gy=top+P+16;rr(gx+5*CW+1,gy,2*CW-2,CHt-P-16-4,6,WK);
+    ["S","M","T","W","T","F","S"].forEach((d,k)=>T(d,gx+k*CW+CW/2,gy+9,6.5,true,k>4?WKI:MUT,"c"));
+    const first=new Date(Date.UTC(2027,m-1,1)).getUTCDay(),n=new Date(Date.UTC(2027,m,0)).getUTCDate();
+    for(let d=1;d<=n;d++){
+      const idx=first+d-1,col=idx%7,row=Math.floor(idx/7),cx=gx+col*CW+1.5,cy=gy+12+row*CH+1.5,w=CW-3,h=CH-3;
+      const iso=`2027-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`,ex=byDay[iso]||[];
+      if(!ex.length)T(String(d),cx+w/2,cy+h/2+3,8,false,col>4?WKI:"#4A5060","c");
+      else if(ex.length===1){const s=SUB[ex[0].s];rr(cx,cy,w,h,4,s.t);T(String(d),cx+w/2,cy+10,8.5,true,s.x,"c");T(s.short,cx+w/2,cy+h-4,5.6,true,s.x,"c")}
+      else{T(String(d),cx+w/2,cy+6.5,6.5,true,INK,"c");const hh=(h-8)/ex.length;ex.forEach((e,j)=>{const s=SUB[e.s];rr(cx,cy+8+j*hh+0.5,w,hh-1,2.5,s.t);T(s.short,cx+w/2,cy+8+j*hh+hh/2+1.9,5.2,true,s.x,"c")})}
+    }
+  });
+  const ly=top+CHt+28;
+  T("My exams",M,ly,12,true,INK);T(list.length+" exam"+(list.length>1?"s":""),M+62,ly,9,false,MUT);
+  let cl=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++)if(list[i].ses&&list[i].iso===list[j].iso&&list[i].ses===list[j].ses)cl=true;
+  if(cl)T("Two of these exams fall in the same session. Please check with the exams office.",PW-M,ly,7.5,false,"#B03A3A","r");
+  const colW=(PW-2*M-24)/2,RH=14.2,hy=ly+18,cols=[[0,"DATE"],[56,"SUBJECT"],[134,"LEVEL"],[180,"PAPER"],[222,"SESSION"],[colW,"LENGTH"]];
+  [list.slice(0,14),list.slice(14)].forEach((part,k)=>{
+    if(!part.length)return;const x0=M+k*(colW+24);
+    cols.forEach(([o,l])=>T(l,x0+o,hy,5.8,true,FAINT,l==="LENGTH"?"r":""));
+    line(x0,hy+4,x0+colW,hy+4,"#C9C5BC",0.7);
+    part.forEach((e,r)=>{const y=hy+4+(r+1)*RH,b=y-RH/2+2.6,s=SUB[e.s];
+      T(dateLabel(e),x0,b,7.6,true,INK);rr(x0+56,y-RH/2-3.6,7.2,7.2,1.8,s.m);T(s.name,x0+68,b,7.6,true,INK);
+      T(LV[e.l],x0+134,b,7.6,false,"#4A5060");T("Paper "+e.p,x0+180,b,7.6,false,"#4A5060");T(e.ses||"School",x0+222,b,7.6,false,"#4A5060");T(e.dur||"–",x0+colW,b,7.6,false,"#4A5060","r");
+      line(x0,y,x0+colW,y,"#EEEBE5",0.5)});
+  });
+  T("Source: Cambridge Final Exam Timetable June 2027, Zone 3 (Version 1). AM = morning, PM = afternoon. Practical sessions are timetabled by the school; always confirm with the exams office.",M,PH-18,6.5,false,FAINT);
+  const objs=["<< /Type /Catalog /Pages 2 0 R >>","<< /Type /Pages /Kids [3 0 R] /Count 1 >>",`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>`,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",`<< /Length ${c.length} >>\nstream\n${c}endstream`,`<< /Title (${pstr("Exam Planner"+(name?" - "+name:""))}) /Producer (Exam Planner) >>`];
+  let out="%PDF-1.4\n",offs=[];
+  objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const xref=out.length;
+  out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info 7 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  const bytes=new Uint8Array(out.length);for(let i=0;i<out.length;i++)bytes[i]=out.charCodeAt(i)&255;
+  return bytes;
+}
+window.__makePDF=makePDF;window.__chosen=chosen;
+
+let dl;const dlReady=(window.claude&&window.claude.use)?window.claude.use("downloads").then(n=>{dl=n;return n}).catch(()=>null):Promise.resolve(null);
+async function download(){
+  const list=chosen();if(!list.length)return;
+  const name=$("student").value.trim().replace(/[^\x20-\x7E -ÿ]/g,"");
+  const bytes=makePDF(list,name);
+  const fn="June 2027 Exam Timetable"+(name?" - "+name.replace(/[\\/:*?"<>|]/g,""):"")+".pdf";
+  $("msg").textContent="";
+  if(dl===undefined)await Promise.race([dlReady,new Promise(r=>setTimeout(r,1500))]);
+  if(dl){try{await dl.save({filename:fn,data:new Blob([bytes],{type:"application/pdf"})});$("msg").textContent="Saved: "+fn}catch(e){const code=e&&e.code;if(code==="declined")return;$("msg").textContent=code==="host_unavailable"?"This app can't save files. Open the page in your phone's browser or on a computer to download the PDF.":"The PDF couldn't be saved here. Try again, or open the page in a browser."}return}
+  try{const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));const a=document.createElement("a");a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}catch(e){$("msg").textContent="The PDF couldn't be saved in this browser."}
+}
+$("dlDesk").onclick=download;$("dlMob").onclick=download;
+update();
+}
+</script>
+</body>
+</html>
