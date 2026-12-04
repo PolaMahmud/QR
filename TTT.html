@@ -122,7 +122,7 @@ nav.tabs button[aria-selected="true"] { background: var(--card); color: var(--in
 .tile .note { font-size: 12.5px; color: var(--muted); }
 
 /* Table picker */
-.picker { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; }
+.picker { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; }
 .chip {
   border: 1.5px solid var(--border); background: var(--card); border-radius: 12px; height: 52px; cursor: pointer;
   font-weight: 650; font-size: 18px; display: grid; place-items: center; position: relative; transition: background .12s, border-color .12s;
@@ -203,7 +203,7 @@ nav.tabs button[aria-selected="true"] { background: var(--card); color: var(--in
 .mistake-list li span { display: block; font-size: 13px; color: var(--muted); }
 
 /* Progress: grid */
-.mgrid { display: grid; grid-template-columns: 34px repeat(10, minmax(0, 1fr)); gap: 4px; max-width: 620px; }
+.mgrid { display: grid; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); gap: 4px; max-width: 700px; }
 .mgrid .hd { font-size: 13px; color: var(--muted); display: grid; place-items: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .mcell {
   aspect-ratio: 1 / 1; border-radius: 6px; display: grid; place-items: center; font-size: 13px; font-weight: 600; position: relative;
@@ -263,12 +263,12 @@ input[type="text"].name:focus { outline: 2px solid var(--accent); outline-offset
 @media (max-width: 720px) {
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .two { grid-template-columns: 1fr; }
-  .picker { grid-template-columns: repeat(5, 1fr); }
+  .picker { grid-template-columns: repeat(6, 1fr); }
   nav.tabs { width: 100%; }
   nav.tabs button { flex: 1; justify-content: center; padding: 8px 6px; }
-  .mcell { font-size: 11px; border-radius: 4px; }
-  .mcell .flag { width: 6px; height: 6px; top: 2px; right: 2px; box-shadow: 0 0 0 1.5px var(--card); }
-  .mgrid { gap: 3px; grid-template-columns: 26px repeat(10, minmax(0, 1fr)); }
+  .mcell { font-size: 10px; border-radius: 4px; letter-spacing: -0.02em; }
+  .mcell .flag { width: 5px; height: 5px; top: 1px; right: 1px; box-shadow: 0 0 0 1px var(--card); }
+  .mgrid { gap: 2px; grid-template-columns: 22px repeat(12, minmax(0, 1fr)); }
   .card { padding: 16px; }
 }
 </style>
@@ -280,7 +280,7 @@ input[type="text"].name:focus { outline: 2px solid var(--accent); outline-offset
       <div class="logo" aria-hidden="true">×</div>
       <div>
         <h1>Times Tables Trainer</h1>
-        <p class="sub" id="greeting">Tables 1 to 10</p>
+        <p class="sub" id="greeting">Tables 1 to 12</p>
       </div>
     </div>
     <nav class="tabs" role="tablist">
@@ -367,7 +367,7 @@ input[type="text"].name:focus { outline: 2px solid var(--accent); outline-offset
       </div>
       <div class="card">
         <h2>Mastered per table</h2>
-        <p class="lead">Out of 10 questions in each table.</p>
+        <p class="lead">Out of 12 questions in each table.</p>
         <div class="bars" id="tableBars"></div>
       </div>
     </div>
@@ -429,8 +429,9 @@ input[type="text"].name:focus { outline: 2px solid var(--accent); outline-offset
 
 /* ---------- storage ---------- */
 const STORE = 'timesTablesTrainer.v1';
-const TABLES = [1,2,3,4,5,6,7,8,9,10];
-const MULTS  = [1,2,3,4,5,6,7,8,9,10];
+const TABLES = [1,2,3,4,5,6,7,8,9,10,11,12];
+const MULTS  = [1,2,3,4,5,6,7,8,9,10,11,12];
+const TOTAL  = TABLES.length * MULTS.length;
 const MASTER_MS = 5000;   // average answer time needed for "mastered"
 const CLEAR_AFTER = 2;    // correct answers needed to clear a mistake
 
@@ -525,7 +526,7 @@ function dayStreak() {
 
 /* ---------- hints ---------- */
 // Explain using whichever factor has the easiest strategy.
-const EASE = [1, 10, 2, 5, 4, 3, 9, 6, 8, 7];
+const EASE = [1, 10, 2, 11, 5, 4, 3, 9, 12, 6, 8, 7];
 function hint(a, b) {
   let t = a, n = b;
   if (EASE.indexOf(b) < EASE.indexOf(a)) { t = b; n = a; }
@@ -538,6 +539,8 @@ function hint(a, b) {
     case 4:  return `4 × ${n} is double, then double again: ${n} → ${2 * n} → ${r}.`;
     case 3:  return `3 × ${n} = 2 × ${n} + ${n} = ${2 * n} + ${n} = ${r}.`;
     case 9:  return `9 × ${n} = 10 × ${n} − ${n} = ${10 * n} − ${n} = ${r}.`;
+    case 11: return n <= 9 ? `11 × ${n}: write the ${n} twice → ${r}.` : `11 × ${n} = 10 × ${n} + ${n} = ${10 * n} + ${n} = ${r}.`;
+    case 12: return `12 × ${n} = 10 × ${n} + 2 × ${n} = ${10 * n} + ${2 * n} = ${r}.`;
     case 6:  return `6 × ${n} = 5 × ${n} + ${n} = ${5 * n} + ${n} = ${r}.`;
     case 8:  return `8 × ${n} is double three times: ${n} → ${2 * n} → ${4 * n} → ${r}.`;
     case 7:  return `7 × ${n} = 5 × ${n} + 2 × ${n} = ${5 * n} + ${2 * n} = ${r}.`;
@@ -567,7 +570,7 @@ function updateHeader() {
   badge.textContent = n ? String(n) : '';
   badge.dataset.n = n;
   const name = state.name.trim();
-  let sub = name ? `Hi ${esc(name)}!` : 'Tables 1 to 10';
+  let sub = name ? `Hi ${esc(name)}!` : 'Tables 1 to 12';
   if (state.sessions.length) sub += ' · Last practised ' + daysAgo(state.sessions[state.sessions.length - 1].t);
   $('#greeting').innerHTML = sub;
 }
@@ -581,7 +584,7 @@ function tilesHTML() {
   const last = state.sessions[state.sessions.length - 1];
   const streak = dayStreak();
   const mist = Object.keys(state.mistakes).length;
-  return tile('Facts mastered', `${m}<small> / 100</small>`, m === 100 ? 'Every single one!' : `${100 - m} to go`) +
+  return tile('Facts mastered', `${m}<small> / ${TOTAL}</small>`, m === TOTAL ? 'Every single one!' : `${TOTAL - m} to go`) +
     tile('Last score', last ? Math.round(100 * last.correct / last.asked) + '%' : '–', last ? `${last.correct} of ${last.asked}, ${daysAgo(last.t)}` : 'No rounds yet') +
     tile('Day streak', streak + (streak === 1 ? '<small> day</small>' : '<small> days</small>'), streak ? 'Practise today to keep it going' : 'Practise today to start one') +
     tile('Mistakes to fix', mist, mist ? 'See the Fix mistakes tab' : 'All clear');
@@ -833,7 +836,7 @@ function finishQuiz() {
     <div class="tiles">
       ${tile('Average speed', secs(session.avgMs), 'per question')}
       ${tile('Time taken', session.durMs < 60000 ? Math.round(session.durMs / 1000) + '<small> sec</small>' : Math.round(session.durMs / 60000) + '<small> min</small>', '')}
-      ${tile('Newly mastered', (gained > 0 ? '+' : '') + gained, `${masteredCount()} of 100 in total`)}
+      ${tile('Newly mastered', (gained > 0 ? '+' : '') + gained, `${masteredCount()} of ${TOTAL} in total`)}
       ${tile('Mistakes to fix', mistLeft, mistLeft ? 'across all rounds' : 'All clear!')}
     </div>
     ${q.wrong.length ? `<h3 style="margin-top:20px">Your mistakes this round</h3>
@@ -867,7 +870,7 @@ function renderProgress() {
   const totC = sum(state.sessions.map(s => s.correct));
   const mins = Math.round(sum(state.sessions.map(s => s.durMs || 0)) / 60000);
   $('#progTiles').innerHTML =
-    tile('Facts mastered', `${masteredCount()}<small> / 100</small>`, '') +
+    tile('Facts mastered', `${masteredCount()}<small> / ${TOTAL}</small>`, '') +
     tile('Rounds played', state.sessions.length, mins ? `${mins} min of practice` : '') +
     tile('Questions answered', tot, '') +
     tile('Overall accuracy', tot ? Math.round(100 * totC / tot) + '%' : '–', 'right first time');
@@ -916,7 +919,7 @@ function renderGrid() {
 function renderBars() {
   $('#tableBars').innerHTML = TABLES.map(a => {
     const m = MULTS.filter(b => level(key(a, b)) === 3).length;
-    return `<div class="bl">Table ${a}</div><div class="track"><div class="fill" style="width:${m * 10}%"></div></div><div class="bv">${m}/10</div>`;
+    return `<div class="bl">Table ${a}</div><div class="track"><div class="fill" style="width:${100 * m / MULTS.length}%"></div></div><div class="bv">${m}/${MULTS.length}</div>`;
   }).join('');
 }
 
@@ -925,7 +928,7 @@ function renderHistory() {
   if (!rows.length) { $('#histWrap').innerHTML = '<div class="empty">No rounds yet. Your rounds will show up here.</div>'; return; }
   $('#histWrap').innerHTML = `<table class="hist"><thead><tr><th>When</th><th>Type</th><th>Tables</th><th class="num">Score</th><th class="num">Avg speed</th><th class="num">Mistakes</th></tr></thead><tbody>
     ${rows.map(s => `<tr><td>${fmtDate(s.t, true)}</td><td><span class="pill ${s.mode === 'fix' ? 'fix' : ''}">${s.mode === 'fix' ? 'Fix' : 'Practice'}</span></td>
-      <td>${s.tables.length === 10 ? 'All' : s.tables.join(', ')}</td><td class="num">${s.correct}/${s.asked} (${Math.round(100 * s.correct / s.asked)}%)</td>
+      <td>${s.tables.length === TABLES.length ? 'All' : s.tables.join(', ')}</td><td class="num">${s.correct}/${s.asked} (${Math.round(100 * s.correct / s.asked)}%)</td>
       <td class="num">${s.avgMs ? secs(s.avgMs) : '–'}</td><td class="num">${s.wrong ? s.wrong.length : s.asked - s.correct}</td></tr>`).join('')}
   </tbody></table>`;
 }
@@ -976,7 +979,7 @@ function lineChart(el, pts, o) {
   svg.addEventListener('pointerleave', leave);
 }
 function sessionTip(s) {
-  return `<b>${fmtDate(s.t, true)}</b><br>${s.mode === 'fix' ? 'Fixing mistakes' : 'Practice'} · ${s.tables.length === 10 ? 'all tables' : 'tables ' + s.tables.join(', ')}<br>
+  return `<b>${fmtDate(s.t, true)}</b><br>${s.mode === 'fix' ? 'Fixing mistakes' : 'Practice'} · ${s.tables.length === TABLES.length ? 'all tables' : 'tables ' + s.tables.join(', ')}<br>
     <span class="m">Score ${s.correct}/${s.asked} (${Math.round(100 * s.correct / s.asked)}%) · avg ${secs(s.avgMs || 0)}</span>`;
 }
 function renderCharts() {
