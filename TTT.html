@@ -85,7 +85,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 button, input { font: inherit; color: inherit; }
-.wrap { max-width: 920px; margin: 0 auto; padding: 0 16px 48px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 14px 110px; }
 
 /* Header */
 header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 0 12px; flex-wrap: wrap; }
@@ -93,10 +93,15 @@ header.top { display: flex; align-items: center; justify-content: space-between;
 .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 20px; }
 .brand h1 { font-size: 19px; margin: 0; letter-spacing: -0.01em; }
 .brand .sub { font-size: 13px; color: var(--ink-2); margin: 0; line-height: 1.2; }
-nav.tabs { display: flex; gap: 4px; background: var(--card-2); padding: 4px; border-radius: 12px; }
+/* Phone first: tabs sit in a bottom bar within thumb reach */
+nav.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; gap: 4px;
+  background: var(--card); border-top: 1px solid var(--border);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+}
 nav.tabs button {
-  border: 0; background: transparent; padding: 8px 14px; border-radius: 9px; cursor: pointer; font-weight: 550; color: var(--ink-2);
-  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  flex: 1; min-height: 52px; border: 0; background: transparent; padding: 6px 4px; border-radius: 10px; cursor: pointer;
+  font-weight: 550; font-size: 14px; color: var(--ink-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; white-space: nowrap;
 }
 nav.tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .badge { background: var(--bad); color: #fff; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 0 7px; line-height: 19px; min-width: 19px; text-align: center; }
@@ -114,7 +119,7 @@ nav.tabs button[aria-selected="true"] { background: var(--card); color: var(--in
 .banner strong { color: var(--ink); }
 
 /* Stat tiles */
-.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
 .tile { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); }
 .tile .label { font-size: 13px; color: var(--ink-2); }
 .tile .value { font-size: 28px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; margin-top: 2px; }
@@ -122,9 +127,9 @@ nav.tabs button[aria-selected="true"] { background: var(--card); color: var(--in
 .tile .note { font-size: 12.5px; color: var(--muted); }
 
 /* Table picker */
-.picker { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; }
+.picker { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .chip {
-  border: 1.5px solid var(--border); background: var(--card); border-radius: 12px; height: 52px; cursor: pointer;
+  border: 1.5px solid var(--border); background: var(--card); border-radius: 12px; height: 56px; cursor: pointer;
   font-weight: 650; font-size: 18px; display: grid; place-items: center; position: relative; transition: background .12s, border-color .12s;
 }
 .chip:hover { border-color: var(--accent); }
@@ -137,13 +142,13 @@ nav.tabs button[aria-selected="true"] { background: var(--card); color: var(--in
 .row.space { justify-content: space-between; }
 .quick { margin-top: 12px; }
 .seg { display: inline-flex; background: var(--card-2); border-radius: 10px; padding: 3px; gap: 2px; }
-.seg button { border: 0; background: transparent; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 550; color: var(--ink-2); }
+.seg button { border: 0; background: transparent; min-height: 44px; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 550; color: var(--ink-2); }
 .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .field-label { font-size: 14px; font-weight: 600; margin: 20px 0 8px; display: block; }
 
 .btn {
   border: 1px solid var(--border); background: var(--card); border-radius: 10px; padding: 9px 16px; cursor: pointer; font-weight: 600;
-  display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; min-height: 44px;
 }
 .btn:hover { background: var(--card-2); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
@@ -181,7 +186,20 @@ nav.tabs button[aria-selected="true"] { background: var(--card); color: var(--in
 .icon { width: 20px; height: 20px; flex: none; }
 .shake { animation: shake .35s; }
 @keyframes shake { 20%,60% { transform: translateX(-6px);} 40%,80% { transform: translateX(6px);} }
-.timer-dot { font-size: 13px; color: var(--muted); }
+.qtimer { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 48px; text-align: right; }
+
+.check-row { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 8px 0; font-size: 15px; cursor: pointer; }
+.check-row input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.check-row span { flex: 1; min-width: 0; line-height: 22px; }
+.check-row small { display: block; font-size: 13px; color: var(--muted); line-height: 1.35; }
+.path-box { background: var(--card-2); border-radius: 14px; padding: 14px 16px; }
+.path-stage { font-size: 22px; font-weight: 700; }
+.path-next { font-size: 14.5px; color: var(--ink-2); margin-top: 8px; }
+.pbar { height: 10px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+.pbar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.unlock-banner { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; margin: 14px 0 4px; font-weight: 600; }
+.hint-row { text-align: center; margin-top: 14px; min-height: 44px; }
+.hint-box { margin: 8px auto 0; max-width: 420px; background: var(--accent-soft); color: var(--ink); border-radius: 12px; padding: 10px 14px; font-size: 16px; }
 
 /* Keypad (shown on touch devices) */
 .keypad { display: none; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 300px; margin: 18px auto 0; }
@@ -203,10 +221,10 @@ nav.tabs button[aria-selected="true"] { background: var(--card); color: var(--in
 .mistake-list li span { display: block; font-size: 13px; color: var(--muted); }
 
 /* Progress: grid */
-.mgrid { display: grid; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); gap: 4px; max-width: 700px; }
+.mgrid { display: grid; grid-template-columns: 22px repeat(12, minmax(0, 1fr)); gap: 2px; max-width: 700px; }
 .mgrid .hd { font-size: 13px; color: var(--muted); display: grid; place-items: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .mcell {
-  aspect-ratio: 1 / 1; border-radius: 6px; display: grid; place-items: center; font-size: 13px; font-weight: 600; position: relative;
+  aspect-ratio: 1 / 1; border-radius: 4px; display: grid; place-items: center; font-size: 10px; font-weight: 600; position: relative; letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums; cursor: default; outline-offset: 2px;
 }
 .mcell.l0 { background: var(--lvl0); color: var(--lvl0-ink); }
@@ -226,14 +244,13 @@ nav.tabs button[aria-selected="true"] { background: var(--card); color: var(--in
 .bars .track { height: 14px; position: relative; border-bottom: 1px solid var(--axis); }
 .bars .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 0 4px 4px 0; min-width: 0; }
 .bars .bv { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
-.bars .row-hit { display: contents; }
-
+.bars 
 /* Charts */
 .chart { width: 100%; position: relative; }
 .chart svg { display: block; width: 100%; overflow: visible; }
 .chart text { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
 .empty { color: var(--muted); font-size: 14.5px; padding: 26px 0; text-align: center; background: var(--card-2); border-radius: 12px; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.two { display: grid; grid-template-columns: 1fr; gap: 16px; }
 .two > .card { margin-top: 0; }
 .mt16 { margin-top: 16px; }
 
@@ -260,16 +277,31 @@ input[type="text"].name { padding: 8px 12px; border-radius: 10px; border: 1px so
 input[type="text"].name:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .warn { background: var(--bad-soft); color: var(--bad-ink); border-radius: 12px; padding: 10px 14px; margin-top: 16px; font-size: 14.5px; }
 
-@media (max-width: 720px) {
-  .tiles { grid-template-columns: repeat(2, 1fr); }
-  .two { grid-template-columns: 1fr; }
-  .picker { grid-template-columns: repeat(6, 1fr); }
-  nav.tabs { width: 100%; }
-  nav.tabs button { flex: 1; justify-content: center; padding: 8px 6px; }
-  .mcell { font-size: 10px; border-radius: 4px; letter-spacing: -0.02em; }
-  .mcell .flag { width: 5px; height: 5px; top: 1px; right: 1px; box-shadow: 0 0 0 1px var(--card); }
-  .mgrid { gap: 2px; grid-template-columns: 22px repeat(12, minmax(0, 1fr)); }
-  .card { padding: 16px; }
+.m { color: var(--ink-2); font-weight: 500; }
+.mcell .flag { width: 5px; height: 5px; top: 1px; right: 1px; box-shadow: 0 0 0 1px var(--card); }
+.card { padding: 16px; }
+.quiz-top { gap: 10px; }
+.quiz-count { font-size: 13px; }
+
+/* Tablet and up */
+@media (min-width: 720px) {
+  .wrap { padding-bottom: 48px; }
+  nav.tabs {
+    position: static; border-top: 0; background: var(--card-2); padding: 4px; border-radius: 12px; gap: 4px;
+  }
+  nav.tabs button { flex: none; flex-direction: row; min-height: 44px; padding: 8px 16px; border-radius: 9px; font-size: 15px; gap: 6px; }
+  .tiles { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .picker { grid-template-columns: repeat(12, 1fr); }
+  .two { grid-template-columns: 1fr 1fr; }
+  .card { padding: 20px; }
+  .mgrid { gap: 4px; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); }
+  .mcell { font-size: 13px; border-radius: 6px; letter-spacing: 0; }
+  .mcell .flag { width: 8px; height: 8px; top: 3px; right: 3px; box-shadow: 0 0 0 2px var(--card); }
+  .quiz-count { font-size: 14px; }
+}
+/* Tablet landscape: bigger question */
+@media (min-width: 1000px) {
+  .question { font-size: 104px; }
 }
 </style>
 </head>
@@ -303,12 +335,35 @@ input[type="text"].name:focus { outline: 2px solid var(--accent); outline-offset
 
     <div class="card">
       <h2>Start a practice round</h2>
-      <p class="lead">Pick the tables you want. Questions you find hard come up more often. The little bar under each number shows how much of that table you've mastered.</p>
-      <div class="picker" id="picker"></div>
-      <div class="row quick">
-        <button class="btn small" id="pickAll">All tables</button>
-        <button class="btn small" id="pickHard">My hardest tables</button>
-        <button class="btn small" id="pickNone">Clear</button>
+      <div class="seg" id="pathSeg" style="margin-top:4px">
+        <button data-path="guided" aria-pressed="true">Guided path</button>
+        <button data-path="free" aria-pressed="false">Free practice</button>
+      </div>
+
+      <div id="guidedBox">
+        <p class="lead" style="margin-top:12px">The app picks your questions. Master the facts you have, and the next number unlocks.</p>
+        <div class="path-box">
+          <div class="path-stage" id="pathStage"></div>
+          <div class="pbar" aria-hidden="true"><i id="pathBar"></i></div>
+          <div class="path-next" id="pathNext"></div>
+        </div>
+      </div>
+
+      <div id="freeBox">
+        <p class="lead" style="margin-top:12px">Pick the tables you want. Questions you find hard come up more often. The little bar under each number shows how much of that table you've mastered.</p>
+        <div class="picker" id="picker"></div>
+        <div class="row quick">
+          <button class="btn small" id="pickAll">All tables</button>
+          <button class="btn small" id="pickHard">My hardest tables</button>
+          <button class="btn small" id="pickNone">Clear</button>
+        </div>
+
+        <span class="field-label">What to practise?</span>
+        <div class="seg" id="modeSeg">
+          <button data-mode="times" aria-pressed="true">× Times</button>
+          <button data-mode="divide" aria-pressed="false">÷ Divide</button>
+          <button data-mode="mixed" aria-pressed="false">Mixed</button>
+        </div>
       </div>
 
       <span class="field-label">How many questions?</span>
@@ -384,6 +439,14 @@ input[type="text"].name:focus { outline: 2px solid var(--accent); outline-offset
         <label for="nameInput" style="font-weight:600;font-size:14px">Your name</label>
         <input type="text" class="name" id="nameInput" placeholder="Type your first name" maxlength="30" autocomplete="off">
       </div>
+      <label class="check-row" style="margin-top:14px">
+        <input type="checkbox" id="timerToggle">
+        <span>Show a timer during questions</span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="vibeToggle">
+        <span>Vibrate on answers<small>Only on phones that support it</small></span>
+      </label>
       <div class="actions">
         <button class="btn" id="exportBtn">Save a backup</button>
         <button class="btn" id="importBtn">Load a backup</button>
@@ -401,6 +464,7 @@ input[type="text"].name:focus { outline: 2px solid var(--accent); outline-offset
         <button class="btn small" id="quitBtn" title="Stop this round">Stop</button>
         <div class="progress" aria-hidden="true"><i id="qbar"></i></div>
         <span class="quiz-count" id="qcount"></span>
+        <span class="qtimer" id="qtimer" aria-hidden="true"></span>
       </div>
       <div class="stage">
         <div id="qtag"></div>
@@ -409,6 +473,8 @@ input[type="text"].name:focus { outline: 2px solid var(--accent); outline-offset
           <input id="answer" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Your answer" autocomplete="off">
           <button class="btn primary big" type="submit" id="checkBtn">Check</button>
         </form>
+        <div class="hint-row"><button type="button" class="btn hidden" id="hintBtn">Need a hint?</button></div>
+        <div class="hint-box hidden" id="hintBox" aria-live="polite"></div>
         <div class="feedback" id="feedback" aria-live="assertive"></div>
         <div class="keypad" id="keypad"></div>
       </div>
@@ -436,22 +502,56 @@ const MASTER_MS = 5000;   // average answer time needed for "mastered"
 const CLEAR_AFTER = 2;    // correct answers needed to clear a mistake
 
 let storageOK = true;
-function blank() { return { name: '', facts: {}, mistakes: {}, sessions: [], prefs: { tables: [6,7,8], length: 20 }, created: Date.now() }; }
+let loadError = false;
+function blank() { return { name: '', facts: {}, mistakes: {}, sessions: [], times: [], diff: null, stage: null, prefs: { tables: [6,7,8], length: 20, mode: 'times', showTimer: false, vibrate: true, path: 'guided' }, created: Date.now() }; }
+// Fill in defaults and repair anything malformed, without dropping valid data.
+// Used for both saved progress and imported backups, so older versions keep working.
+function normalize(d) {
+  const b = blank();
+  const s = Object.assign(b, d, { prefs: Object.assign(b.prefs, (d && d.prefs) || {}) });
+  if (!s.facts || typeof s.facts !== 'object' || Array.isArray(s.facts)) s.facts = {};
+  for (const k of Object.keys(s.facts)) {
+    const f = s.facts[k];
+    if (!/^\d+x\d+$/.test(k) || !f || typeof f !== 'object') { delete s.facts[k]; continue; }
+    f.n = +f.n || 0; f.c = +f.c || 0; f.last = +f.last || 0;
+    f.rec = Array.isArray(f.rec) ? f.rec : [];
+    f.ms = Array.isArray(f.ms) ? f.ms.filter(x => typeof x === 'number' && x > 0) : [];
+  }
+  if (!s.mistakes || typeof s.mistakes !== 'object') s.mistakes = {};
+  s.sessions = Array.isArray(s.sessions) ? s.sessions.filter(x => x && x.asked > 0 && typeof x.correct === 'number') : [];
+  s.times = Array.isArray(s.times) ? s.times.filter(x => typeof x === 'number' && x > 0).slice(-100) : [];
+  if (!Array.isArray(s.prefs.tables)) s.prefs.tables = [6, 7, 8];
+  if (![10, 20, 30, 50].includes(s.prefs.length)) s.prefs.length = 20;
+  if (!['times', 'divide', 'mixed'].includes(s.prefs.mode)) s.prefs.mode = 'times';
+  if (typeof s.name !== 'string') s.name = '';
+  // Users who already practised in an older version keep free practice, which is what they were used to.
+  // New users start on the guided path.
+  const savedPath = d && d.prefs && d.prefs.path;
+  s.prefs.path = ['guided', 'free'].includes(savedPath) ? savedPath : (s.sessions.length ? 'free' : 'guided');
+  return s;
+}
+// Existing saved data is read as-is. Missing fields get defaults, so older saves keep working.
 function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(STORE); } catch (e) { storageOK = false; return blank(); }
+  if (!raw) return blank();
   try {
-    const raw = localStorage.getItem(STORE);
-    if (raw) {
-      const d = JSON.parse(raw);
-      const b = blank();
-      return Object.assign(b, d, { prefs: Object.assign(b.prefs, d.prefs || {}) });
-    }
-  } catch (e) { storageOK = false; }
-  return blank();
+    return normalize(JSON.parse(raw));
+  } catch (e) {
+    // Never silently overwrite unreadable data: keep a copy first.
+    loadError = true;
+    try { localStorage.setItem(STORE + '.unreadable-' + Date.now(), raw); } catch (_) {}
+    return blank();
+  }
 }
 function save() {
+  // Keep the round in progress saved too, so closing the tab mid-round (or before the
+  // summary appears) doesn't lose it. It is recovered as a stopped round next time.
+  if (quiz && quiz.asked > 0) state.openRound = roundRecord(quiz);
   try { localStorage.setItem(STORE, JSON.stringify(state)); }
   catch (e) { storageOK = false; $('#storageWarn').classList.remove('hidden'); }
 }
+let quiz = null;   // the round in progress (declared early: save() reads it)
 let state = load();
 try { localStorage.setItem(STORE + '.test', '1'); localStorage.removeItem(STORE + '.test'); } catch (e) { storageOK = false; }
 
@@ -482,17 +582,57 @@ const ICON_X  = '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circl
 
 /* ---------- fact stats ---------- */
 function fact(k) { return state.facts[k] || (state.facts[k] = { n: 0, c: 0, rec: [], ms: [], last: 0 }); }
-function record(k, ok, ms) {
+// timed = false for ÷ and missing-number questions: they naturally take longer, so they count
+// for right/wrong but not for speed (speed stats, mastery speed and the hint baseline).
+function record(k, ok, ms, hinted, kind = 'times') {
+  const timed = kind === 'times';
   const f = fact(k);
   f.n++; if (ok) f.c++;
   f.rec.push(ok ? 1 : 0); if (f.rec.length > 6) f.rec.shift();
-  if (ok) { f.ms.push(Math.min(ms, 30000)); if (f.ms.length > 5) f.ms.shift(); }
+  f.hr = (f.hr || []).concat(hinted ? 1 : 0).slice(-3);   // was a hint used on recent answers?
+  if (ok && !hinted && timed) { f.ms.push(Math.min(ms, 30000)); if (f.ms.length > 5) f.ms.shift(); }
+  // Personal speed baseline: only unhinted correct × answers, last 100.
+  if (ok && !hinted && timed) { state.times.push(Math.min(ms, 30000)); if (state.times.length > 100) state.times.shift(); }
   f.last = Date.now();
   if (ok) {
-    if (state.mistakes[k]) { state.mistakes[k]--; if (state.mistakes[k] <= 0) delete state.mistakes[k]; }
+    // A hinted answer does not count towards clearing a mistake.
+    if (state.mistakes[k] && !hinted) { state.mistakes[k]--; if (state.mistakes[k] <= 0) delete state.mistakes[k]; }
   } else {
     state.mistakes[k] = CLEAR_AFTER;
   }
+  // Unlock the other question types for this fact, in the background.
+  // Missing number once the × fact is mastered; division after 2 unhinted correct missing-number answers.
+  if (kind === 'missing' && ok && !hinted) f.mc = (f.mc || 0) + 1;
+  f.inv = invLevel(k);
+}
+// 0 = only ×, 1 = missing number unlocked, 2 = division unlocked too. Once unlocked, stays unlocked.
+function invLevel(k) {
+  const f = state.facts[k];
+  if (!f) return 0;
+  let v = f.inv || 0;
+  if (v < 1 && level(k) === 3) v = 1;
+  if (v >= 1 && (f.mc || 0) >= 2) v = 2;
+  return v;
+}
+
+/* ---------- guided path: unlock one number at a time ---------- */
+const PATH_START = 4, UNLOCK_SHARE = 0.8;
+function squareMastered(n) {
+  let m = 0;
+  for (let a = 1; a <= n; a++) for (let b = 1; b <= n; b++) if (level(key(a, b)) === 3) m++;
+  return m;
+}
+function squareNeeded(n) { return Math.ceil(UNLOCK_SHARE * n * n); }
+// Stage for a student without one: as far as their saved mastery already supports.
+function seedStage() {
+  let n = PATH_START;
+  while (n < 12 && squareMastered(n) >= squareNeeded(n)) n++;
+  return n;
+}
+// Called at the end of each round (any mode). At most one new number per round.
+function checkUnlock() {
+  if (state.stage < 12 && squareMastered(state.stage) >= squareNeeded(state.stage)) { state.stage++; return state.stage; }
+  return 0;
 }
 // 0 not tried, 1 needs work, 2 getting there, 3 mastered
 function level(k) {
@@ -501,7 +641,8 @@ function level(k) {
   if (state.mistakes[k]) return 1;
   const last3 = f.rec.slice(-3);
   const t = avg(f.ms.slice(-3));
-  if (last3.length >= 3 && last3.every(Boolean) && t !== null && t <= MASTER_MS) return 3;
+  const hintFree = !(f.hr || []).slice(-3).some(Boolean);   // hinted answers still need practice
+  if (last3.length >= 3 && last3.every(Boolean) && hintFree && t !== null && t <= MASTER_MS) return 3;
   if (avg(f.rec) < 0.6) return 1;
   return 2;
 }
@@ -522,6 +663,84 @@ function dayStreak() {
   let n = 0;
   while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
   return n;
+}
+
+/* ---------- adaptive difficulty and hint timing ---------- */
+const MAX_DIFF = 6;
+const DIFF_NAMES = ['Warm-up', 'Easy', 'Steady', 'Building', 'Hard', 'Tough', 'Expert'];
+// Difficulty points per factor: easy factors (1, 10, 2, 5) up to hard ones (7, 12).
+const FACTOR_PTS = {1:0, 10:0, 2:1, 5:1, 4:1, 3:1, 9:2, 11:2, 6:2, 8:2, 7:3, 12:3};
+function diffOf(k) { const [a, b] = parseKey(k); return FACTOR_PTS[a] + FACTOR_PTS[b]; }
+function median(arr) {
+  const s = [...arr].sort((x, y) => x - y), m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+// Time after which the Hint button appears. Uses only answers from before this round
+// (quiz.baseTimes), so a lucky streak or a slow day doesn't move it.
+// Median + 2 × MAD: robust to one-off pauses. If this fact is usually slower for the
+// student, its own median is used instead.
+function hintThreshold(k) {
+  const t = quiz.baseTimes;
+  let thr = MASTER_MS;                                  // not enough history yet
+  if (t.length >= 8) {
+    const med = median(t);
+    const mad = median(t.map(x => Math.abs(x - med)));
+    thr = med + 2 * Math.max(mad, 0.15 * med);
+  }
+  const f = state.facts[k];
+  if (f && f.ms.length >= 3) thr = Math.max(thr, median(f.ms) * 1.3);
+  return Math.min(15000, Math.max(3000, thr));
+}
+// Starting level for a student with no saved level: from what they have already mastered.
+function seedLevel() {
+  const mastered = Object.keys(state.facts).filter(k => level(k) === 3).map(diffOf);
+  if (mastered.length < 6) return 1;
+  return Math.max(1, Math.min(MAX_DIFF, Math.round(avg(mastered)) + 1));
+}
+// Fill in the new fields for saves from older versions, using data they already have.
+function seedState() {
+  if (state.diff == null || !(state.diff >= 0 && state.diff <= MAX_DIFF)) state.diff = seedLevel();
+  if (!(state.stage >= PATH_START && state.stage <= 12)) state.stage = seedStage();
+  // A round that was closed before it finished: keep it in the history as a stopped round.
+  if (state.openRound) {
+    const r = state.openRound; delete state.openRound;
+    if (r && r.asked > 0 && typeof r.correct === 'number') { r.stopped = true; state.sessions.push(r); }
+    save();
+  }
+  if (!state.times.length) {
+    // Existing users already have their last few correct times per fact.
+    state.times = Object.values(state.facts).flatMap(f => f.ms).slice(-100);
+  }
+}
+// Hint text that does not give the answer away.
+function strategy(a, b) {
+  let t = a, n = b;
+  if (EASE.indexOf(b) < EASE.indexOf(a)) { t = b; n = a; }
+  switch (t) {
+    case 1:  return `Anything times 1 stays the same.`;
+    case 10: return `Add a zero to ${n}.`;
+    case 2:  return `Double ${n}.`;
+    case 5:  return `Work out 10 × ${n}, then halve it.`;
+    case 4:  return `Double ${n}, then double again.`;
+    case 3:  return `Think 2 × ${n}, then add ${n} more.`;
+    case 9:  return `Think 10 × ${n}, then take away ${n}.`;
+    case 11: return n <= 9 ? `Write ${n} twice.` : `Think 10 × ${n}, then add ${n}.`;
+    case 12: return `Think 10 × ${n}, then add 2 × ${n}.`;
+    case 6:  return `Think 5 × ${n}, then add ${n}.`;
+    case 8:  return `Double ${n} three times.`;
+    case 7:  return `Think 5 × ${n}, then add 2 × ${n}.`;
+  }
+  return '';
+}
+// Within a round: two misses in a row ease off a step, four clean answers in a row step up.
+function noteAnswer(ok, hinted) {
+  if (ok && !hinted) {
+    quiz.hitRun++; quiz.missRun = 0;
+    if (quiz.hitRun >= 5) { quiz.target = Math.min(MAX_DIFF, quiz.target + 1); quiz.hitRun = 0; }
+  } else if (!ok) {
+    quiz.missRun++; quiz.hitRun = 0;
+    if (quiz.missRun >= 2) { quiz.target = Math.max(0, quiz.target - 1); quiz.missRun = 0; }
+  }
 }
 
 /* ---------- hints ---------- */
@@ -593,6 +812,7 @@ function tilesHTML() {
 /* ---------- practice setup ---------- */
 let selTables = new Set(state.prefs.tables);
 let selLength = state.prefs.length;
+let selMode = state.prefs.mode || 'times';
 
 function renderPractice() {
   $('#homeTiles').innerHTML = tilesHTML();
@@ -603,15 +823,40 @@ function renderPractice() {
     `<button class="chip" data-t="${t}" aria-pressed="${selTables.has(t)}" aria-label="${t} times table, ${Math.round(tableScore(t) * 100)}% progress">${t}<span class="mini"><i style="width:${Math.round(tableScore(t) * 100)}%"></i></span></button>`
   ).join('');
   $$('#lengthSeg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.len === selLength)));
+  $$('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === selMode)));
+  const guided = state.prefs.path === 'guided';
+  $$('#pathSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.path === state.prefs.path)));
+  $('#guidedBox').classList.toggle('hidden', !guided);
+  $('#freeBox').classList.toggle('hidden', guided);
+  if (guided) renderPath();
   updateStart();
 }
+function renderPath() {
+  const n = state.stage, m = squareMastered(n), need = squareNeeded(n);
+  $('#pathStage').textContent = `Up to ${n} × ${n}`;
+  $('#pathBar').style.width = Math.min(100, Math.round(100 * m / need)) + '%';
+  let inv1 = 0, inv2 = 0;
+  for (let a = 1; a <= n; a++) for (let b = 1; b <= n; b++) { const v = invLevel(key(a, b)); if (v >= 1) inv1++; if (v >= 2) inv2++; }
+  const extra = inv1 ? ` Missing-number questions: ${inv1} fact${inv1 === 1 ? '' : 's'}.` + (inv2 ? ` Division: ${inv2}.` : '') : '';
+  $('#pathNext').textContent = (n < 12
+    ? (m >= need ? `${m} of ${n * n} facts mastered. Finish your next round to unlock the ${n + 1}s!`
+                 : `${m} of ${n * n} facts mastered. Master ${need - m} more to unlock the ${n + 1}s.`)
+    : `${m} of 144 facts mastered. Every table is unlocked.`) + extra;
+}
 function updateStart() {
+  if (state.prefs.path === 'guided') {
+    $('#startBtn').disabled = false;
+    $('#startHint').textContent = `${selLength} questions, up to ${state.stage} × ${state.stage}.`;
+    state.prefs.length = selLength; save(); return;
+  }
   const n = selTables.size;
   $('#startBtn').disabled = n === 0;
   $('#startHint').textContent = n === 0 ? 'Choose at least one table.' :
     `${selLength} questions from the ${[...selTables].sort((a, b) => a - b).join(', ')} times table${n > 1 ? 's' : ''}.`;
   state.prefs.tables = [...selTables];
   state.prefs.length = selLength;
+  state.prefs.mode = selMode;
+  if (n) $('#startHint').textContent += ` Level: ${DIFF_NAMES[state.diff]}.`;
   save();
 }
 $('#picker').addEventListener('click', e => {
@@ -634,7 +879,17 @@ $('#lengthSeg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   selLength = +b.dataset.len; renderPractice();
 });
-$('#startBtn').onclick = () => startQuiz({ mode: 'practice', tables: [...selTables].sort((a, b) => a - b), length: selLength });
+$('#modeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  selMode = b.dataset.mode; renderPractice();
+});
+$('#pathSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.prefs.path = b.dataset.path; save(); renderPractice();
+});
+$('#startBtn').onclick = () => state.prefs.path === 'guided'
+  ? startQuiz({ mode: 'practice', tables: TABLES.filter(t => t <= state.stage), maxMult: state.stage, length: selLength, style: 'path' })
+  : startQuiz({ mode: 'practice', tables: [...selTables].sort((a, b) => a - b), length: selLength, style: selMode });
 
 /* ---------- fix tab ---------- */
 function renderFix() {
@@ -656,13 +911,14 @@ function renderFix() {
 }
 
 /* ---------- quiz engine ---------- */
-let quiz = null;
 
 function startQuiz(opts) {
   quiz = {
-    mode: opts.mode,
+    opts, mode: opts.mode,
+    maxMult: opts.maxMult || 12,
     tables: opts.tables || [...new Set(opts.keys.map(k => parseKey(k)[0]))].sort((a, b) => a - b),
     length: opts.mode === 'fix' ? opts.keys.length : opts.length,
+    style: opts.style || 'times',   // times | divide | mixed
     fixQueue: opts.mode === 'fix' ? shuffle(opts.keys) : [],
     retries: [],          // {k, due}
     retryCount: {},       // k -> times re-asked this round
@@ -671,19 +927,35 @@ function startQuiz(opts) {
     wrong: [],            // {k, given}
     startMastered: masteredCount(),
     start: Date.now(),
-    cur: null, phase: 'answer', lastKey: null, busy: false
+    cur: null, phase: 'answer', lastKey: null, busy: false,
+    target: state.diff, startLevel: state.diff, hintsUsed: 0, missRun: 0, hitRun: 0,
+    baseTimes: state.times.slice()
   };
   showTab('quiz');
   buildKeypad();
+  clearInterval(tickId);
+  tickId = setInterval(tickTimer, 200);
   nextQuestion();
+}
+
+// Live timer for the current question. Stops when the question is answered or the round ends.
+let tickId = null;
+function tickTimer() {
+  const el = $('#qtimer');
+  if (!quiz) { clearInterval(tickId); el.textContent = ''; return; }
+  const live = quiz.phase === 'answer' && !quiz.busy && quiz.shownAt;
+  el.textContent = live && state.prefs.showTimer ? secs(performance.now() - quiz.shownAt) : '';
+  // Offer the hint button once the question has taken longer than this student usually does.
+  if (live && !quiz.cur.hinted && performance.now() - quiz.shownAt >= quiz.hintAt) $('#hintBtn').classList.remove('hidden');
 }
 
 function pickFresh() {
   if (quiz.mode === 'fix') return quiz.fixQueue.shift() || null;
   if (quiz.asked >= quiz.length) return null;
   const pending = new Set(quiz.retries.map(r => r.k));
-  const pool = [];
+  let pool = [];
   quiz.tables.forEach(a => MULTS.forEach(b => {
+    if (b > quiz.maxMult) return;
     const k = key(a, b);
     if (k === quiz.lastKey || pending.has(k)) return;
     const lv = level(k);
@@ -695,6 +967,17 @@ function pickFresh() {
     pool.push([k, w]);
   }));
   if (!pool.length) return null;
+  // Adaptive: aim near the student's current level, with some variety so it's never a fixed pattern.
+  // About 70% at the target level, 20% one step easier, 10% one step harder.
+  // Facts far from the target become less likely, not impossible; mistakes keep a floor so they still come up.
+  const roll = Math.random();
+  const T = Math.max(0, Math.min(MAX_DIFF, quiz.target + (roll < 0.7 ? 0 : roll < 0.9 ? -1 : 1)));
+  const CLOSE = [1, 0.3, 0.08, 0.02];
+  pool = pool.map(([k, w]) => {
+    let c = CLOSE[Math.min(3, Math.abs(diffOf(k) - T))];
+    if (state.mistakes[k]) c = Math.max(c, 0.5);
+    return [k, w * c];
+  });
   let r = Math.random() * sum(pool.map(p => p[1]));
   for (const [k, w] of pool) { if ((r -= w) <= 0) return k; }
   return pool[pool.length - 1][0];
@@ -714,14 +997,29 @@ function nextQuestion() {
 
   const [a, b] = parseKey(item.k);
   const swap = a !== b && Math.random() < 0.5;
-  quiz.cur = Object.assign(item, { a, b, x: swap ? b : a, y: swap ? a : b });
+  const x = swap ? b : a, y = swap ? a : b, p = a * b;
+  // Same fact (a × b) can be asked three ways, so the saved stats stay the same.
+  const kinds = ['times', 'divide', 'missing'];
+  let kind;
+  if (quiz.style === 'mixed') kind = kinds[Math.floor(Math.random() * 3)];
+  else if (quiz.style === 'path') {
+    // Guided path: only question types this fact has unlocked. Mostly × , some of the others.
+    const v = invLevel(item.k), roll = Math.random();
+    kind = v === 2 ? (roll < 0.15 ? 'missing' : roll < 0.3 ? 'divide' : 'times')
+         : v === 1 ? (roll < 0.25 ? 'missing' : 'times') : 'times';
+  } else kind = quiz.style;
+  let text, ans, solution;
+  if (kind === 'divide')       { text = `${p} ÷ ${x} =`; ans = y; solution = `${p} ÷ ${x} = ${y}`; }
+  else if (kind === 'missing') { text = `${x} × ? = ${p}`; ans = y; solution = `${x} × ? = ${p}, so ? = ${y}`; }
+  else                         { text = `${x} × ${y}`; ans = p; solution = `${x} × ${y} = ${p}`; }
+  quiz.cur = Object.assign(item, { a, b, x, y, ans, text, solution, kind, hinted: false });
   quiz.seenCount[item.k] = (quiz.seenCount[item.k] || 0) + 1;
   quiz.lastKey = item.k;
   quiz.phase = 'answer';
   quiz.busy = false;
 
   $('#qtag').innerHTML = item.again ? '<span class="tag">Once more to clear it</span>' : item.retry ? '<span class="tag">Second chance</span>' : '';
-  $('#qtext').textContent = `${quiz.cur.x} × ${quiz.cur.y}`;
+  $('#qtext').textContent = quiz.cur.text;
   $('#feedback').innerHTML = '';
   const inp = $('#answer');
   inp.value = ''; inp.className = ''; inp.disabled = false;
@@ -729,6 +1027,11 @@ function nextQuestion() {
   updateQuizBar();
   focusAnswer();
   quiz.shownAt = performance.now();
+  // ÷ and missing-number questions get 50% longer before the hint button appears.
+  quiz.hintAt = Math.min(15000, hintThreshold(item.k) * (kind === 'times' ? 1 : 1.5));
+  $('#hintBtn').classList.add('hidden');
+  $('#hintBox').classList.add('hidden');
+  $('#hintBox').textContent = '';
 }
 function focusAnswer() { if (!matchMedia('(pointer: coarse)').matches) $('#answer').focus(); }
 function updateQuizBar() {
@@ -743,25 +1046,29 @@ function submit() {
   const raw = inp.value.trim();
   if (raw === '' || !/^\d+$/.test(raw)) { shake(inp); return; }
   const given = +raw;
-  const q = quiz.cur, product = q.a * q.b;
+  const q = quiz.cur, product = q.ans;
 
   if (quiz.phase === 'answer') {
     const ms = performance.now() - quiz.shownAt;
     const ok = given === product;
-    record(q.k, ok, ms);
+    record(q.k, ok, ms, q.hinted, q.kind);
+    if (state.prefs.vibrate && navigator.vibrate) navigator.vibrate(ok ? 15 : [60, 40, 60]);
     if (!q.retry) { quiz.asked++; quiz.times.push(Math.min(ms, 30000)); if (ok) quiz.correct++; }
+    if (!q.retry && quiz.mode === 'practice') noteAnswer(ok, q.hinted);
     save();
     if (ok) {
       quiz.busy = true;
       inp.className = 'good'; inp.disabled = true;
+      $('#hintBtn').classList.add('hidden');
       // In a fix round, ask it again a few questions later so the mistake can be cleared in one go
       if (quiz.mode === 'fix' && state.mistakes[q.k] && !quiz.retries.some(r => r.k === q.k)) quiz.retries.push({ k: q.k, due: quiz.step + 4, again: true });
       const praise = ms < 2500 ? 'Correct, and fast!' : ms < MASTER_MS ? 'Correct!' : 'Correct, now try to get it quicker.';
-      $('#feedback').innerHTML = `<span class="fb-good">${ICON_OK}${praise}</span>`;
+      $('#feedback').innerHTML = `<span class="fb-good">${ICON_OK}${praise}${q.hinted ? ' <span class="m">(with a hint)</span>' : ''}</span>`;
       updateQuizBar();
       setTimeout(nextQuestion, ms < MASTER_MS ? 650 : 1100);
     } else {
-      if (!q.retry) quiz.wrong.push({ k: q.k, x: q.x, y: q.y, given });
+      if (!q.retry) { quiz.wrong.push({ k: q.k, solution: q.solution, given }); save(); }
+      $('#hintBtn').classList.add('hidden');
       const rc = quiz.retryCount[q.k] || 0;
       if (rc < 2) { quiz.retryCount[q.k] = rc + 1; quiz.retries.push({ k: q.k, due: quiz.step + 3 }); }
       quiz.phase = 'correct';
@@ -770,7 +1077,7 @@ function submit() {
       $('#checkBtn').textContent = 'Continue';
       $('#feedback').innerHTML =
         `<div class="fb-bad"><div class="line1">${ICON_X}Not quite. You typed ${given}.</div>
-         <div class="line2">${q.x} × ${q.y} = <b>${product}</b>. Type <b>${product}</b> to continue.</div>
+         <div class="line2">${q.solution}. Type <b>${product}</b> to continue.</div>
          <div class="tip">How to work it out: ${hint(q.a, q.b)}</div></div>`;
       updateQuizBar();
       focusAnswer();
@@ -782,6 +1089,15 @@ function submit() {
 }
 function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 $('#answerForm').addEventListener('submit', e => { e.preventDefault(); submit(); });
+$('#hintBtn').onclick = () => {
+  if (!quiz || !quiz.cur || quiz.cur.hinted || quiz.phase !== 'answer') return;
+  quiz.cur.hinted = true; quiz.hintsUsed++;
+  $('#hintBtn').classList.add('hidden');
+  const box = $('#hintBox');
+  box.textContent = 'Hint: ' + strategy(quiz.cur.a, quiz.cur.b);
+  box.classList.remove('hidden');
+  focusAnswer();
+};
 $('#answer').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3); });
 
 function buildKeypad() {
@@ -805,14 +1121,31 @@ $('#quitBtn').onclick = () => {
   if (confirm('Stop this round? The questions you have answered so far will still be saved.')) finishQuiz();
 };
 
-function finishQuiz() {
-  const q = quiz; quiz = null;
-  if (q.asked === 0) { showTab(q.mode === 'fix' ? 'fix' : 'practice'); return; }
-  const prev = [...state.sessions].reverse().find(s => s.mode === q.mode);
-  const session = {
-    t: Date.now(), mode: q.mode, tables: q.tables, asked: q.asked, correct: q.correct,
+function roundRecord(q) {
+  return {
+    t: Date.now(), mode: q.mode, tables: q.tables, asked: q.asked, correct: q.correct, level: q.target, hints: q.hintsUsed,
     avgMs: Math.round(avg(q.times)), durMs: Date.now() - q.start, wrong: q.wrong.map(w => w.k)
   };
+}
+function finishQuiz() {
+  const q = quiz; quiz = null;
+  clearInterval(tickId); $('#qtimer').textContent = '';
+  if (q.asked === 0) { showTab(q.mode === 'fix' ? 'fix' : 'practice'); return; }
+  const prev = [...state.sessions].reverse().find(s => s.mode === q.mode);
+  const session = roundRecord(q);
+  delete state.openRound;
+  // Carry the level forward gently: at most one step up or down per round,
+  // whatever happened inside the round.
+  if (q.mode === 'practice' && q.asked >= 5) {
+    const acc = q.correct / q.asked, hintShare = q.hintsUsed / q.asked;
+    const start = q.startLevel;
+    let next = q.target;
+    if (acc >= 0.9 && hintShare <= 0.1) next = Math.max(next, start + 1);
+    else if (acc < 0.6 || hintShare > 0.3) next = Math.min(next, start - 1);
+    next = Math.max(start - 1, Math.min(start + 1, next));
+    state.diff = Math.max(0, Math.min(MAX_DIFF, next));
+  }
+  const unlocked = checkUnlock();
   state.sessions.push(session);
   if (state.sessions.length > 500) state.sessions.shift();
   save();
@@ -832,6 +1165,7 @@ function finishQuiz() {
   $('#summaryCard').innerHTML = `
     <h2>${q.mode === 'fix' ? 'Mistake fixing done' : 'Round complete'}</h2>
     <p class="lead">${msg}</p>
+    ${unlocked ? `<div class="unlock-banner">New: the ${unlocked}s are unlocked! You can now practise up to ${unlocked} × ${unlocked}.</div>` : ''}
     <div class="score-hero"><span class="big">${pct}%</span><span class="of">${q.correct} of ${q.asked} right first time</span>${deltaHTML}</div>
     <div class="tiles">
       ${tile('Average speed', secs(session.avgMs), 'per question')}
@@ -840,7 +1174,7 @@ function finishQuiz() {
       ${tile('Mistakes to fix', mistLeft, mistLeft ? 'across all rounds' : 'All clear!')}
     </div>
     ${q.wrong.length ? `<h3 style="margin-top:20px">Your mistakes this round</h3>
-      <ul class="mistake-list">${q.wrong.map(w => { return `<li><b>${w.x} × ${w.y} = ${w.x * w.y}</b><span>You said ${w.given}</span></li>`; }).join('')}</ul>` : ''}
+      <ul class="mistake-list">${q.wrong.map(w => { return `<li><b>${w.solution}</b><span>You said ${w.given}</span></li>`; }).join('')}</ul>` : ''}
     <div class="actions">
       ${mistLeft ? `<button class="btn primary" id="sumFix">Fix my mistakes (${mistLeft})</button>` : ''}
       <button class="btn ${mistLeft ? '' : 'primary'}" id="sumAgain">${q.mode === 'fix' ? 'Back to practice' : 'Practise again'}</button>
@@ -848,7 +1182,9 @@ function finishQuiz() {
     </div>`;
   showTab('summary');
   const f = $('#sumFix'); if (f) f.onclick = () => startQuiz({ mode: 'fix', keys: Object.keys(state.mistakes) });
-  $('#sumAgain').onclick = () => q.mode === 'fix' ? showTab('practice') : startQuiz({ mode: 'practice', tables: q.tables, length: q.length });
+  $('#sumAgain').onclick = () => q.mode === 'fix' ? showTab('practice') : startQuiz(q.opts.style === 'path'
+    ? { mode: 'practice', tables: TABLES.filter(t => t <= state.stage), maxMult: state.stage, length: q.length, style: 'path' }
+    : q.opts);
 }
 
 /* ---------- tooltip ---------- */
@@ -863,6 +1199,12 @@ function showTip(html, x, y) {
 }
 function hideTip() { tipEl.classList.remove('on'); }
 window.addEventListener('scroll', hideTip, { passive: true });
+// Save once more when the page is hidden or closed, but only during a round: everything else is
+// saved as it changes, and saving an idle tab could overwrite newer progress from another tab.
+window.addEventListener('pagehide', () => { if (quiz) save(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && quiz) save(); });
+// Tapping anywhere outside the grid or a chart closes the tooltip (touch screens have no mouse-out).
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#mgrid, #tip, .chart')) hideTip(); });
 
 /* ---------- progress ---------- */
 function renderProgress() {
@@ -879,6 +1221,8 @@ function renderProgress() {
   renderBars();
   renderHistory();
   $('#nameInput').value = state.name;
+  $('#timerToggle').checked = !!state.prefs.showTimer;
+  $('#vibeToggle').checked = state.prefs.vibrate !== false;
 }
 
 function factTip(k) {
@@ -1001,6 +1345,8 @@ window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() =
 
 /* ---------- settings ---------- */
 $('#nameInput').addEventListener('input', e => { state.name = e.target.value.slice(0, 30); save(); updateHeader(); });
+$('#timerToggle').addEventListener('change', e => { state.prefs.showTimer = e.target.checked; save(); });
+$('#vibeToggle').addEventListener('change', e => { state.prefs.vibrate = e.target.checked; save(); });
 $('#exportBtn').onclick = () => {
   const blob = new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -1019,10 +1365,9 @@ $('#importFile').addEventListener('change', e => {
     try {
       const d = JSON.parse(rd.result);
       if (!d || typeof d.facts !== 'object' || !Array.isArray(d.sessions)) throw new Error('bad');
-      if (!confirm('Replace the progress on this device with the backup?')) return;
-      const b = blank();
-      state = Object.assign(b, d, { prefs: Object.assign(b.prefs, d.prefs || {}) });
-      selTables = new Set(state.prefs.tables); selLength = state.prefs.length;
+      if (!confirm('Replace the progress on this device with the backup?')) { e.target.value = ''; return; }
+      state = normalize(d); seedState();
+      selTables = new Set(state.prefs.tables); selLength = state.prefs.length; selMode = state.prefs.mode;
       save(); renderProgress(); updateHeader();
       $('#settingsMsg').textContent = 'Backup loaded.';
     } catch (err) { $('#settingsMsg').textContent = 'That file is not a Times Tables Trainer backup.'; }
@@ -1032,13 +1377,18 @@ $('#importFile').addEventListener('change', e => {
 });
 $('#resetBtn').onclick = () => {
   if (!confirm('Delete ALL progress on this device? This cannot be undone. (Tip: save a backup first.)')) return;
-  state = blank(); selTables = new Set(state.prefs.tables); selLength = state.prefs.length;
+  state = blank(); seedState(); selTables = new Set(state.prefs.tables); selLength = state.prefs.length; selMode = state.prefs.mode;
   save(); renderProgress(); updateHeader();
   $('#settingsMsg').textContent = 'All progress deleted.';
 };
 
 /* ---------- boot ---------- */
+seedState();
 if (!storageOK) $('#storageWarn').classList.remove('hidden');
+if (loadError) {
+  $('#storageWarn').textContent = 'Your saved progress could not be read. A copy has been kept in this browser, and you can start fresh from here. Ask for help if you need the old progress back.';
+  $('#storageWarn').classList.remove('hidden');
+}
 showTab('practice');
 })();
 </script>
