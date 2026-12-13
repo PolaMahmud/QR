@@ -1,0 +1,272 @@
+/* Geometry strand: 13 modules. Each gen() returns { html, answer, dp, tip }. A few questions carry a sharp SVG diagram drawn by code. */
+(function (root) {
+  'use strict';
+  const I = root.ITEMS, { ri, pick, round, fmt, gcd, fracAns } = I, R = I.R;
+  const SK = (id, level, name, gen) => ({ id, level, name, gen });
+  const M = I.MODULES;
+  const nz = (lo, hi) => { let v = 0; while (v === 0) v = ri(lo, hi); return v; };
+  const par = n => n < 0 ? '(' + fmt(n) + ')' : fmt(n);
+  const PI = Math.PI, rad = d => d * PI / 180, deg = r => r * 180 / PI;
+  const NTS = '<small>Not drawn to scale.</small>';
+
+  /* ---------- diagrams: plain lines and text, coloured by the page ---------- */
+  const T = (x, y, s, a) => `<text x="${x}" y="${y}"${a ? ` text-anchor="${a}"` : ''}>${s}</text>`;
+  const svg = (w, h, body, label) => `<svg class="dg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label}">${body}</svg>`;
+  // A triangle with a label inside each corner.
+  function triAngles(a, b, c) {
+    const P = [[30, 150], [270, 150], [110, 30]];
+    return svg(300, 170, `<polygon points="${P.map(p => p.join(',')).join(' ')}"/>` + T(62, 141, a) + T(238, 141, b, 'end') + T(112, 62, c, 'middle'), 'Triangle with its three angles labelled');
+  }
+  // Two parallel lines cut by a transversal; labels in corner positions TL, TR, BL, BR at the top (0) or bottom (1) crossing.
+  function parallel(marks) {
+    const X = [[150, 55], [190, 135]], off = { TL: [-34, -10], TR: [30, -10], BL: [-30, 26], BR: [36, 26] };
+    let body = '<line x1="20" y1="55" x2="300" y2="55"/><line x1="20" y1="135" x2="300" y2="135"/><line x1="122" y1="0" x2="218" y2="190"/>' +
+      '<polyline class="thin" points="60,49 68,55 60,61"/><polyline class="thin" points="60,129 68,135 60,141"/>';
+    for (const m of marks) { const [cx, cy] = X[m.at], [dx, dy] = off[m.pos]; body += T(cx + dx, cy + dy, m.text, 'middle'); }
+    return svg(320, 190, body, 'Two parallel lines crossed by a third line');
+  }
+  // A right-angled triangle: right angle bottom left, angle θ at the bottom right; labels for base, height, hypotenuse and angle.
+  function rightTri(L) {
+    const body = '<polygon points="80,160 300,160 80,40"/><polyline class="thin" points="80,146 94,146 94,160"/>' +
+      (L.base ? T(190, 182, L.base, 'middle') : '') + (L.height ? T(70, 106, L.height, 'end') : '') + (L.hyp ? T(200, 92, L.hyp, 'start') : '') + (L.ang ? T(255, 156, L.ang, 'end') : '');
+    return svg(330, 190, body, 'Right-angled triangle');
+  }
+  // A general triangle with side labels a, b, c (opposite A, B, C) and an angle label at C.
+  function triSides(L) {
+    const body = '<polygon points="30,160 290,160 120,30"/>' + T(22, 168, 'A', 'end') + T(298, 168, 'B') + T(120, 22, 'C', 'middle') +
+      (L.c ? T(160, 182, L.c, 'middle') : '') + (L.b ? T(62, 92, L.b, 'end') : '') + (L.a ? T(214, 92, L.a) : '') +
+      (L.A ? T(64, 152, L.A) : '') + (L.B ? T(250, 152, L.B, 'end') : '') + (L.C ? T(124, 80, L.C, 'middle') : '');
+    return svg(320, 190, body, 'Triangle ABC');
+  }
+
+  M['g-units'] = [
+    SK('length', 'S7', 'Convert units of length, mass and capacity', () => { const [f, t, k] = pick([['m', 'cm', 100], ['cm', 'mm', 10], ['km', 'm', 1000], ['kg', 'g', 1000], ['l', 'ml', 1000]]), x = pick([ri(2, 95) / 10, ri(101, 999) / 100, ri(2, 40)]), up = R.rnd() < 0.5;
+      return up ? { html: `Change ${x} ${f} to ${t}.`, answer: round(x * k, 4), dp: 4, tip: `1 ${f} = ${k} ${t}, so multiply by ${k}.` }
+        : { html: `Change ${round(x * k, 4)} ${t} to ${f}.`, answer: x, dp: 4, tip: `1 ${f} = ${k} ${t}, so divide by ${k}.` }; }),
+    SK('time', 'S7', 'Time', () => { const h = ri(1, 4), m = pick([15, 30, 45, 6, 12, 24, 36, 48]), t = R.rnd() < 0.5;
+      return t ? { html: `Write ${h} hours ${m} minutes in hours, as a decimal.`, answer: round(h + m / 60, 2), dp: 2, tip: `${m} minutes is ${m}/60 of an hour.` }
+        : { html: `How many minutes are there in ${round(h + m / 60, 2)} hours?`, answer: h * 60 + m, dp: 0, tip: 'Multiply the hours by 60.' }; }),
+    SK('area-units', 'S8', 'Area and volume units', () => { const t = pick(['m2', 'cm2', 'cm3']), x = ri(2, 9) + pick([0, 0.5]);
+      if (t === 'm2') return { html: `Change ${x} m² to cm².`, answer: x * 10000, dp: 2, tip: '1 m = 100 cm, so 1 m² = 100 × 100 = 10,000 cm².' };
+      if (t === 'cm2') return { html: `Change ${x} cm² to mm².`, answer: x * 100, dp: 2, tip: '1 cm = 10 mm, so 1 cm² = 10 × 10 = 100 mm².' };
+      return { html: `Change ${x * 1000} cm³ to litres.`, answer: x, dp: 2, tip: '1 litre = 1000 cm³.' }; }),
+    SK('speed-units', 'C', 'Compound units: speed', () => { const v = pick([18, 36, 54, 72, 90, 108]), t = R.rnd() < 0.5;
+      return t ? { html: `Change ${v} km/h to m/s.`, answer: v / 3.6, dp: 2, tip: 'Multiply by 1000 for metres, divide by 3600 for seconds: divide by 3.6.' }
+        : { html: `Change ${v / 3.6} m/s to km/h.`, answer: v, dp: 2, tip: 'Multiply by 3.6.' }; }),
+    SK('density', 'C', 'Density and pressure', () => { const d = pick([2, 2.5, 7.8, 8, 11.3, 0.9]), v = ri(5, 60), k = pick(['m', 'd', 'v']);
+      if (k === 'm') return { html: `A metal has density ${d} g/cm³. Find the mass of ${v} cm³, in grams.`, answer: round(d * v, 2), dp: 2, tip: 'Mass = density × volume.' };
+      if (k === 'd') return { html: `A block has mass ${round(d * v, 2)} g and volume ${v} cm³. Find its density in g/cm³.`, answer: d, dp: 2, tip: 'Density = mass ÷ volume.' };
+      return { html: `A block of density ${d} g/cm³ has mass ${round(d * v, 2)} g. Find its volume in cm³.`, answer: v, dp: 2, tip: 'Volume = mass ÷ density.' }; })
+  ];
+
+  M['g-angles'] = [
+    SK('line-point', 'S7', 'Angles on a line and round a point', () => { const t = R.rnd() < 0.5;
+      if (t) { const a = ri(20, 150); return { html: `Two angles on a straight line are ${a}° and x°. Find x.`, answer: 180 - a, dp: 0, tip: 'Angles on a straight line add up to 180°.' }; }
+      const a = ri(40, 140), b = ri(40, 140); return { html: `Three angles round a point are ${a}°, ${b}° and x°. Find x.`, answer: 360 - a - b, dp: 0, tip: 'Angles round a point add up to 360°.' }; }),
+    SK('triangle', 'S7', 'Angles in a triangle', () => { const a = ri(25, 90), b = ri(25, 150 - a);
+      return { html: `Find x.<br>${triAngles(a + '°', b + '°', 'x')}${NTS}`, answer: 180 - a - b, dp: 0, tip: 'Angles in a triangle add up to 180°.' }; }),
+    SK('isosceles', 'S8', 'Isosceles triangles', () => { const top = ri(10, 80) * 2, t = R.rnd() < 0.5;
+      return t ? { html: `An isosceles triangle has one angle of ${top}° between its two equal sides. Find one of the other angles.`, answer: (180 - top) / 2, dp: 1, tip: `The other two angles are equal: (180 − ${top}) ÷ 2.` }
+        : { html: `An isosceles triangle has two equal angles of ${(180 - top) / 2}°. Find the third angle.`, answer: top, dp: 1, tip: `180 − 2 × ${(180 - top) / 2}.` }; }),
+    SK('parallel', 'S8', 'Angles and parallel lines', () => { const P = ['TL', 'TR', 'BL', 'BR'], cls = p => (p === 'TL' || p === 'BR') ? 0 : 1;
+      // TL and BR are one size, TR and BL the other, at both crossings.
+      // In the drawing TL and BR are the acute angles, so the given size matches how it looks.
+      const p1 = pick(P), p2 = pick(P), same = cls(p1) === cls(p2), a = cls(p1) === 0 ? ri(35, 80) : ri(100, 145);
+      return { html: `The two horizontal lines are parallel. Find x.<br>${parallel([{ at: 0, pos: p1, text: a + '°' }, { at: 1, pos: p2, text: 'x' }])}${NTS}`, answer: same ? a : 180 - a, dp: 0, tip: same ? (p1 === p2 ? 'These are corresponding angles, so they are equal.' : 'These angles are equal: use corresponding, alternate or vertically opposite angles.') : 'These two angles add up to 180°: use corresponding angles, then angles on a straight line.' }; }),
+    SK('polygon-sum', 'S9', 'Interior angles of polygons', () => { const n = ri(5, 12), t = R.rnd() < 0.5;
+      return t ? { html: `Find the sum of the interior angles of a polygon with ${n} sides.`, answer: (n - 2) * 180, dp: 0, tip: `Sum = (n − 2) × 180 = (${n} − 2) × 180.` }
+        : { html: `Find one interior angle of a regular polygon with ${n} sides${360 % n ? ', to 1 decimal place' : ''}.`, answer: round(180 - 360 / n, 1), dp: 1, tip: `Each exterior angle is 360 ÷ ${n}. Interior = 180 − exterior.` }; }),
+    SK('exterior', 'C', 'Exterior angles', () => { const n = pick([5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]), t = R.rnd() < 0.5;
+      return t ? { html: `A regular polygon has exterior angles of ${360 / n}°. How many sides does it have?`, answer: n, dp: 0, tip: `Exterior angles add up to 360°, so 360 ÷ ${360 / n}.` }
+        : { html: `A regular polygon has interior angles of ${180 - 360 / n}°. How many sides does it have?`, answer: n, dp: 0, tip: `The exterior angle is 180 − ${180 - 360 / n} = ${360 / n}°. Then 360 ÷ ${360 / n}.` }; }),
+    SK('algebra-angles', 'E', 'Angle problems with algebra', () => { const x = ri(10, 30), a = ri(2, 4), b = ri(1, 3), c = 180 - (a + b) * x; if (c < 15) return null;
+      return { html: `The angles of a triangle are ${a}x°, ${b > 1 ? b : ''}x° and ${c}°. Find x.`, answer: x, dp: 0, tip: `${a}x + ${b > 1 ? b : ''}x + ${c} = 180, so ${a + b}x = ${180 - c}.` }; })
+  ];
+
+  M['g-shapes'] = [
+    SK('symmetry', 'S7', 'Line and rotational symmetry', () => { const [n, s] = pick([[3, 'an equilateral triangle'], [4, 'a square'], [5, 'a regular pentagon'], [6, 'a regular hexagon'], [8, 'a regular octagon'], [2, 'a rectangle'], [2, 'a rhombus'], [0, 'a parallelogram']]), t = R.rnd() < 0.5;
+      if (t) return { html: `How many lines of symmetry does ${s} have?`, answer: n, dp: 0, tip: 'Picture folding the shape so both halves match exactly.' };
+      return { html: `What is the order of rotational symmetry of ${s}?`, answer: n || 2, dp: 0, tip: 'Count how many times it looks the same in one full turn.' }; }),
+    SK('quad-angles', 'S7', 'Angles in quadrilaterals', () => { const a = ri(50, 130), b = ri(50, 130), c = ri(50, 130); if (a + b + c >= 330) return null;
+      return { html: `A quadrilateral has angles ${a}°, ${b}°, ${c}° and x°. Find x.`, answer: 360 - a - b - c, dp: 0, tip: 'Angles in a quadrilateral add up to 360°.' }; }),
+    SK('solids', 'S8', 'Faces, edges and vertices', () => { const n = ri(3, 8), t = pick(['prism', 'pyramid']), k = pick(['faces', 'edges', 'vertices']);
+      const v = t === 'prism' ? { faces: n + 2, edges: 3 * n, vertices: 2 * n } : { faces: n + 1, edges: 2 * n, vertices: n + 1 };
+      const base = { 3: 'triangle', 4: 'square', 5: 'pentagon', 6: 'hexagon', 7: 'heptagon', 8: 'octagon' }[n];
+      return { html: `How many ${k} does a ${base}-based ${t} have?`, answer: v[k], dp: 0, tip: t === 'prism' ? `A prism has two ${base} ends joined by ${n} rectangles.` : `A pyramid has a ${base} base and ${n} triangles meeting at the top.` }; }),
+    SK('properties', 'S9', 'Properties of quadrilaterals', () => { const [q, a] = pick([['How many pairs of parallel sides does a trapezium have?', 1], ['How many pairs of parallel sides does a parallelogram have?', 2], ['How many lines of symmetry does a kite have?', 1], ['How many right angles does a rectangle have?', 4], ['How many pairs of equal sides does a kite have?', 2], ['How many lines of symmetry does an isosceles trapezium have?', 1]]);
+      return { html: q, answer: a, dp: 0, tip: 'Picture the shape and check each property in turn.' }; }),
+    SK('planes', 'C', 'Planes of symmetry', () => { const [s, n] = pick([['a cuboid with all edges different lengths', 3], ['a cube', 9], ['a square-based pyramid', 4], ['a cylinder', 'many'], ['a triangular prism with an equilateral cross-section', 4]]); if (n === 'many') return null;
+      return { html: `How many planes of symmetry does ${s} have?`, answer: n, dp: 0, tip: 'A plane of symmetry cuts the solid into two mirror-image halves.' }; })
+  ];
+
+  M['g-constructions'] = [
+    SK('map-scale', 'S7', 'Map scales', () => { const s = pick([25000, 50000, 100000, 200000]), cm = ri(2, 15), t = R.rnd() < 0.5;
+      return t ? { html: `A map has scale 1 : ${s.toLocaleString('en-GB')}. Two towns are ${cm} cm apart on the map. How far apart are they in real life, in km?`, answer: cm * s / 100000, dp: 2, tip: `${cm} × ${s.toLocaleString('en-GB')} cm, then divide by 100,000 to get km.` }
+        : { html: `A map has scale 1 : ${s.toLocaleString('en-GB')}. A road is ${cm * s / 100000} km long. How long is it on the map, in cm?`, answer: cm, dp: 2, tip: `Change ${cm * s / 100000} km to cm (× 100,000), then divide by ${s.toLocaleString('en-GB')}.` }; }),
+    SK('scale-drawing', 'S8', 'Scale drawings', () => { const k = pick([20, 50, 100, 200]), cm = ri(3, 12), t = R.rnd() < 0.5;
+      return t ? { html: `A plan is drawn with 1 cm to ${k} cm. A wall is ${cm} cm long on the plan. How long is the real wall, in metres?`, answer: cm * k / 100, dp: 2, tip: `${cm} × ${k} cm, then divide by 100 for metres.` }
+        : { html: `A plan is drawn with 1 cm to ${k} cm. A real wall is ${cm * k / 100} m long. How long is it on the plan, in cm?`, answer: cm, dp: 2, tip: `Change to cm (× 100), then divide by ${k}.` }; }),
+    SK('back-bearing', 'S9', 'Bearings', () => { const b = ri(10, 350);
+      return { html: `The bearing of B from A is ${String(b).padStart(3, '0')}°. Find the bearing of A from B.`, answer: (b + 180) % 360, dp: 0, tip: b < 180 ? 'Add 180°.' : 'Take away 180°.' }; }),
+    SK('bearing-angle', 'C', 'Bearings from directions', () => { const [s, a] = pick([['north-east', 45], ['south-east', 135], ['south-west', 225], ['north-west', 315], ['east', 90], ['south', 180], ['west', 270]]);
+      return { html: `What is the three-figure bearing of ${s}? Type the number of degrees.`, answer: a, dp: 0, tip: 'Measure clockwise from north. East is 090°, south 180°, west 270°.' }; }),
+    SK('loci', 'C', 'Loci', () => { const r = ri(2, 9);
+      return pick([{ html: `The points exactly ${r} cm from a point P form a circle. What is its diameter, in cm?`, answer: 2 * r, dp: 0, tip: 'The circle has radius ' + r + ' cm.' },
+        { html: `How many points are both ${r} cm from A and ${r} cm from B, when A and B are ${r} cm apart?`, answer: 2, dp: 0, tip: 'Draw both circles: they cross at two points.' }]); })
+  ];
+
+  M['g-area'] = [
+    SK('rect-tri', 'S7', 'Area of rectangles and triangles', () => { const b = ri(3, 20), h = ri(2, 15), t = R.rnd() < 0.5;
+      return t ? { html: `Find the area of a rectangle ${b} cm by ${h} cm, in cm².`, answer: b * h, dp: 1, tip: 'Area = length × width.' }
+        : { html: `Find the area of a triangle with base ${b} cm and height ${h} cm, in cm².`, answer: b * h / 2, dp: 1, tip: 'Area = ½ × base × height.' }; }),
+    SK('perimeter', 'S7', 'Perimeter', () => { const l = ri(4, 25), w = ri(2, 15), t = R.rnd() < 0.5;
+      return t ? { html: `Find the perimeter of a rectangle ${l} cm by ${w} cm.`, answer: 2 * (l + w), dp: 0, tip: 'Add all four sides.' }
+        : { html: `A rectangle has perimeter ${2 * (l + w)} cm and length ${l} cm. Find its width.`, answer: w, dp: 1, tip: `Half the perimeter is length + width = ${l + w}.` }; }),
+    SK('para-trap', 'S8', 'Parallelograms and trapezia', () => { const a = ri(3, 14), b = ri(4, 18), h = ri(2, 12), t = R.rnd() < 0.5;
+      return t ? { html: `Find the area of a parallelogram with base ${b} cm and perpendicular height ${h} cm, in cm².`, answer: b * h, dp: 1, tip: 'Area = base × perpendicular height.' }
+        : { html: `A trapezium has parallel sides ${a} cm and ${b} cm, ${h} cm apart. Find its area, in cm².`, answer: (a + b) * h / 2, dp: 1, tip: 'Area = ½ × (a + b) × h.' }; }),
+    SK('compound', 'S9', 'Compound shapes', () => { const W = ri(8, 16), H = ri(8, 16), w = ri(2, W - 3), h = ri(2, H - 3);
+      return { html: `An L-shape is made by cutting a rectangle ${w} cm by ${h} cm from one corner of a rectangle ${W} cm by ${H} cm. Find its area, in cm².`, answer: W * H - w * h, dp: 0, tip: `Big rectangle minus the corner: ${W} × ${H} − ${w} × ${h}.` }; }),
+    SK('missing', 'C', 'Missing lengths from areas', () => { const b = ri(4, 20), h = ri(3, 16), t = R.rnd() < 0.5;
+      return t ? { html: `A triangle has area ${b * h / 2} cm² and base ${b} cm. Find its height, in cm.`, answer: h, dp: 2, tip: 'Height = 2 × area ÷ base.' }
+        : { html: `A square has area ${b * b} cm². Find its perimeter, in cm.`, answer: 4 * b, dp: 0, tip: `Each side is √${b * b} = ${b} cm.` }; }),
+    SK('half-ab-sin', 'E', 'Area = ½ab sin C', () => { const a = ri(5, 15), b = ri(5, 15), C = ri(25, 150);
+      return { html: `Find the area of triangle ABC, in cm², to 1 decimal place.<br>${triSides({ a: a + ' cm', b: b + ' cm', C: C + '°' })}${NTS}`, answer: round(0.5 * a * b * Math.sin(rad(C)), 1), dp: 1, tip: `Area = ½ × ${a} × ${b} × sin ${C}°.` }; })
+  ];
+
+  M['g-circles'] = [
+    SK('circumference', 'S8', 'Circumference', () => { const r = ri(2, 20), d = R.rnd() < 0.5;
+      return { html: `Find the circumference of a circle with ${d ? 'diameter ' + 2 * r : 'radius ' + r} cm, to 1 decimal place.`, answer: round(2 * PI * r, 1), dp: 1, tip: d ? 'C = π × diameter.' : 'C = 2 × π × radius.' }; }),
+    SK('area', 'S8', 'Area of a circle', () => { const r = ri(2, 20), d = R.rnd() < 0.4;
+      return { html: `Find the area of a circle with ${d ? 'diameter ' + 2 * r : 'radius ' + r} cm, in cm² to 1 decimal place.`, answer: round(PI * r * r, 1), dp: 1, tip: d ? `Halve the diameter first (r = ${r}), then A = πr².` : 'A = π × r².' }; }),
+    SK('reverse', 'S9', 'Radius from circumference or area', () => { const r = ri(3, 15), t = R.rnd() < 0.5;
+      return t ? { html: `A circle has circumference ${round(2 * PI * r, 2)} cm. Find its radius, to 1 decimal place.`, answer: r, dp: 1, tip: 'r = C ÷ (2π).' }
+        : { html: `A circle has area ${round(PI * r * r, 2)} cm². Find its radius, to 1 decimal place.`, answer: r, dp: 1, tip: 'r = √(A ÷ π).' }; }),
+    SK('arc', 'C', 'Arc length and sector area', () => { const r = ri(4, 15), a = pick([30, 40, 45, 60, 72, 80, 90, 120, 135, 150, 240]), t = R.rnd() < 0.5;
+      return t ? { html: `A sector has radius ${r} cm and angle ${a}°. Find its arc length, to 1 decimal place.`, answer: round(a / 360 * 2 * PI * r, 1), dp: 1, tip: `Arc = ${a}/360 × 2πr.` }
+        : { html: `A sector has radius ${r} cm and angle ${a}°. Find its area, in cm² to 1 decimal place.`, answer: round(a / 360 * PI * r * r, 1), dp: 1, tip: `Sector = ${a}/360 × πr².` }; }),
+    SK('sector-reverse', 'E', 'Find the angle of a sector', () => { const r = ri(4, 12), a = pick([30, 40, 45, 60, 72, 80, 90, 120, 135, 150]), t = R.rnd() < 0.5;
+      return t ? { html: `A sector of radius ${r} cm has arc length ${round(a / 360 * 2 * PI * r, 2)} cm. Find its angle, to the nearest degree.`, answer: a, dp: 0, tip: 'Angle = arc ÷ (2πr) × 360.' }
+        : { html: `A sector of radius ${r} cm has area ${round(a / 360 * PI * r * r, 2)} cm². Find its angle, to the nearest degree.`, answer: a, dp: 0, tip: 'Angle = area ÷ (πr²) × 360.' }; }),
+    SK('perimeter-sector', 'E', 'Perimeter of a sector', () => { const r = ri(4, 12), a = pick([45, 60, 90, 120, 150]);
+      return { html: `Find the perimeter of a sector with radius ${r} cm and angle ${a}°, to 1 decimal place.`, answer: round(a / 360 * 2 * PI * r + 2 * r, 1), dp: 1, tip: `Arc length plus two radii: ${a}/360 × 2π × ${r} + 2 × ${r}.` }; })
+  ];
+
+  M['g-volume'] = [
+    SK('cuboid', 'S8', 'Volume of a cuboid', () => { const a = ri(2, 12), b = ri(2, 12), c = ri(2, 12);
+      return { html: `Find the volume of a cuboid ${a} cm by ${b} cm by ${c} cm, in cm³.`, answer: a * b * c, dp: 0, tip: 'Volume = length × width × height.' }; }),
+    SK('cuboid-sa', 'S8', 'Surface area of a cuboid', () => { const a = ri(2, 10), b = ri(2, 10), c = ri(2, 10);
+      return { html: `Find the surface area of a cuboid ${a} cm by ${b} cm by ${c} cm, in cm².`, answer: 2 * (a * b + b * c + a * c), dp: 0, tip: `Three pairs of faces: 2 × (${a}×${b} + ${b}×${c} + ${a}×${c}).` }; }),
+    SK('prism', 'S9', 'Volume of a prism', () => { const b = ri(3, 12), h = ri(2, 10), l = ri(5, 20);
+      return { html: `A prism has a triangular cross-section with base ${b} cm and height ${h} cm. It is ${l} cm long. Find its volume, in cm³.`, answer: b * h / 2 * l, dp: 1, tip: `Volume = area of cross-section × length = ½ × ${b} × ${h} × ${l}.` }; }),
+    SK('cylinder', 'C', 'Cylinders', () => { const r = ri(2, 10), h = ri(3, 20), t = R.rnd() < 0.5;
+      return t ? { html: `Find the volume of a cylinder with radius ${r} cm and height ${h} cm, in cm³ to 1 decimal place.`, answer: round(PI * r * r * h, 1), dp: 1, tip: 'V = πr²h.' }
+        : { html: `Find the total surface area of a closed cylinder with radius ${r} cm and height ${h} cm, in cm² to 1 decimal place.`, answer: round(2 * PI * r * r + 2 * PI * r * h, 1), dp: 1, tip: 'Two circles plus the curved side: 2πr² + 2πrh.' }; }),
+    SK('cone-sphere', 'E', 'Cones, pyramids and spheres', () => { const r = ri(2, 10), h = ri(3, 15), t = pick(['cone', 'sphere', 'pyramid', 'sphere-sa']);
+      if (t === 'cone') return { html: `Find the volume of a cone with radius ${r} cm and height ${h} cm, in cm³ to 1 decimal place.`, answer: round(PI * r * r * h / 3, 1), dp: 1, tip: 'V = ⅓πr²h.' };
+      if (t === 'sphere') return { html: `Find the volume of a sphere with radius ${r} cm, in cm³ to 1 decimal place.`, answer: round(4 / 3 * PI * r ** 3, 1), dp: 1, tip: 'V = ⁴⁄₃πr³.' };
+      if (t === 'pyramid') return { html: `A pyramid has a square base of side ${r} cm and height ${h} cm. Find its volume, in cm³ to 1 decimal place.`, answer: round(r * r * h / 3, 1), dp: 1, tip: 'V = ⅓ × base area × height.' };
+      return { html: `Find the surface area of a sphere with radius ${r} cm, in cm² to 1 decimal place.`, answer: round(4 * PI * r * r, 1), dp: 1, tip: 'A = 4πr².' }; }),
+    SK('reverse-volume', 'E', 'Work backwards from a volume', () => { const r = ri(2, 9), h = ri(3, 12);
+      return { html: `A cylinder has volume ${round(PI * r * r * h, 2)} cm³ and height ${h} cm. Find its radius, to 1 decimal place.`, answer: r, dp: 1, tip: 'r = √(V ÷ (πh)).' }; })
+  ];
+
+  M['g-pythagoras'] = [
+    SK('hyp', 'S9', 'Find the longest side', () => { const [a, b] = pick([[3, 4], [5, 12], [8, 15], [6, 8], [7, 24], [9, 12], [ri(3, 12), ri(3, 12)]]);
+      return { html: `Find the length of the longest side, to 1 decimal place.<br>${rightTri({ base: b + ' cm', height: a + ' cm', hyp: 'x' })}${NTS}`, answer: round(Math.hypot(a, b), 1), dp: 1, tip: `x² = ${a}² + ${b}², then square root.` }; }),
+    SK('short', 'S9', 'Find a shorter side', () => { const a = ri(3, 12), c = a + ri(2, 10);
+      return { html: `Find x, to 1 decimal place.<br>${rightTri({ base: 'x', height: a + ' cm', hyp: c + ' cm' })}${NTS}`, answer: round(Math.sqrt(c * c - a * a), 1), dp: 1, tip: `x² = ${c}² − ${a}², then square root.` }; }),
+    SK('distance', 'C', 'Distance between two points', () => { const x1 = ri(-6, 6), y1 = ri(-6, 6), dx = nz(-8, 8), dy = nz(-8, 8);
+      return { html: `Find the distance between (${fmt(x1)}, ${fmt(y1)}) and (${fmt(x1 + dx)}, ${fmt(y1 + dy)}), to 1 decimal place.`, answer: round(Math.hypot(dx, dy), 1), dp: 1, tip: `Across ${Math.abs(dx)}, up or down ${Math.abs(dy)}: √(${Math.abs(dx)}² + ${Math.abs(dy)}²).` }; }),
+    SK('context', 'C', 'Pythagoras in context', () => { const l = ri(4, 12), d = ri(1, l - 2);
+      return { html: `A ${l} m ladder leans against a wall with its foot ${d} m from the wall. How high up the wall does it reach, to 2 decimal places?`, answer: round(Math.sqrt(l * l - d * d), 2), dp: 2, tip: `The ladder is the longest side: √(${l}² − ${d}²).` }; }),
+    SK('3d', 'E', 'Pythagoras in 3D', () => { const a = ri(2, 10), b = ri(2, 10), c = ri(2, 10);
+      return { html: `Find the length of the space diagonal of a cuboid ${a} cm by ${b} cm by ${c} cm, to 1 decimal place.`, answer: round(Math.sqrt(a * a + b * b + c * c), 1), dp: 1, tip: `d = √(${a}² + ${b}² + ${c}²).` }; })
+  ];
+
+  M['g-trig'] = [
+    SK('find-side', 'C', 'Find a side with SOH CAH TOA', () => { const ang = ri(20, 70), k = pick(['opp-hyp', 'adj-hyp', 'opp-adj']), s = ri(5, 20);
+      if (k === 'opp-hyp') return { html: `Find x, to 1 decimal place.<br>${rightTri({ hyp: s + ' cm', height: 'x', ang: ang + '°' })}${NTS}`, answer: round(s * Math.sin(rad(ang)), 1), dp: 1, tip: `x is opposite the angle and ${s} is the hypotenuse: x = ${s} × sin ${ang}°.` };
+      if (k === 'adj-hyp') return { html: `Find x, to 1 decimal place.<br>${rightTri({ hyp: s + ' cm', base: 'x', ang: ang + '°' })}${NTS}`, answer: round(s * Math.cos(rad(ang)), 1), dp: 1, tip: `x is next to the angle and ${s} is the hypotenuse: x = ${s} × cos ${ang}°.` };
+      return { html: `Find x, to 1 decimal place.<br>${rightTri({ base: s + ' cm', height: 'x', ang: ang + '°' })}${NTS}`, answer: round(s * Math.tan(rad(ang)), 1), dp: 1, tip: `x is opposite, ${s} is adjacent: x = ${s} × tan ${ang}°.` }; }),
+    SK('find-hyp', 'C', 'Find the hypotenuse', () => { const ang = ri(20, 70), s = ri(4, 18);
+      return { html: `Find x, to 1 decimal place.<br>${rightTri({ height: s + ' cm', hyp: 'x', ang: ang + '°' })}${NTS}`, answer: round(s / Math.sin(rad(ang)), 1), dp: 1, tip: `sin ${ang}° = ${s} ÷ x, so x = ${s} ÷ sin ${ang}°.` }; }),
+    SK('find-angle', 'C', 'Find an angle', () => { const a = ri(3, 12), b = ri(4, 15), k = pick(['tan', 'sin', 'cos']);
+      if (k === 'tan') return { html: `Find θ, to 1 decimal place.<br>${rightTri({ base: b + ' cm', height: a + ' cm', ang: 'θ' })}${NTS}`, answer: round(deg(Math.atan(a / b)), 1), dp: 1, tip: `tan θ = ${a} ÷ ${b}, so θ = tan⁻¹(${a} ÷ ${b}).` };
+      const h = Math.max(a, b) + ri(1, 6);
+      if (k === 'sin') return { html: `Find θ, to 1 decimal place.<br>${rightTri({ hyp: h + ' cm', height: a + ' cm', ang: 'θ' })}${NTS}`, answer: round(deg(Math.asin(a / h)), 1), dp: 1, tip: `sin θ = ${a} ÷ ${h}.` };
+      return { html: `Find θ, to 1 decimal place.<br>${rightTri({ hyp: h + ' cm', base: b + ' cm', ang: 'θ' })}${NTS}`, answer: round(deg(Math.acos(b / h)), 1), dp: 1, tip: `cos θ = ${b} ÷ ${h}.` }; }),
+    SK('elevation', 'C', 'Angles of elevation', () => { const d = ri(10, 60), ang = ri(15, 60);
+      return { html: `From ${d} m away, the angle of elevation to the top of a tower is ${ang}°. How tall is the tower, to 1 decimal place?`, answer: round(d * Math.tan(rad(ang)), 1), dp: 1, tip: `Height = ${d} × tan ${ang}°.` }; }),
+    SK('sine-rule', 'E', 'The sine rule', () => { const A = ri(30, 80), B = ri(30, 80), a = ri(5, 15);
+      return { html: `Find side b, to 1 decimal place.<br>${triSides({ a: a + ' cm', b: 'b', A: A + '°', B: B + '°' })}${NTS}`, answer: round(a * Math.sin(rad(B)) / Math.sin(rad(A)), 1), dp: 1, tip: `b ÷ sin ${B}° = ${a} ÷ sin ${A}°.` }; }),
+    SK('cosine-side', 'E', 'The cosine rule: a side', () => { const a = ri(5, 15), b = ri(5, 15), C = ri(30, 130);
+      return { html: `Find side c, to 1 decimal place.<br>${triSides({ a: a + ' cm', b: b + ' cm', c: 'c', C: C + '°' })}${NTS}`, answer: round(Math.sqrt(a * a + b * b - 2 * a * b * Math.cos(rad(C))), 1), dp: 1, tip: `c² = ${a}² + ${b}² − 2 × ${a} × ${b} × cos ${C}°.` }; }),
+    SK('cosine-angle', 'E', 'The cosine rule: an angle', () => { const a = ri(5, 12), b = ri(5, 12), c = ri(Math.abs(a - b) + 1, a + b - 1), Cd = deg(Math.acos((a * a + b * b - c * c) / (2 * a * b))); if (Cd < 25 || Cd > 140) return null;
+      return { html: `Find angle C, to 1 decimal place.<br>${triSides({ a: a + ' cm', b: b + ' cm', c: c + ' cm', C: 'C?' })}${NTS}`.replace('>C?<', '>?<'), answer: round(deg(Math.acos((a * a + b * b - c * c) / (2 * a * b))), 1), dp: 1, tip: `cos C = (${a}² + ${b}² − ${c}²) ÷ (2 × ${a} × ${b}).` }; })
+  ];
+
+  M['g-transformations'] = [
+    SK('translate', 'S7', 'Translations', () => { const x = ri(-6, 6), y = ri(-6, 6), a = nz(-5, 5), b = nz(-5, 5), ask = pick(['x', 'y']);
+      return { html: `The point (${fmt(x)}, ${fmt(y)}) is moved ${Math.abs(a)} ${a > 0 ? 'right' : 'left'} and ${Math.abs(b)} ${b > 0 ? 'up' : 'down'}. Find the new ${ask}-coordinate.`, answer: ask === 'x' ? x + a : y + b, dp: 0, tip: ask === 'x' ? 'Right adds, left takes away.' : 'Up adds, down takes away.' }; }),
+    SK('reflect', 'S8', 'Reflections', () => { const x = nz(-7, 7), y = nz(-7, 7), [line, f] = pick([['the x-axis', p => [p[0], -p[1]]], ['the y-axis', p => [-p[0], p[1]]], ['the line y = x', p => [p[1], p[0]]], ['the line y = −x', p => [-p[1], -p[0]]]]), ask = pick([0, 1]);
+      const img = f([x, y]);
+      return { html: `Reflect (${fmt(x)}, ${fmt(y)}) in ${line}. Find the ${ask ? 'y' : 'x'}-coordinate of the image.`, answer: img[ask], dp: 0, tip: line === 'the x-axis' ? 'x stays the same, y changes sign.' : line === 'the y-axis' ? 'y stays the same, x changes sign.' : line === 'the line y = x' ? 'Swap the coordinates.' : 'Swap the coordinates and change both signs.' }; }),
+    SK('rotate', 'S9', 'Rotations about the origin', () => { const x = nz(-7, 7), y = nz(-7, 7), [d, f] = pick([['90° clockwise', p => [p[1], -p[0]]], ['90° anticlockwise', p => [-p[1], p[0]]], ['180°', p => [-p[0], -p[1]]]]), ask = pick([0, 1]);
+      return { html: `Rotate (${fmt(x)}, ${fmt(y)}) ${d} about the origin. Find the ${ask ? 'y' : 'x'}-coordinate of the image.`, answer: f([x, y])[ask], dp: 0, tip: d === '180°' ? 'Both coordinates change sign.' : d === '90° clockwise' ? '(x, y) goes to (y, −x).' : '(x, y) goes to (−y, x).' }; }),
+    SK('enlarge', 'S9', 'Enlargements', () => { const k = pick([2, 3, 0.5]), x = ri(-4, 4) * 2, y = ri(-4, 4) * 2, ask = pick([0, 1]);
+      return { html: `Enlarge (${fmt(x)}, ${fmt(y)}) by scale factor ${k} from the origin. Find the ${ask ? 'y' : 'x'}-coordinate of the image.`, answer: [x, y][ask] * k, dp: 1, tip: `Multiply each coordinate by ${k}.` }; }),
+    SK('enlarge-area', 'C', 'Enlargement and area', () => { const k = pick([2, 3, 4, 5, 1.5]), A = ri(3, 20);
+      return { html: `A shape of area ${A} cm² is enlarged by scale factor ${k}. Find the new area, in cm².`, answer: A * k * k, dp: 2, tip: `Area is multiplied by the scale factor squared: ${k}² = ${k * k}.` }; }),
+    SK('negative-sf', 'E', 'Negative scale factors', () => { const k = pick([-2, -3, -0.5]), x = ri(-4, 4) * 2, y = nz(-4, 4) * 2, ask = pick([0, 1]);
+      return { html: `Enlarge (${fmt(x)}, ${fmt(y)}) by scale factor ${fmt(k)} from the origin. Find the ${ask ? 'y' : 'x'}-coordinate of the image.`, answer: [x, y][ask] * k, dp: 1, tip: 'A negative scale factor puts the image on the other side of the centre: multiply each coordinate by ' + fmt(k) + '.' }; })
+  ];
+
+  M['g-similarity'] = [
+    SK('scale-factor', 'S9', 'Similar shapes: lengths', () => { const k = pick([2, 3, 1.5, 2.5, 4]), a = ri(2, 10), b = ri(2, 12);
+      return { html: `Two shapes are similar. A side of ${a} cm on the small shape is ${a * k} cm on the large shape. Another side is ${b} cm on the small shape. How long is it on the large shape?`, answer: b * k, dp: 2, tip: `Scale factor = ${a * k} ÷ ${a} = ${k}.` }; }),
+    SK('reverse-sf', 'C', 'Similar shapes: going smaller', () => { const k = pick([2, 3, 4, 1.5]), a = ri(2, 9), b = ri(2, 12);
+      return { html: `Two shapes are similar. A side of ${a * k} cm on the large shape is ${a} cm on the small shape. Another side is ${b * k} cm on the large shape. How long is it on the small shape?`, answer: b, dp: 2, tip: `Divide by the scale factor, ${k}.` }; }),
+    SK('area-factor', 'C', 'Similar shapes: area', () => { const k = pick([2, 3, 4, 5]), A = ri(3, 30);
+      return { html: `Two similar shapes have lengths in the ratio 1 : ${k}. The small one has area ${A} cm². Find the area of the large one, in cm².`, answer: A * k * k, dp: 0, tip: `Area scale factor = ${k}² = ${k * k}.` }; }),
+    SK('volume-factor', 'E', 'Similar solids: volume', () => { const k = pick([2, 3, 4]), V = ri(5, 40), t = R.rnd() < 0.5;
+      return t ? { html: `Two similar solids have lengths in the ratio 1 : ${k}. The small one has volume ${V} cm³. Find the volume of the large one, in cm³.`, answer: V * k ** 3, dp: 0, tip: `Volume scale factor = ${k}³ = ${k ** 3}.` }
+        : { html: `Two similar solids have areas in the ratio 1 : ${k * k}. What is the ratio of their volumes, 1 : ?`, answer: k ** 3, dp: 0, tip: `Length factor = √${k * k} = ${k}. Volume factor = ${k}³.` }; })
+  ];
+
+  M['g-circle-theorems'] = [
+    SK('centre', 'C', 'Angle at the centre', () => { const a = ri(20, 85), t = R.rnd() < 0.5;
+      return t ? { html: `An angle at the circumference is ${a}°. The angle at the centre stands on the same arc. Find it.`, answer: 2 * a, dp: 0, tip: 'The angle at the centre is twice the angle at the circumference.' }
+        : { html: `An angle at the centre is ${2 * a}°. Find the angle at the circumference standing on the same arc.`, answer: a, dp: 0, tip: 'The angle at the circumference is half the angle at the centre.' }; }),
+    SK('semicircle', 'C', 'Angle in a semicircle', () => { const a = ri(20, 70);
+      return { html: `AB is a diameter and C is on the circle. Angle CAB = ${a}°. Find angle CBA.`, answer: 90 - a, dp: 0, tip: 'The angle in a semicircle (at C) is 90°. Then use angles in a triangle.' }; }),
+    SK('cyclic', 'C', 'Cyclic quadrilaterals', () => { const a = ri(50, 130);
+      return { html: `ABCD is a cyclic quadrilateral. Angle A = ${a}°. Find angle C.`, answer: 180 - a, dp: 0, tip: 'Opposite angles of a cyclic quadrilateral add up to 180°.' }; }),
+    SK('tangent', 'C', 'Tangents and radii', () => { const a = ri(20, 70);
+      return { html: `A tangent touches a circle at T. O is the centre. A line from O makes an angle of ${a}° with OT and meets the tangent at P. Find angle OPT.`, answer: 90 - a, dp: 0, tip: 'A tangent meets the radius at 90°, so angle OTP = 90°. Then use angles in a triangle.' }; }),
+    SK('same-segment', 'C', 'Angles in the same segment', () => { const a = ri(20, 80);
+      return { html: `Angles ACB and ADB stand on the same arc AB, with C and D on the same side. Angle ACB = ${a}°. Find angle ADB.`, answer: a, dp: 0, tip: 'Angles in the same segment are equal.' }; }),
+    SK('alt-segment', 'E', 'The alternate segment theorem', () => { const a = ri(30, 80);
+      return { html: `A tangent at A makes an angle of ${a}° with the chord AB. C is on the circle, in the other segment. Find angle ACB.`, answer: a, dp: 0, tip: 'The angle between a tangent and a chord equals the angle in the alternate segment.' }; }),
+    SK('two-tangents', 'E', 'Two tangents from a point', () => { const a = ri(30, 120);
+      return { html: `Tangents from P touch a circle, centre O, at A and B. Angle APB = ${a}°. Find angle AOB.`, answer: 180 - a, dp: 0, tip: 'OAPB has two right angles (at A and B), and its angles add up to 360°.' }; })
+  ];
+
+  M['g-vectors'] = [
+    SK('add', 'C', 'Add and subtract column vectors', () => { const a = [nz(-6, 6), nz(-6, 6)], b = [nz(-6, 6), nz(-6, 6)], k = pick([1, 2, 3]), op = pick(['+', '−']), ask = pick([0, 1]);
+      const r = [0, 1].map(i => op === '+' ? k * a[i] + b[i] : k * a[i] - b[i]);
+      return { html: `<b>a</b> = (${fmt(a[0])}, ${fmt(a[1])}) and <b>b</b> = (${fmt(b[0])}, ${fmt(b[1])}), written as (x, y). Find the ${ask ? 'y' : 'x'}-part of ${k > 1 ? k : ''}<b>a</b> ${op} <b>b</b>.`, answer: r[ask], dp: 0, tip: `Work on the ${ask ? 'y' : 'x'}-parts only: ${k > 1 ? k + ' × ' : ''}${par(a[ask])} ${op} ${par(b[ask])}.` }; }),
+    SK('magnitude', 'C', 'Magnitude of a vector', () => { const [x, y] = pick([[3, 4], [5, 12], [6, 8], [8, 15], [nz(-9, 9), nz(-9, 9)]]);
+      return { html: `Find the magnitude of the vector (${fmt(x)}, ${fmt(y)}), to 2 decimal places.`, answer: round(Math.hypot(x, y), 2), dp: 2, tip: `|v| = √(${par(x)}² + ${par(y)}²).` }; }),
+    SK('ab', 'C', 'Vector from two points', () => { const A = [ri(-6, 6), ri(-6, 6)], B = [ri(-6, 6), ri(-6, 6)], ask = pick([0, 1]);
+      return { html: `A is (${fmt(A[0])}, ${fmt(A[1])}) and B is (${fmt(B[0])}, ${fmt(B[1])}). Find the ${ask ? 'y' : 'x'}-part of the vector AB.`, answer: B[ask] - A[ask], dp: 0, tip: 'AB = B − A, part by part.' }; }),
+    SK('midpoint-vec', 'E', 'Position vectors and midpoints', () => { const a = [ri(-8, 8), ri(-8, 8)], b = [ri(-8, 8), ri(-8, 8)], ask = pick([0, 1]);
+      return { html: `OA = (${fmt(a[0])}, ${fmt(a[1])}) and OB = (${fmt(b[0])}, ${fmt(b[1])}). M is the midpoint of AB. Find the ${ask ? 'y' : 'x'}-part of OM.`, answer: (a[ask] + b[ask]) / 2, dp: 1, tip: 'OM = ½(OA + OB).' }; }),
+    SK('parallel-vec', 'E', 'Parallel vectors', () => { const a = [nz(-5, 5), nz(-5, 5)], k = pick([2, 3, -2, 4]);
+      return { html: `The vector (${fmt(k * a[0])}, y) is parallel to (${fmt(a[0])}, ${fmt(a[1])}). Find y.`, answer: k * a[1], dp: 0, tip: `Parallel vectors are multiples of each other. ${fmt(k * a[0])} ÷ ${par(a[0])} = ${fmt(k)}.` }; })
+  ];
+
+  const wrap = sk => { const g = sk.gen; sk.gen = () => { for (let i = 0; i < 50; i++) { const q = g(); if (q && Number.isFinite(q.answer)) { q.html = q.html.replace(/(^|[\s(,=>])-(\d)/g, '$1−$2'); q.tip = q.tip.replace(/(^|[\s(,=>])-(\d)/g, '$1−$2'); return q; } } throw new Error('generator ' + sk.id); }; return sk; };
+  for (const k of Object.keys(M)) if (/^g-/.test(k)) M[k] = M[k].map(wrap);
+  for (const m of I.CATALOGUE) if (I.MODULES[m.id] && I.MODULES[m.id].length && !m.built) { m.built = true; m.href = 'module.html?m=' + m.id; }
+})(typeof window !== 'undefined' ? window : globalThis);

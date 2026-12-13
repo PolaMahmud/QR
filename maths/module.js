@@ -220,7 +220,7 @@
     $('sUnlock').classList.toggle('hidden', !banners.length);
     const wrong = A.filter(a => !a.ok);
     $('sMistakes').innerHTML = wrong.length ? '<h3 style="margin:16px 0 0;font-size:15px">To look at again</h3><ul class="mistake-list long">' +
-      wrong.map(a => `<li><b>${a.html}</b><span>Answer ${esc(a.answer)}. You wrote ${esc(a.typed)}.</span></li>`).join('') + '</ul>' : '';
+      wrong.map(a => `<li><b>${a.html.replace(/<svg[\s\S]*?<\/svg>/g, '')}</b><span>Answer ${esc(a.answer)}. You wrote ${esc(a.typed)}.</span></li>`).join('') + '</ul>' : '';
     show('summary');
   }
   $('againBtn').addEventListener('click', () => start(R.mode, R.skillId));

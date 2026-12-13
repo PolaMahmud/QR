@@ -367,3 +367,9 @@ input[type="text"].name:focus { outline: 2px solid var(--accent); outline-offset
 .mistake-list.long li b { font-size: 16px; font-weight: 600; display: block; }
 .question.long sup, .question.long sub { font-size: 0.7em; }
 .question small { display: block; font-size: 15px; font-weight: 500; color: var(--ink-2); margin-top: 6px; }
+
+/* Diagrams drawn by code: sharp lines in the page's ink colour */
+svg.dg { display: block; margin: 12px auto 0; max-width: 100%; height: auto; }
+svg.dg line, svg.dg polygon, svg.dg polyline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+svg.dg .thin { stroke-width: 1.5; }
+svg.dg text { fill: currentColor; stroke: none; font-size: 17px; font-weight: 600; letter-spacing: 0; font-family: inherit; }
