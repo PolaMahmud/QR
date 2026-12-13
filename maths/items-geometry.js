@@ -77,14 +77,23 @@
       // In the drawing TL and BR are the acute angles, so the given size matches how it looks.
       const p1 = pick(P), p2 = pick(P), same = cls(p1) === cls(p2), a = cls(p1) === 0 ? ri(35, 80) : ri(100, 145);
       return { html: `The two horizontal lines are parallel. Find x.<br>${parallel([{ at: 0, pos: p1, text: a + '°' }, { at: 1, pos: p2, text: 'x' }])}${NTS}`, answer: same ? a : 180 - a, dp: 0, tip: same ? (p1 === p2 ? 'These are corresponding angles, so they are equal.' : 'These angles are equal: use corresponding, alternate or vertically opposite angles.') : 'These two angles add up to 180°: use corresponding angles, then angles on a straight line.' }; }),
-    SK('polygon-sum', 'S9', 'Interior angles of polygons', () => { const n = ri(5, 12), t = R.rnd() < 0.5;
-      return t ? { html: `Find the sum of the interior angles of a polygon with ${n} sides.`, answer: (n - 2) * 180, dp: 0, tip: `Sum = (n − 2) × 180 = (${n} − 2) × 180.` }
-        : { html: `Find one interior angle of a regular polygon with ${n} sides${360 % n ? ', to 1 decimal place' : ''}.`, answer: round(180 - 360 / n, 1), dp: 1, tip: `Each exterior angle is 360 ÷ ${n}. Interior = 180 − exterior.` }; }),
-    SK('exterior', 'C', 'Exterior angles', () => { const n = pick([5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]), t = R.rnd() < 0.5;
-      return t ? { html: `A regular polygon has exterior angles of ${360 / n}°. How many sides does it have?`, answer: n, dp: 0, tip: `Exterior angles add up to 360°, so 360 ÷ ${360 / n}.` }
-        : { html: `A regular polygon has interior angles of ${180 - 360 / n}°. How many sides does it have?`, answer: n, dp: 0, tip: `The exterior angle is 180 − ${180 - 360 / n} = ${360 / n}°. Then 360 ÷ ${360 / n}.` }; }),
-    SK('algebra-angles', 'E', 'Angle problems with algebra', () => { const x = ri(10, 30), a = ri(2, 4), b = ri(1, 3), c = 180 - (a + b) * x; if (c < 15) return null;
-      return { html: `The angles of a triangle are ${a}x°, ${b > 1 ? b : ''}x° and ${c}°. Find x.`, answer: x, dp: 0, tip: `${a}x + ${b > 1 ? b : ''}x + ${c} = 180, so ${a + b}x = ${180 - c}.` }; })
+    SK('polygon-sum', 'S9', 'Interior angles of polygons', () => { const n = ri(5, 12), t = R.rnd() < 0.5, e = 360 / n;
+      return t ? { html: `Find the sum of the interior angles of a polygon with ${n} sides.`, answer: (n - 2) * 180, dp: 0, tip: `Sum = (n − 2) × 180 = (${n} − 2) × 180.`, steps: [
+          S.num(`A polygon with ${n} sides splits into how many triangles from one corner?`, n - 2, [n, n - 1, n - 3]),
+          S.num(`Each triangle holds 180°. ${n - 2} × 180 =`, (n - 2) * 180, [n * 180, (n - 1) * 180, (n - 2) * 360])] }
+        : { html: `Find one interior angle of a regular polygon with ${n} sides${360 % n ? ', to 1 decimal place' : ''}.`, answer: round(180 - e, 1), dp: 1, tip: `Each exterior angle is 360 ÷ ${n}. Interior = 180 − exterior.`, steps: [
+          S.dec(`Exterior angle = 360 ÷ ${n}${360 % n ? ', to 1 decimal place' : ''} =`, e, 1, [180 / n, 360 - n, (n - 2) * 180]),
+          S.dec(`Interior angle = 180 − ${fmt(round(e, 1))} =`, 180 - e, 1, [e, 360 - e, 180 + e])] }; }),
+    SK('exterior', 'C', 'Exterior angles', () => { const n = pick([5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]), t = R.rnd() < 0.5, e = 360 / n;
+      return t ? { html: `A regular polygon has exterior angles of ${e}°. How many sides does it have?`, answer: n, dp: 0, tip: `Exterior angles add up to 360°, so 360 ÷ ${e}.` }
+        : { html: `A regular polygon has interior angles of ${180 - e}°. How many sides does it have?`, answer: n, dp: 0, tip: `The exterior angle is 180 − ${180 - e} = ${e}°. Then 360 ÷ ${e}.`, steps: [
+          S.num(`Exterior angle = 180 − ${180 - e} =`, e, [360 - (180 - e), 180 + e, e + 10]),
+          S.num(`The exterior angles add up to 360°. Number of sides = 360 ÷ ${e} =`, n, [180 / e, n + 2, n - 2])] }; }),
+    SK('algebra-angles', 'E', 'Angle problems with algebra', () => { const x = ri(10, 30), a = ri(2, 4), b = ri(1, 3), c = 180 - (a + b) * x; if (c < 15) return null; const bx = (b > 1 ? b : '') + 'x';
+      return { html: `The angles of a triangle are ${a}x°, ${bx}° and ${c}°. Find x.`, answer: x, dp: 0, tip: `${a}x + ${bx} + ${c} = 180, so ${a + b}x = ${180 - c}.`, steps: [
+        S.eq(`Collect the x terms. The angles add up to 180°, so`, `${a + b}x + ${c} = 180`, [`${a * b}x + ${c} = 180`, `${a + b}x = 180`, `${a + b}x + ${c} = 360`]),
+        S.eq(`Subtract ${c} from both sides.`, `${a + b}x = ${180 - c}`, [`${a + b}x = ${180 + c}`, `${a + b}x = ${360 - c}`]),
+        S.num(`x = ${180 - c} ÷ ${a + b} =`, x, [(180 - c) * (a + b), 180 - c - (a + b), x + 1])] }; })
   ];
 
   M['g-shapes'] = [
@@ -130,49 +139,93 @@
       return t ? { html: `Find the area of a parallelogram with base ${b} cm and perpendicular height ${h} cm, in cm².`, answer: b * h, dp: 1, tip: 'Area = base × perpendicular height.' }
         : { html: `A trapezium has parallel sides ${a} cm and ${b} cm, ${h} cm apart. Find its area, in cm².`, answer: (a + b) * h / 2, dp: 1, tip: 'Area = ½ × (a + b) × h.' }; }),
     SK('compound', 'S9', 'Compound shapes', () => { const W = ri(8, 16), H = ri(8, 16), w = ri(2, W - 3), h = ri(2, H - 3);
-      return { html: `An L-shape is made by cutting a rectangle ${w} cm by ${h} cm from one corner of a rectangle ${W} cm by ${H} cm. Find its area, in cm².`, answer: W * H - w * h, dp: 0, tip: `Big rectangle minus the corner: ${W} × ${H} − ${w} × ${h}.` }; }),
+      return { html: `An L-shape is made by cutting a rectangle ${w} cm by ${h} cm from one corner of a rectangle ${W} cm by ${H} cm. Find its area, in cm².`, answer: W * H - w * h, dp: 0, tip: `Big rectangle minus the corner: ${W} × ${H} − ${w} × ${h}.`, steps: [
+        S.num(`Area of the big rectangle, ${W} × ${H} =`, W * H, [2 * (W + H), W + H, W * H - 1]),
+        S.num(`Area of the corner cut out, ${w} × ${h} =`, w * h, [2 * (w + h), w + h, w * h + 1]),
+        S.num(`Area of the L-shape = ${W * H} − ${w * h} =`, W * H - w * h, [W * H + w * h, (W - w) * (H - h), W * H - w * h - 1])] }; }),
     SK('missing', 'C', 'Missing lengths from areas', () => { const b = ri(4, 20), h = ri(3, 16), t = R.rnd() < 0.5;
       return t ? { html: `A triangle has area ${b * h / 2} cm² and base ${b} cm. Find its height, in cm.`, answer: h, dp: 2, tip: 'Height = 2 × area ÷ base.' }
         : { html: `A square has area ${b * b} cm². Find its perimeter, in cm.`, answer: 4 * b, dp: 0, tip: `Each side is √${b * b} = ${b} cm.` }; }),
-    SK('half-ab-sin', 'E', 'Area = ½ab sin C', () => { const a = ri(5, 15), b = ri(5, 15), C = ri(25, 150);
-      return { html: `Find the area of triangle ABC, in cm², to 1 decimal place.<br>${triSides({ a: a + ' cm', b: b + ' cm', C: C + '°' })}${NTS}`, answer: round(0.5 * a * b * Math.sin(rad(C)), 1), dp: 1, tip: `Area = ½ × ${a} × ${b} × sin ${C}°.` }; })
+    SK('half-ab-sin', 'E', 'Area = ½ab sin C', () => { const a = ri(5, 15), b = ri(5, 15), C = ri(25, 150), sC = Math.sin(rad(C)), ans = 0.5 * a * b * sC; if (!ok1(ans)) return null;
+      return { html: `Find the area of triangle ABC, in cm², to 1 decimal place.<br>${triSides({ a: a + ' cm', b: b + ' cm', C: C + '°' })}${NTS}`, answer: round(ans, 1), dp: 1, tip: `Area = ½ × ${a} × ${b} × sin ${C}°.`, steps: [
+        S.dec(`sin ${C}°, to 4 decimal places =`, sC, 4, [Math.cos(rad(C)), Math.tan(rad(C)), Math.sin(C)]),
+        S.dec(`Area = ½ × ${a} × ${b} × ${fmt(r4(sC))}. To 1 decimal place:`, ans, 1, [a * b * sC, 0.5 * a * b, 0.5 * a * b * Math.cos(rad(C))])] }; })
   ];
 
   M['g-circles'] = [
     SK('circumference', 'S8', 'Circumference', () => { const r = ri(2, 20), d = R.rnd() < 0.5;
       return { html: `Find the circumference of a circle with ${d ? 'diameter ' + 2 * r : 'radius ' + r} cm, to 1 decimal place.`, answer: round(2 * PI * r, 1), dp: 1, tip: d ? 'C = π × diameter.' : 'C = 2 × π × radius.' }; }),
-    SK('area', 'S8', 'Area of a circle', () => { const r = ri(2, 20), d = R.rnd() < 0.4;
-      return { html: `Find the area of a circle with ${d ? 'diameter ' + 2 * r : 'radius ' + r} cm, in cm² to 1 decimal place.`, answer: round(PI * r * r, 1), dp: 1, tip: d ? `Halve the diameter first (r = ${r}), then A = πr².` : 'A = π × r².' }; }),
-    SK('reverse', 'S9', 'Radius from circumference or area', () => { const r = ri(3, 15), t = R.rnd() < 0.5;
-      return t ? { html: `A circle has circumference ${round(2 * PI * r, 2)} cm. Find its radius, to 1 decimal place.`, answer: r, dp: 1, tip: 'r = C ÷ (2π).' }
-        : { html: `A circle has area ${round(PI * r * r, 2)} cm². Find its radius, to 1 decimal place.`, answer: r, dp: 1, tip: 'r = √(A ÷ π).' }; }),
-    SK('arc', 'C', 'Arc length and sector area', () => { const r = ri(4, 15), a = pick([30, 40, 45, 60, 72, 80, 90, 120, 135, 150, 240]), t = R.rnd() < 0.5;
-      return t ? { html: `A sector has radius ${r} cm and angle ${a}°. Find its arc length, to 1 decimal place.`, answer: round(a / 360 * 2 * PI * r, 1), dp: 1, tip: `Arc = ${a}/360 × 2πr.` }
-        : { html: `A sector has radius ${r} cm and angle ${a}°. Find its area, in cm² to 1 decimal place.`, answer: round(a / 360 * PI * r * r, 1), dp: 1, tip: `Sector = ${a}/360 × πr².` }; }),
+    SK('area', 'S8', 'Area of a circle', () => { const r = ri(2, 20), d = R.rnd() < 0.4, A = PI * r * r;
+      return { html: `Find the area of a circle with ${d ? 'diameter ' + 2 * r : 'radius ' + r} cm, in cm² to 1 decimal place.`, answer: round(A, 1), dp: 1, tip: d ? `Halve the diameter first (r = ${r}), then A = πr².` : 'A = π × r².', steps: d ? [
+        S.num(`The radius is half the diameter. r = ${2 * r} ÷ 2 =`, r, [2 * r, 4 * r, r + 2]),
+        S.dec(`A = π × ${r}². To 1 decimal place, A =`, A, 1, [2 * PI * r, PI * 4 * r * r, PI * r])] : [
+        S.num(`${r}² =`, r * r, [2 * r, r + r + 1, r * r + r]),
+        S.dec(`A = π × ${r * r}. To 1 decimal place, A =`, A, 1, [2 * PI * r, PI * r, r * r * 3])] }; }),
+    SK('reverse', 'S9', 'Radius from circumference or area', () => { const r = ri(3, 15), t = R.rnd() < 0.5, C = round(2 * PI * r, 2), A = round(PI * r * r, 2);
+      return t ? { html: `A circle has circumference ${C} cm. Find its radius, to 1 decimal place.`, answer: r, dp: 1, tip: 'r = C ÷ (2π).', steps: [
+          S.dec(`C = π × diameter, so diameter = ${C} ÷ π. To 1 decimal place:`, C / PI, 1, [C * PI, C / 2, C / (2 * PI) / 2]),
+          S.dec(`Radius = ${fmt(round(C / PI, 1))} ÷ 2 =`, r, 1, [2 * r, r * r, r + 1])] }
+        : { html: `A circle has area ${A} cm². Find its radius, to 1 decimal place.`, answer: r, dp: 1, tip: 'r = √(A ÷ π).', steps: [
+          S.dec(`A = πr², so r² = ${A} ÷ π. To 1 decimal place:`, A / PI, 1, [A * PI, A / 2, Math.sqrt(A)]),
+          S.dec(`r = √${fmt(round(A / PI, 1))} =`, r, 1, [r * r / 2, 2 * r, r + 1])] }; }),
+    SK('arc', 'C', 'Arc length and sector area', () => { const r = ri(4, 15), a = pick([30, 40, 45, 60, 72, 80, 90, 120, 135, 150, 240]), t = R.rnd() < 0.5, full = t ? 2 * PI * r : PI * r * r, ans = a / 360 * full;
+      if (!ok1(ans)) return null;
+      return t ? { html: `A sector has radius ${r} cm and angle ${a}°. Find its arc length, to 1 decimal place.`, answer: round(ans, 1), dp: 1, tip: `Arc = ${a}/360 × 2πr.`, steps: [
+          S.dec(`The whole circumference is 2 × π × ${r}. To 2 decimal places:`, full, 2, [PI * r * r, PI * r, 2 * PI * r * r]),
+          S.dec(`The sector is ${a}/360 of the circle. Arc = ${a}/360 × ${fmt(round(full, 2))}. To 1 decimal place:`, ans, 1, [full * 360 / a, a / 360 * PI * r * r, full - ans])] }
+        : { html: `A sector has radius ${r} cm and angle ${a}°. Find its area, in cm² to 1 decimal place.`, answer: round(ans, 1), dp: 1, tip: `Sector = ${a}/360 × πr².`, steps: [
+          S.dec(`The whole circle's area is π × ${r}². To 2 decimal places:`, full, 2, [2 * PI * r, PI * r, PI * 2 * r * 2 * r]),
+          S.dec(`The sector is ${a}/360 of the circle. Area = ${a}/360 × ${fmt(round(full, 2))}. To 1 decimal place:`, ans, 1, [full * 360 / a, a / 360 * 2 * PI * r, full - ans])] }; }),
     SK('sector-reverse', 'E', 'Find the angle of a sector', () => { const r = ri(4, 12), a = pick([30, 40, 45, 60, 72, 80, 90, 120, 135, 150]), t = R.rnd() < 0.5;
-      return t ? { html: `A sector of radius ${r} cm has arc length ${round(a / 360 * 2 * PI * r, 2)} cm. Find its angle, to the nearest degree.`, answer: a, dp: 0, tip: 'Angle = arc ÷ (2πr) × 360.' }
-        : { html: `A sector of radius ${r} cm has area ${round(a / 360 * PI * r * r, 2)} cm². Find its angle, to the nearest degree.`, answer: a, dp: 0, tip: 'Angle = area ÷ (πr²) × 360.' }; }),
-    SK('perimeter-sector', 'E', 'Perimeter of a sector', () => { const r = ri(4, 12), a = pick([45, 60, 90, 120, 150]);
-      return { html: `Find the perimeter of a sector with radius ${r} cm and angle ${a}°, to 1 decimal place.`, answer: round(a / 360 * 2 * PI * r + 2 * r, 1), dp: 1, tip: `Arc length plus two radii: ${a}/360 × 2π × ${r} + 2 × ${r}.` }; })
+      const full = t ? 2 * PI * r : PI * r * r, g = round(a / 360 * full, 2), w = t ? 'arc length' : 'area';
+      if (round(g / round(full, 2) * 360, 0) !== a) return null;
+      return { html: `A sector of radius ${r} cm has ${w} ${g} ${t ? 'cm' : 'cm²'}. Find its angle, to the nearest degree.`, answer: a, dp: 0, tip: t ? 'Angle = arc ÷ (2πr) × 360.' : 'Angle = area ÷ (πr²) × 360.', steps: [
+        S.dec(t ? `The whole circumference is 2 × π × ${r}. To 2 decimal places:` : `The whole circle's area is π × ${r}². To 2 decimal places:`, full, 2, t ? [PI * r * r, PI * r, 2 * r] : [2 * PI * r, PI * r, r * r]),
+        S.num(`Angle = ${g} ÷ ${fmt(round(full, 2))} × 360. To the nearest degree:`, a, [round(g / round(full, 2) * 180, 0), round(g / round(full, 2) * 100, 0), 360 - a])] }; }),
+    SK('perimeter-sector', 'E', 'Perimeter of a sector', () => { const r = ri(4, 12), a = pick([45, 60, 90, 120, 150]), arc = a / 360 * 2 * PI * r, ans = arc + 2 * r;
+      if (round(round(arc, 2) + 2 * r, 1) !== round(ans, 1)) return null;
+      return { html: `Find the perimeter of a sector with radius ${r} cm and angle ${a}°, to 1 decimal place.`, answer: round(ans, 1), dp: 1, tip: `Arc length plus two radii: ${a}/360 × 2π × ${r} + 2 × ${r}.`, steps: [
+        S.dec(`Arc length = ${a}/360 × 2 × π × ${r}. To 2 decimal places:`, arc, 2, [a / 360 * PI * r * r, 2 * PI * r, arc + r]),
+        S.dec(`Add the two straight edges: ${fmt(round(arc, 2))} + ${r} + ${r}. To 1 decimal place:`, ans, 1, [arc + r, arc, arc + 4 * r])] }; })
   ];
 
   M['g-volume'] = [
     SK('cuboid', 'S8', 'Volume of a cuboid', () => { const a = ri(2, 12), b = ri(2, 12), c = ri(2, 12);
       return { html: `Find the volume of a cuboid ${a} cm by ${b} cm by ${c} cm, in cm³.`, answer: a * b * c, dp: 0, tip: 'Volume = length × width × height.' }; }),
-    SK('cuboid-sa', 'S8', 'Surface area of a cuboid', () => { const a = ri(2, 10), b = ri(2, 10), c = ri(2, 10);
-      return { html: `Find the surface area of a cuboid ${a} cm by ${b} cm by ${c} cm, in cm².`, answer: 2 * (a * b + b * c + a * c), dp: 0, tip: `Three pairs of faces: 2 × (${a}×${b} + ${b}×${c} + ${a}×${c}).` }; }),
-    SK('prism', 'S9', 'Volume of a prism', () => { const b = ri(3, 12), h = ri(2, 10), l = ri(5, 20);
-      return { html: `A prism has a triangular cross-section with base ${b} cm and height ${h} cm. It is ${l} cm long. Find its volume, in cm³.`, answer: b * h / 2 * l, dp: 1, tip: `Volume = area of cross-section × length = ½ × ${b} × ${h} × ${l}.` }; }),
+    SK('cuboid-sa', 'S8', 'Surface area of a cuboid', () => { const a = ri(2, 10), b = ri(2, 10), c = ri(2, 10), s = a * b + b * c + a * c;
+      return { html: `Find the surface area of a cuboid ${a} cm by ${b} cm by ${c} cm, in cm².`, answer: 2 * s, dp: 0, tip: `Three pairs of faces: 2 × (${a}×${b} + ${b}×${c} + ${a}×${c}).`, steps: [
+        S.num(`Area of one of each kind of face: ${a}×${b} + ${b}×${c} + ${a}×${c} =`, s, [a * b * c, a + b + c, s + a]),
+        S.num(`Each face has a matching one opposite. Total = 2 × ${s} =`, 2 * s, [s, 6 * s, a * b * c])] }; }),
+    SK('prism', 'S9', 'Volume of a prism', () => { const b = ri(3, 12), h = ri(2, 10), l = ri(5, 20), x = b * h / 2;
+      return { html: `A prism has a triangular cross-section with base ${b} cm and height ${h} cm. It is ${l} cm long. Find its volume, in cm³.`, answer: x * l, dp: 1, tip: `Volume = area of cross-section × length = ½ × ${b} × ${h} × ${l}.`, steps: [
+        S.dec(`Area of the triangle = ½ × ${b} × ${h} =`, x, 1, [b * h, b + h, (b + h) / 2]),
+        S.dec(`Volume = ${fmt(x)} × ${l} =`, x * l, 1, [b * h * l, x + l, x * l / 2])] }; }),
     SK('cylinder', 'C', 'Cylinders', () => { const r = ri(2, 10), h = ri(3, 20), t = R.rnd() < 0.5;
-      return t ? { html: `Find the volume of a cylinder with radius ${r} cm and height ${h} cm, in cm³ to 1 decimal place.`, answer: round(PI * r * r * h, 1), dp: 1, tip: 'V = πr²h.' }
-        : { html: `Find the total surface area of a closed cylinder with radius ${r} cm and height ${h} cm, in cm² to 1 decimal place.`, answer: round(2 * PI * r * r + 2 * PI * r * h, 1), dp: 1, tip: 'Two circles plus the curved side: 2πr² + 2πrh.' }; }),
+      if (t) { const V = PI * r * r * h; return { html: `Find the volume of a cylinder with radius ${r} cm and height ${h} cm, in cm³ to 1 decimal place.`, answer: round(V, 1), dp: 1, tip: 'V = πr²h.', steps: [
+          S.num(`${r}² × ${h} =`, r * r * h, [2 * r * h, r * h, r * r + h]),
+          S.dec(`V = π × ${r * r * h}. To 1 decimal place:`, V, 1, [2 * PI * r * h, PI * r * h, r * r * h * 3])] }; }
+      const e = 2 * PI * r * r, c = 2 * PI * r * h; if (round(round(e, 2) + round(c, 2), 1) !== round(e + c, 1)) return null;
+      return { html: `Find the total surface area of a closed cylinder with radius ${r} cm and height ${h} cm, in cm² to 1 decimal place.`, answer: round(e + c, 1), dp: 1, tip: 'Two circles plus the curved side: 2πr² + 2πrh.', steps: [
+        S.dec(`The two circles: 2 × π × ${r}². To 2 decimal places:`, e, 2, [PI * r * r, 2 * PI * r, 4 * PI * r * r]),
+        S.dec(`The curved side: 2 × π × ${r} × ${h}. To 2 decimal places:`, c, 2, [PI * r * h, PI * r * r * h, 2 * PI * h]),
+        S.dec(`Total = ${fmt(round(e, 2))} + ${fmt(round(c, 2))}. To 1 decimal place:`, e + c, 1, [e / 2 + c, PI * r * r * h, e + c / 2])] }; }),
     SK('cone-sphere', 'E', 'Cones, pyramids and spheres', () => { const r = ri(2, 10), h = ri(3, 15), t = pick(['cone', 'sphere', 'pyramid', 'sphere-sa']);
-      if (t === 'cone') return { html: `Find the volume of a cone with radius ${r} cm and height ${h} cm, in cm³ to 1 decimal place.`, answer: round(PI * r * r * h / 3, 1), dp: 1, tip: 'V = ⅓πr²h.' };
-      if (t === 'sphere') return { html: `Find the volume of a sphere with radius ${r} cm, in cm³ to 1 decimal place.`, answer: round(4 / 3 * PI * r ** 3, 1), dp: 1, tip: 'V = ⁴⁄₃πr³.' };
-      if (t === 'pyramid') return { html: `A pyramid has a square base of side ${r} cm and height ${h} cm. Find its volume, in cm³ to 1 decimal place.`, answer: round(r * r * h / 3, 1), dp: 1, tip: 'V = ⅓ × base area × height.' };
-      return { html: `Find the surface area of a sphere with radius ${r} cm, in cm² to 1 decimal place.`, answer: round(4 * PI * r * r, 1), dp: 1, tip: 'A = 4πr².' }; }),
-    SK('reverse-volume', 'E', 'Work backwards from a volume', () => { const r = ri(2, 9), h = ri(3, 12);
-      return { html: `A cylinder has volume ${round(PI * r * r * h, 2)} cm³ and height ${h} cm. Find its radius, to 1 decimal place.`, answer: r, dp: 1, tip: 'r = √(V ÷ (πh)).' }; })
+      if (t === 'cone') { const V = PI * r * r * h / 3; return { html: `Find the volume of a cone with radius ${r} cm and height ${h} cm, in cm³ to 1 decimal place.`, answer: round(V, 1), dp: 1, tip: 'V = ⅓πr²h.', steps: [
+          S.num(`${r}² × ${h} =`, r * r * h, [2 * r * h, r * h, r * r + h]),
+          S.dec(`V = ⅓ × π × ${r * r * h}. To 1 decimal place:`, V, 1, [PI * r * r * h, V / 3, r * r * h / 3])] }; }
+      if (t === 'sphere') { const V = 4 / 3 * PI * r ** 3; return { html: `Find the volume of a sphere with radius ${r} cm, in cm³ to 1 decimal place.`, answer: round(V, 1), dp: 1, tip: 'V = ⁴⁄₃πr³.', steps: [
+          S.num(`${r}³ =`, r ** 3, [3 * r, r * r, r ** 3 + r]),
+          S.dec(`V = ⁴⁄₃ × π × ${r ** 3}. To 1 decimal place:`, V, 1, [PI * r ** 3, 4 * PI * r * r, 4 / 3 * PI * r * r])] }; }
+      if (t === 'pyramid') return { html: `A pyramid has a square base of side ${r} cm and height ${h} cm. Find its volume, in cm³ to 1 decimal place.`, answer: round(r * r * h / 3, 1), dp: 1, tip: 'V = ⅓ × base area × height.', steps: [
+          S.num(`Base area = ${r} × ${r} =`, r * r, [2 * r, 4 * r, r * r + r]),
+          S.dec(`V = ⅓ × ${r * r} × ${h}. To 1 decimal place:`, r * r * h / 3, 1, [r * r * h, r * r * h / 2, r * h / 3])] };
+      return { html: `Find the surface area of a sphere with radius ${r} cm, in cm² to 1 decimal place.`, answer: round(4 * PI * r * r, 1), dp: 1, tip: 'A = 4πr².', steps: [
+          S.num(`${r}² =`, r * r, [2 * r, r ** 3, r * r + r]),
+          S.dec(`A = 4 × π × ${r * r}. To 1 decimal place:`, 4 * PI * r * r, 1, [PI * r * r, 2 * PI * r * r, 4 / 3 * PI * r ** 3])] }; }),
+    SK('reverse-volume', 'E', 'Work backwards from a volume', () => { const r = ri(2, 9), h = ri(3, 12), V = round(PI * r * r * h, 2);
+      return { html: `A cylinder has volume ${V} cm³ and height ${h} cm. Find its radius, to 1 decimal place.`, answer: r, dp: 1, tip: 'r = √(V ÷ (πh)).', steps: [
+        S.dec(`V = πr²h, so r² = ${V} ÷ (π × ${h}). To 1 decimal place:`, V / (PI * h), 1, [V / h, V / PI, V / (2 * PI * h)]),
+        S.dec(`r = √${r * r} =`, r, 1, [r * r / 2, 2 * r, r + 1])] }; })
   ];
 
   M['g-pythagoras'] = [

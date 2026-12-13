@@ -22,6 +22,7 @@
   // The first row is the heading row; with side = true the first cell of each row is a heading too.
   const table = (rows, side) => '<table class="tb">' + rows.map((r, i) => '<tr>' + r.map((c, j) => (i === 0 || (side && j === 0)) ? `<th>${c}</th>` : `<td>${c}</td>`).join('') + '</tr>').join('') + '</table>';
   const LT = '&lt;';
+  const S = I.S;   // guided step builders, in items.js
 
   /* ---------- charts: lines, polygons and text, coloured by the page ---------- */
   const fx = x => +x.toFixed(1);
@@ -114,13 +115,17 @@
       if (last < 2) return null; f.push(last);
       const i = ri(0, 3), each = 360 / tot;
       return { html: `${tot} students were asked how they travel to school. Find the angle for ${t[i].n} in a pie chart of the results.` + table([['Transport', ...t.map(x => x.n)], ['Frequency', ...f]], true),
-        answer: f[i] * each, dp: 0, tip: `Each student gets 360 ÷ ${tot} = ${each}°, so ${t[i].n} gets ${f[i]} × ${each}°.` };
+        answer: f[i] * each, dp: 0, tip: `Each student gets 360 ÷ ${tot} = ${each}°, so ${t[i].n} gets ${f[i]} × ${each}°.`, steps: [
+          S.num(`The whole pie is 360° for ${tot} students. Degrees for each student = 360 ÷ ${tot} =`, each, [tot / 360 * 100, 360 - tot, 180 / tot]),
+          S.num(`${t[i].n}: ${f[i]} × ${each}° =`, f[i] * each, [f[i] + each, f[i] * each / 2, f[i]])] };
     }),
     SK('pie-freq', 'S9', 'Read a pie chart', () => {
       const a = pieAngles(15); if (!a) return null;
       const t = picks(TRANS, 4), tot = pick([24, 48, 72, 96, 120, 240]), i = ri(0, 3);
       return { html: `The pie chart shows how ${tot} students travel to school. How many students ${t[i].p}?` + pie(t.map((x, j) => ({ name: x.n, angle: a[j] }))),
-        answer: a[i] * tot / 360, dp: 0, tip: `${t[i].n} is ${a[i]}° out of 360°: ${a[i]} ÷ 360 × ${tot}.` };
+        answer: a[i] * tot / 360, dp: 0, tip: `${t[i].n} is ${a[i]}° out of 360°: ${a[i]} ÷ 360 × ${tot}.`, steps: [
+          S.num(`${t[i].n} is ${a[i]}° out of 360°. First, ${a[i]} × ${tot} =`, a[i] * tot, [a[i] + tot, a[i] * 360, a[i] * tot / 2]),
+          S.num(`Now divide by 360: ${a[i] * tot} ÷ 360 =`, a[i] * tot / 360, [a[i], a[i] * tot / 180, 360 / a[i]])] };
     }),
     SK('stem-leaf', 'S9', 'Stem-and-leaf diagrams', () => {
       const n = pick([11, 13, 15]), lo = ri(1, 5), d = range(1, n).map(() => ri(lo * 10, lo * 10 + 39)), s = sorted(d), med = R.rnd() < 0.5;
@@ -163,17 +168,26 @@
     SK('freq-mean', 'S8', 'Mean from a frequency table', () => {
       const xs = range(0, 5), f = xs.map(() => ri(1, 12)), tot = sum(f), s = sum(xs.map((x, i) => x * f[i]));
       return { html: 'The table shows the number of pets owned by some students. Find the mean number of pets. Give your answer to 2 decimal places.' + table([['Pets', ...xs], ['Frequency', ...f]], true),
-        answer: round(s / tot, 2), dp: 2, tip: `Multiply each number of pets by its frequency and add: ${s}. Divide by the total frequency, ${tot}.` };
+        answer: round(s / tot, 2), dp: 2, tip: `Multiply each number of pets by its frequency and add: ${s}. Divide by the total frequency, ${tot}.`, steps: [
+          S.num('How many students are there altogether? Add the frequencies:', tot, [sum(xs), 6, tot + 1]),
+          S.num('How many pets altogether? Multiply each number of pets by its frequency and add:', s, [sum(f.map((x, i) => x + xs[i])), sum(xs), tot * 5]),
+          S.dec(`Mean = ${s} ÷ ${tot}. To 2 decimal places:`, s / tot, 2, [tot / s, s / 6, sum(xs) / 6])] };
     }),
     SK('missing-value', 'S9', 'Find a missing value from the mean', () => {
       const n = ri(4, 7), m = ri(8, 20), d = range(1, n - 1).map(() => ri(m - 7, m + 7)), last = n * m - sum(d);
       if (last < 0 || last > 40) return null;
-      return { html: `The mean of ${n} numbers is ${m}. ${n - 1} of the numbers are ${list(d)}. Find the other number.`, answer: last, dp: 0, tip: `The ${n} numbers add up to ${n} × ${m} = ${n * m}. Take away the ones you know (${sum(d)}).` };
+      return { html: `The mean of ${n} numbers is ${m}. ${n - 1} of the numbers are ${list(d)}. Find the other number.`, answer: last, dp: 0, tip: `The ${n} numbers add up to ${n} × ${m} = ${n * m}. Take away the ones you know (${sum(d)}).`, steps: [
+          S.num(`All ${n} numbers add up to ${n} × ${m} =`, n * m, [n + m, (n - 1) * m, n * m + m]),
+          S.num(`The ${n - 1} you know add up to`, sum(d), [sum(d) + 1, n * m, sum(d) - d[0]]),
+          S.num(`The other number = ${n * m} − ${sum(d)} =`, last, [n * m + sum(d), m, last + 1])] };
     }),
     SK('new-mean', 'S9', 'Mean after adding a value', () => {
       const n = ri(4, 12), m = ri(3, 15), x = ri(1, 30); if (x === m) return null;
       return { html: `The mean mass of ${n} parcels is ${m} kg. Another parcel of ${x} kg is added. Find the new mean mass, to 2 decimal places.`, answer: round((n * m + x) / (n + 1), 2), dp: 2,
-        tip: `The ${n} parcels have a total mass of ${n} × ${m} = ${n * m} kg. Add ${x} kg and divide by ${n + 1}.` };
+        tip: `The ${n} parcels have a total mass of ${n} × ${m} = ${n * m} kg. Add ${x} kg and divide by ${n + 1}.`, steps: [
+          S.num(`Total mass of the ${n} parcels = ${n} × ${m} =`, n * m, [n + m, (n + 1) * m, n * m + x]),
+          S.num(`Add the new parcel: ${n * m} + ${x} =`, n * m + x, [n * m, n * m - x, m + x]),
+          S.dec(`There are now ${n + 1} parcels. New mean = ${n * m + x} ÷ ${n + 1}. To 2 decimal places:`, (n * m + x) / (n + 1), 2, [(n * m + x) / n, (m + x) / 2, (n * m + x) / (n + 2)])] };
     }),
     SK('freq-median', 'C', 'Median from a frequency table', () => {
       const xs = range(1, 6), f = xs.map(() => ri(1, 10)); if (sum(f) % 2 === 0) f[0]++;
@@ -185,25 +199,38 @@
       const w = 10, st = pick([0, 10, 20]), f = range(1, 5).map(() => ri(1, 12)), mids = f.map((_, i) => st + i * w + w / 2), s = sum(mids.map((x, i) => x * f[i])), tot = sum(f);
       return { html: 'The table shows the times some students took to finish a puzzle. Work out an estimate of the mean time. Give your answer to 1 decimal place.' +
           table([['Time (t minutes)', 'Frequency'], ...f.map((x, i) => [`${st + i * w} ${LT} t ≤ ${st + (i + 1) * w}`, x])]),
-        answer: round(s / tot, 1), dp: 1, tip: `Use the midpoints ${mids.join(', ')}. Multiply each by its frequency and add (${s}), then divide by ${tot}.` };
+        answer: round(s / tot, 1), dp: 1, tip: `Use the midpoints ${mids.join(', ')}. Multiply each by its frequency and add (${s}), then divide by ${tot}.`, steps: [
+          S.num(`What is the midpoint of the first group, ${st} < t ≤ ${st + w}?`, mids[0], [st + w, st, w]),
+          S.num(`Multiply each midpoint (${mids.join(', ')}) by its frequency and add:`, s, [sum(f.map((x, i) => x * (st + (i + 1) * w))), sum(mids), s + tot]),
+          S.num('Total frequency =', tot, [5, tot + 1, sum(mids)]),
+          S.dec(`Estimate of the mean = ${s} ÷ ${tot}. To 1 decimal place:`, s / tot, 1, [s / 5, tot / s * 100, sum(mids) / 5])] };
     }),
     SK('combined-mean', 'C', 'Mean of two groups together', () => {
-      const n1 = ri(10, 30), n2 = ri(10, 30), m1 = ri(40, 80), m2 = ri(40, 80); if (m1 === m2) return null;
+      const n1 = ri(10, 30), n2 = ri(10, 30), m1 = ri(40, 80), m2 = ri(40, 80); if (m1 === m2) return null; const T = n1 * m1 + n2 * m2;
       return { html: `Class A has ${n1} students with a mean mark of ${m1}. Class B has ${n2} students with a mean mark of ${m2}. Find the mean mark of all ${n1 + n2} students, to 2 decimal places.`,
-        answer: round((n1 * m1 + n2 * m2) / (n1 + n2), 2), dp: 2, tip: `Total marks: ${n1} × ${m1} + ${n2} × ${m2} = ${n1 * m1 + n2 * m2}. Divide by ${n1 + n2}.` };
+        answer: round(T / (n1 + n2), 2), dp: 2, tip: `Total marks: ${n1} × ${m1} + ${n2} × ${m2} = ${T}. Divide by ${n1 + n2}.`, steps: [
+          S.num(`Class A's total marks = ${n1} × ${m1} =`, n1 * m1, [n1 + m1, n2 * m1, n1 * m2]),
+          S.num(`Class B's total marks = ${n2} × ${m2} =`, n2 * m2, [n2 + m2, n1 * m2, n2 * m1]),
+          S.dec(`Mean of everyone = (${n1 * m1} + ${n2 * m2}) ÷ ${n1 + n2}. To 2 decimal places:`, T / (n1 + n2), 2, [(m1 + m2) / 2, T / 2, T / (n1 + n2 + 1)])] };
     }),
     SK('iqr', 'E', 'Quartiles and interquartile range', () => {
       const n = pick([11, 15]), d = range(1, n).map(() => ri(10, 60)), s = sorted(d), q = (n + 1) / 4, lq = s[q - 1], uq = s[3 * q - 1];
       const k = pick(['iqr', 'lq', 'uq']), word = { iqr: 'interquartile range', lq: 'lower quartile', uq: 'upper quartile' }[k];
+      const q1 = S.num(`Put the numbers in order. The lower quartile is the ${ord(q)} value:`, lq, [s[q], s[q - 2], d[q - 1]]), q3 = S.num(`The upper quartile is the ${ord(3 * q)} value:`, uq, [s[3 * q], s[3 * q - 2], d[3 * q - 1]]);
       return { html: `Here are ${n} numbers: ${list(d)}. Find the ${word}.`, answer: k === 'iqr' ? uq - lq : k === 'lq' ? lq : uq, dp: 0,
-        tip: `In order: ${list(s)}. The lower quartile is the ${ord(q)} value (${lq}) and the upper quartile is the ${ord(3 * q)} value (${uq}).` };
+        tip: `In order: ${list(s)}. The lower quartile is the ${ord(q)} value (${lq}) and the upper quartile is the ${ord(3 * q)} value (${uq}).`,
+        steps: k === 'iqr' ? [q1, q3, S.num(`Interquartile range = ${uq} − ${lq} =`, uq - lq, [uq + lq, s[n - 1] - s[0], uq - lq + 1])] : undefined };
     }),
     SK('mean-algebra', 'E', 'Mean with algebra', () => {
       const k = ri(3, 4), terms = range(1, k).map(() => ({ a: pick([1, 1, 2, 3]), c: ri(-5, 8) })), x = ri(2, 12), A = sum(terms.map(t => t.a)), C = sum(terms.map(t => t.c)), tot = A * x + C;
-      if (tot % k) return null;
-      const ts = t => (t.a === 1 ? 'x' : t.a + 'x') + (t.c > 0 ? ' + ' + t.c : t.c < 0 ? ' − ' + -t.c : ''), m = tot / k;
+      if (tot % k || tot <= 0) return null;
+      const ts = t => (t.a === 1 ? 'x' : t.a + 'x') + (t.c > 0 ? ' + ' + t.c : t.c < 0 ? ' − ' + -t.c : ''), m = tot / k, cs = C > 0 ? ' + ' + C : C < 0 ? ' − ' + -C : '';
       return { html: `The mean of ${and(terms.map(ts))} is ${fmt(m)}. Find x.`, answer: x, dp: 0,
-        tip: `Added together they make ${A}x${C > 0 ? ' + ' + C : C < 0 ? ' − ' + -C : ''}. This equals ${k} × ${par(m)} = ${fmt(tot)}, so solve for x.` };
+        tip: `Added together they make ${A}x${cs}. This equals ${k} × ${par(m)} = ${fmt(tot)}, so solve for x.`, steps: [
+          S.num(`There are ${k} expressions, so they add up to ${k} × ${fmt(m)} =`, tot, [m, tot + k, k + m]),
+          S.eq(`Add the expressions and set them equal to ${fmt(tot)}:`, `${A}x${cs} = ${fmt(tot)}`, [`${A}x${cs} = ${fmt(m)}`, `${A + 1}x${cs} = ${fmt(tot)}`, `${k}x${cs} = ${fmt(tot)}`]),
+          ...(C ? [S.eq(`${C > 0 ? 'Subtract ' + C + ' from' : 'Add ' + -C + ' to'} both sides:`, `${A}x = ${fmt(tot - C)}`, [`${A}x = ${fmt(tot + C)}`, `${A}x = ${fmt(tot)}`])] : []),
+          S.num(`x = ${fmt(tot - C)} ÷ ${A} =`, x, [tot - C - A, (tot - C) * A, x + 1])] };
     })
   ];
 
@@ -389,5 +416,6 @@
 
   const wrap = sk => { const g = sk.gen; sk.gen = () => { for (let i = 0; i < 200; i++) { const q = g(); if (q && Number.isFinite(q.answer)) { q.html = q.html.replace(/(^|[\s(,=>])-(\d)/g, '$1−$2'); q.tip = q.tip.replace(/(^|[\s(,=>])-(\d)/g, '$1−$2'); return q; } } throw new Error('generator ' + sk.id); }; return sk; };
   for (const k of Object.keys(M)) if (/^s-/.test(k)) M[k] = M[k].map(wrap);
+  I.timeSteps(/^s-/);
   for (const m of I.CATALOGUE) if (I.MODULES[m.id] && I.MODULES[m.id].length && !m.built) { m.built = true; m.href = 'module.html?m=' + m.id; }
 })(typeof window !== 'undefined' ? window : globalThis);
