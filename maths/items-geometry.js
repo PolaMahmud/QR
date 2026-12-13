@@ -54,9 +54,13 @@
       if (t === 'm2') return { html: `Change ${x} m² to cm².`, answer: x * 10000, dp: 2, tip: '1 m = 100 cm, so 1 m² = 100 × 100 = 10,000 cm².' };
       if (t === 'cm2') return { html: `Change ${x} cm² to mm².`, answer: x * 100, dp: 2, tip: '1 cm = 10 mm, so 1 cm² = 10 × 10 = 100 mm².' };
       return { html: `Change ${x * 1000} cm³ to litres.`, answer: x, dp: 2, tip: '1 litre = 1000 cm³.' }; }),
-    SK('speed-units', 'C', 'Compound units: speed', () => { const v = pick([18, 36, 54, 72, 90, 108]), t = R.rnd() < 0.5;
-      return t ? { html: `Change ${v} km/h to m/s.`, answer: v / 3.6, dp: 2, tip: 'Multiply by 1000 for metres, divide by 3600 for seconds: divide by 3.6.' }
-        : { html: `Change ${v / 3.6} m/s to km/h.`, answer: v, dp: 2, tip: 'Multiply by 3.6.' }; }),
+    SK('speed-units', 'C', 'Compound units: speed', () => { const v = pick([18, 36, 54, 72, 90, 108]), t = R.rnd() < 0.5, s = v / 3.6;
+      return t ? { html: `Change ${v} km/h to m/s.`, answer: s, dp: 2, tip: 'Multiply by 1000 for metres, divide by 3600 for seconds: divide by 3.6.', steps: [
+          S.num(`In one hour it goes ${v} km. How many metres is that?`, v * 1000, [v * 100, v * 60, v * 3600]),
+          S.dec(`There are 3600 seconds in an hour. ${v * 1000} ÷ 3600 =`, s, 2, [v * 1000 / 60, v * 3.6, v / 60])] }
+        : { html: `Change ${fmt(s)} m/s to km/h.`, answer: v, dp: 2, tip: 'Multiply by 3.6.', steps: [
+          S.num(`In one hour (3600 seconds) it goes ${fmt(s)} × 3600 metres =`, s * 3600, [s * 60, s * 1000, s * 360]),
+          S.dec(`Change metres to km: ${fmt(s * 3600)} ÷ 1000 =`, v, 2, [s * 3600 / 100, s * 36, v * 10])] }; }),
     SK('density', 'C', 'Density and pressure', () => { const d = pick([2, 2.5, 7.8, 8, 11.3, 0.9]), v = ri(5, 60), k = pick(['m', 'd', 'v']);
       if (k === 'm') return { html: `A metal has density ${d} g/cm³. Find the mass of ${v} cm³, in grams.`, answer: round(d * v, 2), dp: 2, tip: 'Mass = density × volume.' };
       if (k === 'd') return { html: `A block has mass ${round(d * v, 2)} g and volume ${v} cm³. Find its density in g/cm³.`, answer: d, dp: 2, tip: 'Density = mass ÷ volume.' };
@@ -311,15 +315,25 @@
   ];
 
   M['g-similarity'] = [
-    SK('scale-factor', 'S9', 'Similar shapes: lengths', () => { const k = pick([2, 3, 1.5, 2.5, 4]), a = ri(2, 10), b = ri(2, 12);
-      return { html: `Two shapes are similar. A side of ${a} cm on the small shape is ${a * k} cm on the large shape. Another side is ${b} cm on the small shape. How long is it on the large shape?`, answer: b * k, dp: 2, tip: `Scale factor = ${a * k} ÷ ${a} = ${k}.` }; }),
-    SK('reverse-sf', 'C', 'Similar shapes: going smaller', () => { const k = pick([2, 3, 4, 1.5]), a = ri(2, 9), b = ri(2, 12);
-      return { html: `Two shapes are similar. A side of ${a * k} cm on the large shape is ${a} cm on the small shape. Another side is ${b * k} cm on the large shape. How long is it on the small shape?`, answer: b, dp: 2, tip: `Divide by the scale factor, ${k}.` }; }),
+    SK('scale-factor', 'S9', 'Similar shapes: lengths', () => { const k = pick([2, 3, 1.5, 2.5, 4]), a = ri(2, 10), b = ri(2, 12); if (b === a) return null;
+      return { html: `Two shapes are similar. A side of ${a} cm on the small shape is ${fmt(a * k)} cm on the large shape. Another side is ${b} cm on the small shape. How long is it on the large shape?`, answer: b * k, dp: 2, tip: `Scale factor = ${fmt(a * k)} ÷ ${a} = ${k}.`, steps: [
+        S.dec(`Scale factor = ${fmt(a * k)} ÷ ${a} =`, k, 2, [a * k - a, a / (a * k), k + 1]),
+        S.dec(`Large side = ${b} × ${fmt(k)} =`, b * k, 2, [b + k, b / k, b + a * k - a])] }; }),
+    SK('reverse-sf', 'C', 'Similar shapes: going smaller', () => { const k = pick([2, 3, 4, 1.5]), a = ri(2, 9), b = ri(2, 12); if (b === a) return null;
+      return { html: `Two shapes are similar. A side of ${fmt(a * k)} cm on the large shape is ${a} cm on the small shape. Another side is ${fmt(b * k)} cm on the large shape. How long is it on the small shape?`, answer: b, dp: 2, tip: `Divide by the scale factor, ${k}.`, steps: [
+        S.dec(`Scale factor from small to large = ${fmt(a * k)} ÷ ${a} =`, k, 2, [a * k - a, a / (a * k), k + 1]),
+        S.dec(`Going smaller, divide: ${fmt(b * k)} ÷ ${fmt(k)} =`, b, 2, [b * k * k, b * k - k, b + 1])] }; }),
     SK('area-factor', 'C', 'Similar shapes: area', () => { const k = pick([2, 3, 4, 5]), A = ri(3, 30);
-      return { html: `Two similar shapes have lengths in the ratio 1 : ${k}. The small one has area ${A} cm². Find the area of the large one, in cm².`, answer: A * k * k, dp: 0, tip: `Area scale factor = ${k}² = ${k * k}.` }; }),
+      return { html: `Two similar shapes have lengths in the ratio 1 : ${k}. The small one has area ${A} cm². Find the area of the large one, in cm².`, answer: A * k * k, dp: 0, tip: `Area scale factor = ${k}² = ${k * k}.`, steps: [
+        S.num(`Lengths are multiplied by ${k}, so areas are multiplied by ${k}² =`, k * k, [2 * k, k, k ** 3]),
+        S.num(`Large area = ${A} × ${k * k} =`, A * k * k, [A * k, A * k ** 3, A + k * k])] }; }),
     SK('volume-factor', 'E', 'Similar solids: volume', () => { const k = pick([2, 3, 4]), V = ri(5, 40), t = R.rnd() < 0.5;
-      return t ? { html: `Two similar solids have lengths in the ratio 1 : ${k}. The small one has volume ${V} cm³. Find the volume of the large one, in cm³.`, answer: V * k ** 3, dp: 0, tip: `Volume scale factor = ${k}³ = ${k ** 3}.` }
-        : { html: `Two similar solids have areas in the ratio 1 : ${k * k}. What is the ratio of their volumes, 1 : ?`, answer: k ** 3, dp: 0, tip: `Length factor = √${k * k} = ${k}. Volume factor = ${k}³.` }; })
+      return t ? { html: `Two similar solids have lengths in the ratio 1 : ${k}. The small one has volume ${V} cm³. Find the volume of the large one, in cm³.`, answer: V * k ** 3, dp: 0, tip: `Volume scale factor = ${k}³ = ${k ** 3}.`, steps: [
+          S.num(`Lengths are multiplied by ${k}, so volumes are multiplied by ${k}³ =`, k ** 3, [3 * k, k * k, k]),
+          S.num(`Large volume = ${V} × ${k ** 3} =`, V * k ** 3, [V * k * k, V * k, V + k ** 3])] }
+        : { html: `Two similar solids have areas in the ratio 1 : ${k * k}. What is the ratio of their volumes, 1 : ?`, answer: k ** 3, dp: 0, tip: `Length factor = √${k * k} = ${k}. Volume factor = ${k}³.`, steps: [
+          S.num(`Areas go up by the length factor squared. Length factor = √${k * k} =`, k, [k * k / 2, k * k, k + 1]),
+          S.num(`Volumes go up by the length factor cubed: ${k}³ =`, k ** 3, [k ** 4, 3 * k, k * k * 2])] }; })
   ];
 
   M['g-circle-theorems'] = [
