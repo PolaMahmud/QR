@@ -47,6 +47,9 @@
   function show(id) { for (const s of ['menu', 'quiz', 'summary']) $(s).classList.toggle('hidden', s !== id); window.scrollTo(0, 0); }
 
   /* ---------- menu ---------- */
+  // A short Khan Academy video for a skill (its own, or one on the module's topic), opened in a new tab.
+  const vidOf = id => (ITEMS.video ? ITEMS.video(MOD, id) : null);
+  const vidLine = id => { const v = vidOf(id); return v ? `<div class="vid-line">Watch on Khan Academy: <a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a></div>` : ''; };
   function renderMenu() {
     $('levelSeg').innerHTML = LEVELS.map(L => `<button data-l="${L}" aria-pressed="${L === level}">${esc(MH.LEVEL_SHORT[L])}</button>`).join('');
     const out = [];
@@ -54,7 +57,7 @@
       const sks = SKILLS.filter(s => s.level === L);
       const done = sks.filter(s => skillState(s) === 3).length;
       out.push(`<div class="strand"><h3>${esc(MH.LEVEL_NAME[L])} <span class="m">${done} of ${sks.length} mastered</span></h3><ul class="mods">`);
-      for (const s of sks) { const st = skillState(s); out.push(`<li><button class="skill" data-skill="${s.id}">${esc(s.name)}</button><span class="lvl-tag s${st}">${STATE_NAME[st]}</span></li>`); }
+      for (const s of sks) { const st = skillState(s); const v = vidOf(s.id); out.push(`<li><button class="skill" data-skill="${s.id}">${esc(s.name)}</button>${v ? `<a class="vid" href="${esc(v.url)}" target="_blank" rel="noopener" title="Khan Academy: ${esc(v.title)}" aria-label="Khan Academy video: ${esc(v.title)}">▶ Video</a>` : ''}<span class="lvl-tag s${st}">${STATE_NAME[st]}</span></li>`); }
       out.push('</ul></div>');
     }
     $('skillList').innerHTML = out.join('');
@@ -169,7 +172,7 @@
     const a = $('answer'); a.value = ''; a.disabled = !coarse;
     if (right) $('feedback').innerHTML = `<span class="fb-good">${R.hinted ? 'Done, with help' : 'Right'}</span>`;
     else {
-      $('feedback').innerHTML = '<div class="fb-bad"><div class="line1">Not quite</div><div class="line2">The right working is above.</div><div class="tip"></div></div>';
+      $('feedback').innerHTML = '<div class="fb-bad"><div class="line1">Not quite</div><div class="line2">The right working is above.</div><div class="tip"></div>' + vidLine(c.skill) + '</div>';
       $('feedback').querySelector('.tip').textContent = c.tip || '';
     }
     R.waiting = true;
@@ -197,7 +200,7 @@
       timer = setTimeout(next, ADVANCE_MS);
     } else {
       a.className = 'bad';
-      $('feedback').innerHTML = `<div class="fb-bad"><div class="line1">Not quite</div><div class="line2">Answer: <b>${esc(shownAnswer(c))}</b></div>${c.tip ? '<div class="tip"></div>' : ''}</div>`;
+      $('feedback').innerHTML = `<div class="fb-bad"><div class="line1">Not quite</div><div class="line2">Answer: <b>${esc(shownAnswer(c))}</b></div>${c.tip ? '<div class="tip"></div>' : ''}${vidLine(c.skill)}</div>`;
       if (c.tip) $('feedback').querySelector('.tip').textContent = c.tip;
       R.waiting = true;
       $('nextBtn').classList.remove('hidden'); $('hintBtn').classList.add('hidden');
@@ -229,8 +232,8 @@
     }
     if (!c || !c.tip || R.waiting) return;
     R.hinted = true;
-    $('feedback').innerHTML = '<div class="hint-box"></div>';
-    $('feedback').firstChild.textContent = c.tip;
+    $('feedback').innerHTML = '<div class="hint-box"><div class="hb-tip"></div>' + vidLine(c.skill) + '</div>';
+    $('feedback').querySelector('.hb-tip').textContent = c.tip;
     $('hintBtn').classList.add('hidden');
   });
   $('keypad').addEventListener('click', e => {

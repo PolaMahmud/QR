@@ -396,3 +396,8 @@ svg.dg text.s { font-size: 14px; font-weight: 500; }
 .step-ask .n { display: block; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
 .choices .choice { font-size: 18px; font-weight: 600; min-width: 90px; }
+
+/* Khan Academy video links */
+.mods li .vid { margin-left: auto; margin-right: 8px; font-size: 12.5px; white-space: nowrap; text-decoration: none; padding: 3px 8px; border-radius: 999px; border: 1px solid currentColor; opacity: .85; }
+.vid-line { margin-top: 8px; font-size: 13.5px; }
+.vid-line a { font-weight: 600; }
