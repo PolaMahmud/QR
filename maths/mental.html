@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quick mental arithmetic (test page)</title>
 <meta name="theme-color" content="#2a78d6">
-<link rel="stylesheet" href="app.css?v=6">
+<link rel="stylesheet" href="app.css?v=7">
 </head>
 <body>
 <div class="wrap">
@@ -55,13 +55,7 @@
           <button class="btn primary" id="checkBtn">OK</button>
         </div>
         <div class="feedback" id="feedback" aria-live="polite"></div>
-        <div class="keypad" id="keypad">
-          <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
-          <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
-          <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
-          <button data-k=".">.</button><button data-k="0">0</button><button data-k="−">−</button>
-          <button data-k="del" aria-label="Delete">⌫</button><button data-k="ok" class="go wide" id="okKey">OK</button>
-        </div>
+        <div class="keypad" id="keypad" data-keys="num"></div>
         <div class="hint-row">
           <button class="btn small" id="hintBtn">Show me how</button>
           <button class="btn primary hidden" id="nextBtn">Next</button>
@@ -86,8 +80,9 @@
     </div>
   </section>
 </div>
+<script src="keypad.js?v=1"></script>
 <script src="engine.js?v=4"></script>
 <script src="items.js?v=4"></script>
-<script src="mental.js?v=3"></script>
+<script src="mental.js?v=4"></script>
 </body>
 </html>

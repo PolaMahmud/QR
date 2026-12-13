@@ -96,7 +96,9 @@
   }
 
   /* ---------- running a round ---------- */
-  let R = null, shownAt = 0, timer = null;
+  let R = null, shownAt = 0, timer = null, keySet = 'num';
+  // The keypad is shared with every other page (digits in the trainer's order); only the extra keys change per question.
+  function useKeys(set) { if (set !== keySet || !$('keypad').firstChild) { keySet = set; MHKeypad.render($('keypad'), set); } }
   function start(mode, skillId) {
     R = { mode, skillId, qs: build(mode, skillId), i: 0, answers: [], started: Date.now(), before: Object.fromEntries(SKILLS.map(s => [s.id, skillState(s)])), hinted: false, waiting: false };
     show('quiz'); renderQ();
@@ -115,6 +117,7 @@
     if (!coarse) a.focus();
     $('hintBtn').classList.toggle('hidden', !c.tip);
     $('nextBtn').classList.add('hidden');
+    useKeys(c.keys || (c.form === 'frac' ? 'frac' : 'num'));
     $('okKey').textContent = 'OK';
     R.hinted = false; R.waiting = false;
     shownAt = performance.now();
@@ -158,7 +161,8 @@
   $('nextBtn').addEventListener('click', next);
   $('answer').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && R && R.waiting && document.activeElement !== $('answer') && document.activeElement !== $('nextBtn')) { e.preventDefault(); next(); } });
-  $('answer').addEventListener('input', () => { const a = $('answer'); a.value = a.value.replace(/[^0-9.\-−/]/g, ''); });
+  // Typed answers keep only the characters the question's keypad offers (algebra also allows letters, powers and brackets).
+  $('answer').addEventListener('input', () => { const a = $('answer'); a.value = a.value.replace(/^(expr|eq)/.test(keySet) ? /[^0-9.\-−/xy^()+=²³ ]/g : /[^0-9.\-−/]/g, ''); });
   $('hintBtn').addEventListener('click', () => {
     const c = R && R.qs[R.i]; if (!c || !c.tip || R.waiting) return;
     R.hinted = true;
@@ -171,10 +175,7 @@
     const a = $('answer'), k = b.dataset.k;
     if (k === 'ok') return submit();
     if (R.waiting) return;
-    if (k === 'del') { a.value = a.value.slice(0, -1); return; }
-    if (k === '−') { a.value = a.value.startsWith('−') ? a.value.slice(1) : '−' + a.value; return; }
-    if ((k === '.' || k === '/') && a.value.includes(k)) return;
-    if (a.value.length < 14) a.value += k;
+    MHKeypad.press(a, k, keySet);
   });
   $('quitBtn').addEventListener('click', () => { clearTimeout(timer); if (R && R.answers.length) finish(); else { R = null; renderMenu(); show('menu'); } });
 

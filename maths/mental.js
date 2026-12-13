@@ -202,10 +202,7 @@
     const a = $('answer'), k = b.dataset.k;
     if (k === 'ok') return submit();
     if (R.waiting) return;
-    if (k === 'del') { a.value = a.value.slice(0, -1); return; }
-    if (k === '−') { a.value = a.value.startsWith('−') ? a.value.slice(1) : '−' + a.value; return; }
-    if (k === '.' && a.value.includes('.')) return;
-    if (a.value.length < 12) a.value += k;
+    MHKeypad.press(a, k, 'num', 12);
   });
   $('quitBtn').addEventListener('click', () => { clearTimeout(timer); clearInterval(tick); if (R && R.answers.length) finish(); else { R = null; renderMenu(); show('menu'); } });
 

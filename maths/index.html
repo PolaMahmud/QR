@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Maths Hub (test page)</title>
 <meta name="theme-color" content="#2a78d6">
-<link rel="stylesheet" href="app.css?v=6">
+<link rel="stylesheet" href="app.css?v=7">
 </head>
 <body>
 <div class="wrap">
@@ -59,13 +59,7 @@
           <input id="answer" type="text" inputmode="decimal" autocomplete="off" aria-label="Your answer">
           <button class="btn primary" id="checkBtn">OK</button>
         </div>
-        <div class="keypad" id="keypad">
-          <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
-          <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
-          <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
-          <button data-k=".">.</button><button data-k="0">0</button><button data-k="−">−</button>
-          <button data-k="del" aria-label="Delete">⌫</button><button data-k="ok" class="go wide">OK</button>
-        </div>
+        <div class="keypad" id="keypad" data-keys="num"></div>
         <div class="skip"><button class="btn small hidden" id="notLearned">Not learned yet</button></div>
       </div>
       <div class="actions"><button class="btn small" id="pauseQuiz">Stop and carry on later</button></div>
@@ -156,6 +150,7 @@
     </div>
   </section>
 </div>
+<script src="keypad.js?v=1"></script>
 <script src="engine.js?v=4"></script>
 <script src="items.js?v=5"></script>
 <script src="items-number.js?v=2"></script>
@@ -163,6 +158,6 @@
 <script src="items-geometry.js?v=1"></script>
 <script src="items-statistics.js?v=1"></script>
 <script src="items-foundations.js?v=1"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
