@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quick mental arithmetic (test page)</title>
+<meta name="theme-color" content="#2a78d6">
+<link rel="stylesheet" href="app.css?v=2">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">M</div>
+      <div><h1>Quick mental arithmetic</h1><p class="sub"><a href="./" class="back">← Maths Hub</a></p></div>
+    </div>
+  </header>
+  <div class="warn" id="testNote">Test page. Nothing here changes your Times Tables Trainer progress.</div>
+  <div class="warn hidden" id="storageWarn">This browser is not saving progress. Open the page in Safari or Chrome itself, not inside another app.</div>
+
+  <!-- Menu -->
+  <section id="menu">
+    <div class="card">
+      <h2>Daily warm-up</h2>
+      <p class="lead" id="warmLead">20 quick questions, about 5 minutes: number facts and skills at your level.</p>
+      <span class="field-label">Level</span>
+      <div class="seg" id="levelSeg"></div>
+      <div class="actions"><button class="btn primary big" id="warmBtn">Start the warm-up</button></div>
+      <div class="note-box" id="factsNote"></div>
+    </div>
+    <div class="card">
+      <h2>Practise one skill</h2>
+      <p class="lead">10 questions on one skill. Tap a skill to start.</p>
+      <div id="skillList"></div>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="quiz" class="hidden">
+    <div class="card">
+      <div class="quiz-top">
+        <div class="progress"><i id="qBar"></i></div>
+        <div class="quiz-count" id="qCount"></div>
+      </div>
+      <p class="hint-text" id="qSkill" style="margin:10px 0 0"></p>
+      <div class="stage">
+        <div id="qText" class="question"></div>
+        <div class="answer-box">
+          <input id="answer" type="text" inputmode="decimal" autocomplete="off" aria-label="Your answer">
+          <button class="btn primary" id="checkBtn">OK</button>
+        </div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div class="keypad" id="keypad">
+          <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+          <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+          <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+          <button data-k=".">.</button><button data-k="0">0</button><button data-k="−">−</button>
+          <button data-k="del" aria-label="Delete">⌫</button><button data-k="ok" class="go wide" id="okKey">OK</button>
+        </div>
+        <div class="hint-row">
+          <button class="btn small" id="hintBtn">Show me how</button>
+          <button class="btn primary hidden" id="nextBtn">Next</button>
+        </div>
+      </div>
+      <div class="actions"><button class="btn small" id="quitBtn">Stop</button></div>
+    </div>
+  </section>
+
+  <!-- Summary -->
+  <section id="summary" class="hidden">
+    <div class="card">
+      <div class="score-hero"><span class="big" id="sScore"></span><span class="of" id="sOf"></span></div>
+      <p class="lead" id="sLead" style="margin-top:8px"></p>
+      <div class="unlock-banner hidden" id="sUnlock"></div>
+      <div class="note-box" id="sFacts"></div>
+      <div id="sMistakes"></div>
+      <div class="actions">
+        <button class="btn primary" id="againBtn">Go again</button>
+        <button class="btn" id="menuBtn">Back to the menu</button>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="engine.js?v=2"></script>
+<script src="items.js?v=2"></script>
+<script src="mental.js?v=1"></script>
+</body>
+</html>
