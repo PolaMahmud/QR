@@ -106,38 +106,43 @@
   M['a-linear'] = [
     SK('two-step', 'S7', 'Solve two-step equations', () => { const a = ri(2, 9), x = ri(-5, 12), b = nz(-15, 15), c = a * x + b;
       return { html: `Solve ${poly([[a, 1], [b, 0]])} = ${fmt(c)}`, tip: `Undo the ${b > 0 ? '+ ' + b : '− ' + -b} first, on both sides. Then divide both sides by ${a}.`, steps: [
-        S.eq(`${b > 0 ? 'Subtract' : 'Add'} ${Math.abs(b)} on both sides:`, `${term(a, 'x', 1)} = ${fmt(a * x)}`, [`${term(a, 'x', 1)} = ${fmt(c + b)}`, `${term(a, 'x', 1)} = ${fmt(c)}`, `${term(a, 'x', 1)} = ${fmt(-(a * x))}`]),
+        S.eq(`${b > 0 ? 'Subtract ' + Math.abs(b) + ' from' : 'Add ' + Math.abs(b) + ' to'} both sides:`, `${term(a, 'x', 1)} = ${fmt(a * x)}`, [`${term(a, 'x', 1)} = ${fmt(c + b)}`, `${term(a, 'x', 1)} = ${fmt(c)}`, `${term(a, 'x', 1)} = ${fmt(-(a * x))}`]),
         S.eq(`Divide both sides by ${a}:`, `x = ${fmt(x)}`, [`x = ${fmt(a * x - a)}`, `x = ${fmt(-x)}`, `x = ${fmt(a * x * a)}`], true)] }; }),
     SK('both-sides', 'S8', 'Unknowns on both sides', () => { const c = ri(1, 6), a = c + ri(1, 5), x = ri(-6, 10), b = nz(-12, 12), d = (a - c) * x + b, n = a - c;
       const steps = [
         S.eq(`Take ${term(c, 'x', 1)} from both sides:`, `${poly([[n, 1], [b, 0]])} = ${fmt(d)}`, [`${poly([[a + c, 1], [b, 0]])} = ${fmt(d)}`, `${poly([[n, 1], [b, 0]])} = ${fmt(d + c)}`, `${poly([[a, 1], [b, 0]])} = ${fmt(d)}`]),
-        S.eq(`${b > 0 ? 'Subtract' : 'Add'} ${Math.abs(b)} on both sides:`, `${term(n, 'x', 1)} = ${fmt(d - b)}`, [`${term(n, 'x', 1)} = ${fmt(d + b)}`, `${term(n, 'x', 1)} = ${fmt(b - d)}`, `${term(n, 'x', 1)} = ${fmt(d)}`], n === 1)];
+        S.eq(`${b > 0 ? 'Subtract ' + Math.abs(b) + ' from' : 'Add ' + Math.abs(b) + ' to'} both sides:`, `${term(n, 'x', 1)} = ${fmt(d - b)}`, [`${term(n, 'x', 1)} = ${fmt(d + b)}`, `${term(n, 'x', 1)} = ${fmt(b - d)}`, `${term(n, 'x', 1)} = ${fmt(d)}`], n === 1)];
       if (n > 1) steps.push(S.eq(`Divide both sides by ${n}:`, `x = ${fmt(x)}`, [`x = ${fmt(-x)}`, `x = ${fmt(d - b - n)}`, `x = ${fmt(x + 1)}`], true));
       return { html: `Solve ${poly([[a, 1], [b, 0]])} = ${poly([[c, 1], [d, 0]])}`, tip: `Get the x terms on one side by taking ${term(c, 'x', 1)} from both sides. Then solve as usual.`, steps }; }),
     SK('brackets', 'S8', 'Equations with brackets', () => { const k = ri(2, 5), b = nz(-6, 6), c = ri(1, k - 1), x = ri(-4, 10), d = k * (x + b) - c * x, n = k - c;
       const steps = [
         S.eq('Expand the bracket:', `${poly([[k, 1], [k * b, 0]])} = ${poly([[c, 1], [d, 0]])}`, [`${poly([[k, 1], [b, 0]])} = ${poly([[c, 1], [d, 0]])}`, `${poly([[1, 1], [k * b, 0]])} = ${poly([[c, 1], [d, 0]])}`, `${poly([[k, 1], [-k * b, 0]])} = ${poly([[c, 1], [d, 0]])}`]),
         S.eq(`Take ${term(c, 'x', 1)} from both sides:`, `${poly([[n, 1], [k * b, 0]])} = ${fmt(d)}`, [`${poly([[k + c, 1], [k * b, 0]])} = ${fmt(d)}`, `${poly([[n, 1], [k * b, 0]])} = ${fmt(d - c)}`, `${poly([[k, 1], [k * b, 0]])} = ${fmt(d)}`]),
-        S.eq(`${k * b > 0 ? 'Subtract' : 'Add'} ${Math.abs(k * b)} on both sides:`, `${term(n, 'x', 1)} = ${fmt(d - k * b)}`, [`${term(n, 'x', 1)} = ${fmt(d + k * b)}`, `${term(n, 'x', 1)} = ${fmt(k * b - d)}`, `${term(n, 'x', 1)} = ${fmt(d)}`], n === 1)];
+        S.eq(`${k * b > 0 ? 'Subtract ' + Math.abs(k * b) + ' from' : 'Add ' + Math.abs(k * b) + ' to'} both sides:`, `${term(n, 'x', 1)} = ${fmt(d - k * b)}`, [`${term(n, 'x', 1)} = ${fmt(d + k * b)}`, `${term(n, 'x', 1)} = ${fmt(k * b - d)}`, `${term(n, 'x', 1)} = ${fmt(d)}`], n === 1)];
       if (n > 1) steps.push(S.eq(`Divide both sides by ${n}:`, `x = ${fmt(x)}`, [`x = ${fmt(-x)}`, `x = ${fmt(x + 1)}`, `x = ${fmt(d - k * b - n)}`], true));
       return { html: `Solve ${k}${bracket(1, b)} = ${poly([[c, 1], [d, 0]])}`, tip: 'Expand the bracket first, then get the x terms on one side.', steps }; }),
     SK('frac-eq', 'S9', 'Equations with fractions', () => { if (R.rnd() < 0.5) { const d = ri(2, 6), x = ri(-5, 15), b = nz(-6, 6), r = (x + b) / d;
         if (Number.isInteger(r)) return { html: `Solve <sup>${poly([[1, 1], [b, 0]])}</sup>⁄<sub>${d}</sub> = ${fmt(r)}`, tip: `Multiply both sides by ${d} first. Then ${b > 0 ? 'subtract' : 'add'} ${Math.abs(b)}.`, steps: [
           S.eq(`Multiply both sides by ${d}:`, `${poly([[1, 1], [b, 0]])} = ${fmt(d * r)}`, [`${poly([[1, 1], [b, 0]])} = ${fmt(r)}`, `${poly([[1, 1], [d * b, 0]])} = ${fmt(d * r)}`, `${poly([[1, 1], [b, 0]])} = ${fmt(d + r)}`]),
-          S.eq(`${b > 0 ? 'Subtract' : 'Add'} ${Math.abs(b)} on both sides:`, `x = ${fmt(x)}`, [`x = ${fmt(d * r + b)}`, `x = ${fmt(-x)}`, `x = ${fmt(r - b)}`], true)] }; }
+          S.eq(`${b > 0 ? 'Subtract ' + Math.abs(b) + ' from' : 'Add ' + Math.abs(b) + ' to'} both sides:`, `x = ${fmt(x)}`, [`x = ${fmt(d * r + b)}`, `x = ${fmt(-x)}`, `x = ${fmt(r - b)}`], true)] }; }
       // (2x + b)/3 = (x + k)/2  ->  2(2x + b) = 3(x + k)  ->  x = 3k − 2b
       const b = nz(-5, 5), k = nz(-6, 6), x = 3 * k - 2 * b;
       return { html: `Solve <sup>${poly([[2, 1], [b, 0]])}</sup>⁄<sub>3</sub> = <sup>${poly([[1, 1], [k, 0]])}</sup>⁄<sub>2</sub>`, tip: `Multiply both sides by 6 to clear the fractions: 2${bracket(2, b)} = 3${bracket(1, k)}. Then solve.`, steps: [
         S.eq('Multiply both sides by 6 and expand:', `${poly([[4, 1], [2 * b, 0]])} = ${poly([[3, 1], [3 * k, 0]])}`, [`${poly([[2, 1], [b, 0]])} = ${poly([[1, 1], [k, 0]])}`, `${poly([[6, 1], [3 * b, 0]])} = ${poly([[2, 1], [2 * k, 0]])}`, `${poly([[4, 1], [b, 0]])} = ${poly([[3, 1], [k, 0]])}`, `${poly([[4, 1], [2 * b, 0]])} = ${poly([[3, 1], [2 * k, 0]])}`, `${poly([[4, 1], [2 * b, 0]])} = ${poly([[3, 1], [-3 * k, 0]])}`]),
         S.eq('Take 3x from both sides:', `${poly([[1, 1], [2 * b, 0]])} = ${fmt(3 * k)}`, [`${poly([[7, 1], [2 * b, 0]])} = ${fmt(3 * k)}`, `${poly([[1, 1], [2 * b, 0]])} = ${fmt(-3 * k)}`, `${poly([[1, 1], [2 * b, 0]])} = ${fmt(k)}`]),
-        S.eq(`${2 * b > 0 ? 'Subtract' : 'Add'} ${Math.abs(2 * b)} on both sides:`, `x = ${fmt(x)}`, [`x = ${fmt(3 * k + 2 * b)}`, `x = ${fmt(-x)}`, `x = ${fmt(k - b)}`], true)] }; }),
+        S.eq(`${2 * b > 0 ? 'Subtract ' + Math.abs(2 * b) + ' from' : 'Add ' + Math.abs(2 * b) + ' to'} both sides:`, `x = ${fmt(x)}`, [`x = ${fmt(3 * k + 2 * b)}`, `x = ${fmt(-x)}`, `x = ${fmt(k - b)}`], true)] }; }),
     SK('inequality', 'S9', 'Solve inequalities', () => { const a = ri(2, 8), x = ri(-4, 10), b = nz(-12, 12), s = pick(['<', '≤', '>', '≥']), E = t => t.replace('<', '&lt;').replace('>', '&gt;'), c = a * x + b;
       return { html: `Solve ${poly([[a, 1], [b, 0]])} ${E(s)} ${fmt(c)}`, tip: `Solve it like an equation: ${b > 0 ? 'subtract' : 'add'} ${Math.abs(b)}, then divide by ${a}. The sign stays the same because ${a} is positive.`, steps: [
-        S.num(`${b > 0 ? 'Subtract' : 'Add'} ${Math.abs(b)} on both sides. ${term(a, 'x', 1)} ${s} ?`, a * x, [c + b, c, -a * x]),
+        S.num(`${b > 0 ? 'Subtract ' + Math.abs(b) + ' from' : 'Add ' + Math.abs(b) + ' to'} both sides. ${term(a, 'x', 1)} ${s} ?`, a * x, [c + b, c, -a * x]),
         S.num(`Divide both sides by ${a}. ${a} is positive, so the sign stays the same. x ${s} ?`, x, [-x, a * x - a, x + 1])] }; }),
     SK('ineq-integers', 'C', 'Integers that satisfy an inequality', () => { const a = ri(2, 3), b = nz(-5, 5); const lo = ri(-8, 0), hi = lo + ri(6, 14);
       const xs = []; for (let x = -50; x <= 50; x++) { const v = a * x + b; if (v > lo && v <= hi) xs.push(x); }
-      return { html: `How many integers x satisfy ${fmt(lo)} &lt; ${poly([[a, 1], [b, 0]])} ≤ ${fmt(hi)}?`, answer: xs.length, dp: 0, tip: `Do the same to all three parts: ${b > 0 ? 'subtract' : 'add'} ${Math.abs(b)}, divide by ${a}. Then list the whole numbers in the range.` }; }),
+      const f = xs[0], l = xs[xs.length - 1];
+      return { html: `How many integers x satisfy ${fmt(lo)} &lt; ${poly([[a, 1], [b, 0]])} ≤ ${fmt(hi)}?`, tip: `Do the same to all three parts: ${b > 0 ? 'subtract' : 'add'} ${Math.abs(b)}, divide by ${a}. Then count the whole numbers in the range.`, steps: [
+        S.num(`${b > 0 ? 'Subtract ' + Math.abs(b) + ' from' : 'Add ' + Math.abs(b) + ' to'} all three parts: ${fmt(lo - b)} < ${term(a, 'x', 1)} ≤ ?`, hi - b, [hi + b, hi, b - hi]),
+        S.num(`Divide all three parts by ${a}: ${fmt(round((lo - b) / a, 2))} < x ≤ ${fmt(round((hi - b) / a, 2))}. The smallest whole number x can be is`, f, [f - 1, -f, f + 2]),
+        S.num('The largest whole number x can be is', l, [l + 1, -l, l - 1]),
+        S.num(`So how many integers from ${fmt(f)} to ${fmt(l)}?`, xs.length, [l - f, l - f + 2, xs.length + 2])] }; }),
     SK('ineq-negative', 'C', 'Inequalities with a negative x term', () => { const a = ri(2, 6), x = ri(-5, 8), b = ri(1, 20);
       return { html: `Solve ${b} − ${term(a, 'x', 1)} &lt; ${fmt(b - a * x)}`, tip: `Subtract ${b}: −${a}x < ${fmt(-a * x)}. Dividing by a negative number turns < into >.`, steps: [
         S.num(`Subtract ${b} from both sides. −${a}x < ?`, -a * x, [a * x, 2 * b - a * x, b - a * x]),
@@ -164,15 +169,20 @@
     SK('formula-back', 'S8', 'Work backwards from a formula', () => { const m = ri(2, 9), c = nz(-10, 10), x = ri(-5, 12), Y = m * x + c;
       return { html: `y = ${poly([[m, 1], [c, 0]])}. Find x when y = ${fmt(Y)}.`, tip: `Put y = ${fmt(Y)} in, then solve ${fmt(Y)} = ${poly([[m, 1], [c, 0]])}.`, steps: [
         S.eq(`Put y = ${fmt(Y)} into the formula:`, `${fmt(Y)} = ${poly([[m, 1], [c, 0]])}`, [`${fmt(Y)} = ${poly([[m, 1], [-c, 0]])}`, `${fmt(Y)} = ${poly([[c, 1], [m, 0]])}`, `${fmt(Y + 1)} = ${poly([[m, 1], [c, 0]])}`]),
-        S.eq(`${c > 0 ? 'Subtract' : 'Add'} ${Math.abs(c)} on both sides:`, `${fmt(m * x)} = ${term(m, 'x', 1)}`, [`${fmt(Y + c)} = ${term(m, 'x', 1)}`, `${fmt(Y)} = ${term(m, 'x', 1)}`, `${fmt(-m * x)} = ${term(m, 'x', 1)}`]),
+        S.eq(`${c > 0 ? 'Subtract ' + Math.abs(c) + ' from' : 'Add ' + Math.abs(c) + ' to'} both sides:`, `${fmt(m * x)} = ${term(m, 'x', 1)}`, [`${fmt(Y + c)} = ${term(m, 'x', 1)}`, `${fmt(Y)} = ${term(m, 'x', 1)}`, `${fmt(-m * x)} = ${term(m, 'x', 1)}`]),
         S.eq(`Divide both sides by ${m}:`, `x = ${fmt(x)}`, [`x = ${fmt(-x)}`, `x = ${fmt(x + 1)}`, `x = ${fmt(m * x - m)}`], true)] }; }),
     SK('subject-1', 'S9', 'Change the subject', () => { const u = ri(2, 20), a = ri(2, 10), t = ri(2, 9), v = u + a * t;
       return { html: `v = u + at. Find t when v = ${v}, u = ${u} and a = ${a}.`, tip: 'Make t the subject: take u from both sides, then divide by a. So t = (v − u) ÷ a.', steps: [
         S.num(`Take u from both sides: at = v − u = ${v} − ${u} =`, a * t, [v + u, v, a * t + 1]),
         S.num(`Divide both sides by a: t = ${a * t} ÷ ${a} =`, t, [a * t - a, t + 1, a])] }; }),
-    SK('subject-square', 'C', 'Change the subject with powers and roots', () => { const r = ri(2, 15);
-      return pick([{ html: `A = πr². Find r when A = ${round(Math.PI * r * r, 2)}, to 2 decimal places.`, answer: r, dp: 2, tip: 'r = √(A ÷ π).' },
-        { html: `E = ½mv². Find v when E = ${r * r * 2} and m = 4.`, answer: r, dp: 2, tip: 'v = √(2E ÷ m).' }]); }),
+    SK('subject-square', 'C', 'Change the subject with powers and roots', () => { const r = ri(2, 15), A = round(Math.PI * r * r, 2);
+      return pick([{ html: `A = πr². Find r when A = ${A}, to 2 decimal places.`, tip: 'r = √(A ÷ π).', steps: [
+          S.dec(`Divide both sides by π: r² = ${A} ÷ π, to 2 decimal places:`, A / Math.PI, 2, [A * Math.PI, Math.sqrt(A), A / 3]),
+          S.dec('Take the square root. r =', Math.sqrt(A / Math.PI), 2, [A / Math.PI / 2, Math.sqrt(A), r * r])] },
+        { html: `E = ½mv². Find v when E = ${r * r * 2} and m = 4.`, tip: 'v = √(2E ÷ m).', steps: [
+          S.num(`Multiply both sides by 2: mv² = 2E = 2 × ${r * r * 2} =`, 4 * r * r, [r * r, r * r * 2 + 2, 8 * r * r]),
+          S.num(`Divide both sides by m = 4: v² = ${4 * r * r} ÷ 4 =`, r * r, [4 * r * r - 4, 2 * r * r, r]),
+          S.num(`Take the square root: v = √${r * r} =`, r, [r * r, 2 * r, r + 1])] }]); }),
     SK('subject-twice', 'E', 'Subject appears twice', () => { const y = pick([3, 4, 5, 6, 7, -2, -3]), n = y - 2;
       // y = (2x + 3)/(x − 1)  ->  y(x − 1) = 2x + 3  ->  (y − 2)x = y + 3
       const steps = [
@@ -193,7 +203,7 @@
         S.num(`b is the term before the first: ${fmt(a)} − ${par(d)} =`, a - d, [a + d, a, d - a])] }; }),
     SK('which-term', 'S9', 'Which term is it?', () => { const a = ri(2, 8), b = nz(-9, 12), n = ri(12, 60), V = a * n + b;
       return { html: `The nth term is ${poly([[a, 1], [b, 0]], 'n')}. Which term is equal to ${V}?`, tip: `Solve ${poly([[a, 1], [b, 0]], 'n')} = ${V}.`, steps: [
-        S.num(`Solve ${poly([[a, 1], [b, 0]], 'n')} = ${V}. ${b > 0 ? 'Subtract' : 'Add'} ${Math.abs(b)} on both sides: ${a}n =`, a * n, [V + b, V, a * n + 1]),
+        S.num(`Solve ${poly([[a, 1], [b, 0]], 'n')} = ${V}. ${b > 0 ? 'Subtract ' + Math.abs(b) + ' from' : 'Add ' + Math.abs(b) + ' to'} both sides: ${a}n =`, a * n, [V + b, V, a * n + 1]),
         S.num(`Divide both sides by ${a}: n =`, n, [a * n - a, n + 1, V])] }; }),
     SK('quad-next', 'C', 'Quadratic sequences', () => { const a = pick([1, 1, 2]), b = ri(-3, 4), c = ri(-5, 6), t = n => a * n * n + b * n + c;
       return { html: `${[1, 2, 3, 4].map(n => fmt(t(n))).join(', ')}, … What is the next term?`, answer: t(5), dp: 0, tip: `The differences go up by ${2 * a} each time. Find the next difference and add it.` }; }),
@@ -289,7 +299,7 @@
         S.ex(`Factorise ${quad}:`, fac(p, q), 'factorised', [fac(-p, -q), fac(p, -q), fac(p + 1, q - 1)], 2),
         S.num(`Each bracket can equal 0. So the ${big ? 'larger' : 'smaller'} solution is`, ans, [-ans, other, -other])] }; }),
     SK('solve-square', 'C', 'Solve ax² = b', () => { const a = ri(2, 5), x = ri(2, 12), c = ri(0, 1) ? ri(1, 20) : 0, steps = [];
-      if (c) steps.push(S.eq(`Subtract ${c} on both sides:`, `${term(a, 'x', 2)} = ${a * x * x}`, [`${term(a, 'x', 2)} = ${a * x * x + 2 * c}`, `${term(a, 'x', 2)} = ${a * x * x + c}`, `${term(a, 'x', 1)} = ${a * x * x}`]));
+      if (c) steps.push(S.eq(`Subtract ${c} from both sides:`, `${term(a, 'x', 2)} = ${a * x * x}`, [`${term(a, 'x', 2)} = ${a * x * x + 2 * c}`, `${term(a, 'x', 2)} = ${a * x * x + c}`, `${term(a, 'x', 1)} = ${a * x * x}`]));
       steps.push(S.eq(`Divide both sides by ${a}:`, `x² = ${x * x}`, [`x² = ${a * x * x}`, `x = ${x * x}`, `x² = ${a * x * x - a}`]));
       steps.push(S.num('Take the square root. The positive solution is x =', x, [x * x, 2 * x, -x]));
       return { html: `Solve ${a}x²${c ? ' + ' + c : ''} = ${a * x * x + c}. Give the positive solution.`, tip: `${c ? 'Subtract ' + c + ', then d' : 'D'}ivide by ${a}, then square root.`, steps }; }),
@@ -301,8 +311,10 @@
         S.num(`${fmt(c)} − ${h * h} =`, k, [c + h * h, -k, k + 1]),
         S.ex(`So ${e} =`, sq(h, k), 'square', [sq(h, c), sq(-h, k), sq(2 * h, k)])] }; }),
     SK('formula', 'E', 'The quadratic formula', () => { const a = ri(1, 4), b = ri(-9, 9), c = ri(-12, -1), D = b * b - 4 * a * c, big = pick([true, false]); const r = [(-b + Math.sqrt(D)) / (2 * a), (-b - Math.sqrt(D)) / (2 * a)];
-      if (Number.isInteger(r[0] * 100)) return null;
-      return { html: `Solve ${poly([[a, 2], [b, 1], [c, 0]])} = 0. Give the ${big ? 'larger' : 'smaller'} solution to 2 decimal places.`, answer: round(big ? Math.max(...r) : Math.min(...r), 2), dp: 2, tip: `x = (−b ± √(b² − 4ac)) ÷ 2a, with a = ${a}, b = ${fmt(b)}, c = ${fmt(c)}. b² − 4ac = ${fmt(D)}.` }; }),
+      if (Number.isInteger(r[0] * 100)) return null; const ans = big ? Math.max(...r) : Math.min(...r), other = big ? Math.min(...r) : Math.max(...r);
+      return { html: `Solve ${poly([[a, 2], [b, 1], [c, 0]])} = 0. Give the ${big ? 'larger' : 'smaller'} solution to 2 decimal places.`, tip: `x = (−b ± √(b² − 4ac)) ÷ 2a, with a = ${a}, b = ${fmt(b)}, c = ${fmt(c)}. b² − 4ac = ${fmt(D)}.`, steps: [
+        S.num(`Work out b² − 4ac, with a = ${a}, b = ${fmt(b)} and c = ${fmt(c)}:`, D, [b * b + 4 * a * c, -D, b * b - 4 * a]),
+        S.dec(`x = (${fmt(-b)} ${big ? '+' : '−'} √${D}) ÷ ${2 * a}. To 2 decimal places, x =`, ans, 2, [other, -ans, ans * 2])] }; }),
     SK('turning', 'E', 'Turning points', () => { const h = nz(-6, 6), k = ri(-12, 10), e = poly([[1, 2], [-2 * h, 1], [h * h + k, 0]]), sq = (a, b) => `(x${sgn(-a)})²${b ? sgn(b) : ''}`;
       return { html: `Find the turning point of y = ${e}.`, tip: `Complete the square: y = ${sq(h, k)}. The turning point is (${fmt(h)}, ${fmt(k)}).`, steps: [
         S.ex(`Complete the square: ${e} =`, sq(h, k), 'square', [sq(-h, k), sq(h, h * h + k), sq(2 * h, k)]),
@@ -347,7 +359,7 @@
     SK('inverse', 'E', 'Inverse functions', () => { const a = ri(2, 6), b = nz(-9, 9), y = ri(-5, 12);
       return { html: `f(x) = ${poly([[a, 1], [b, 0]])}. Find f<sup>−1</sup>(${fmt(y)}).`, tip: `f⁻¹(${fmt(y)}) is the x that makes f(x) = ${fmt(y)}. Solve ${poly([[a, 1], [b, 0]])} = ${fmt(y)}. Give a fraction if it is not whole.`, steps: [
         S.eq(`f⁻¹(${fmt(y)}) is the x that makes f(x) = ${fmt(y)}. Write that as an equation:`, `${poly([[a, 1], [b, 0]])} = ${fmt(y)}`, [`${poly([[1, 1], [b, 0]])} = ${fmt(a * y)}`, `${poly([[a, 1], [-b, 0]])} = ${fmt(y)}`, `${poly([[b, 1], [a, 0]])} = ${fmt(y)}`]),
-        S.eq(`${b > 0 ? 'Subtract' : 'Add'} ${Math.abs(b)} on both sides:`, `${term(a, 'x', 1)} = ${fmt(y - b)}`, [`${term(a, 'x', 1)} = ${fmt(y + b)}`, `${term(a, 'x', 1)} = ${fmt(b - y)}`, `${term(a, 'x', 1)} = ${fmt(y)}`]),
+        S.eq(`${b > 0 ? 'Subtract ' + Math.abs(b) + ' from' : 'Add ' + Math.abs(b) + ' to'} both sides:`, `${term(a, 'x', 1)} = ${fmt(y - b)}`, [`${term(a, 'x', 1)} = ${fmt(y + b)}`, `${term(a, 'x', 1)} = ${fmt(b - y)}`, `${term(a, 'x', 1)} = ${fmt(y)}`]),
         S.fr(`Divide both sides by ${a}. x =`, y - b, a, [[y + b, a], [a, y - b || 1], [y - b, a + 1]])] }; }),
     SK('direct', 'E', 'Direct variation', () => { const n = pick([1, 2]), x1 = ri(2, 5), k = ri(2, 6), x2 = ri(2, 9); if (x2 === x1) return null; const P = n === 2 ? '²' : '';
       return { html: `y is directly proportional to x${P}. y = ${k * x1 ** n} when x = ${x1}. Find y when x = ${x2}.`, tip: `y = kx${P}. Find k: ${k * x1 ** n} ÷ ${x1 ** n} = ${k}.`, steps: [
@@ -369,16 +381,23 @@
         S.ex('Differentiate. dy/dx =', poly(d), 'expanded', alts),
         S.num(`Put x = ${fmt(x)} into dy/dx:`, g, [-g, g + 1, cub ? x * x * x + b * x * x + c : a * x * x + b * x + c])] }; }),
     SK('stationary-x', 'E', 'Find a turning point', () => { const t = R.rnd() < 0.5;
-      if (t) { const h = nz(-6, 6), c = ri(-9, 9), a = pick([1, 2]); return { html: `Find the x-coordinate of the turning point of y = ${poly([[a, 2], [-2 * a * h, 1], [c, 0]])}.`, answer: h, dp: 2, tip: `dy/dx = ${poly([[2 * a, 1], [-2 * a * h, 0]])}. Set it to 0.` }; }
+      if (t) { const h = nz(-6, 6), c = ri(-9, 9), a = pick([1, 2]); return { html: `Find the x-coordinate of the turning point of y = ${poly([[a, 2], [-2 * a * h, 1], [c, 0]])}.`, tip: `dy/dx = ${poly([[2 * a, 1], [-2 * a * h, 0]])}. Set it to 0.`, steps: [
+        S.ex('Differentiate. dy/dx =', poly([[2 * a, 1], [-2 * a * h, 0]]), 'expanded', [poly([[a, 1], [-2 * a * h, 0]]), poly([[2 * a, 1], [2 * a * h, 0]]), poly([[2 * a, 1], [-2 * a * h, 0], [c, 0]])]),
+        S.eq('At a turning point dy/dx = 0. Solve it:', `x = ${fmt(h)}`, [`x = ${fmt(-h)}`, `x = ${fmt(2 * a * h)}`, `x = ${fmt(h + 1)}`], true)] }; }
       const k = pick([3, 12, 27, 48]), r = Math.sqrt(k / 3);
-      return { html: `y = x³ − ${k}x has two turning points. Find the positive x-coordinate.`, answer: r, dp: 2, tip: `dy/dx = 3x² − ${k} = 0, so x² = ${k / 3}.` }; }),
+      return { html: `y = x³ − ${k}x has two turning points. Find the positive x-coordinate.`, tip: `dy/dx = 3x² − ${k} = 0, so x² = ${k / 3}.`, steps: [
+        S.ex('Differentiate. dy/dx =', `3x² − ${k}`, 'expanded', [`3x² − ${k}x`, `x² − ${k}`, `3x − ${k}`]),
+        S.eq(`Set 3x² − ${k} = 0 and divide by 3:`, `x² = ${k / 3}`, [`x² = ${k}`, `x = ${k / 3}`, `x² = ${k * 3}`]),
+        S.num('Take the positive square root. x =', r, [k / 3, -r, 2 * r])] }; }),
     SK('stationary-y', 'E', 'Value at a turning point', () => { const h = nz(-5, 5), k = ri(-10, 10);
       return { html: `Find the minimum value of y = ${poly([[1, 2], [-2 * h, 1], [h * h + k, 0]])}.`, tip: `dy/dx = ${poly([[2, 1], [-2 * h, 0]])} = 0 at x = ${fmt(h)}. Put that x back into y.`, steps: [
         S.ex('Differentiate. dy/dx =', poly([[2, 1], [-2 * h, 0]]), 'expanded', [poly([[1, 1], [-2 * h, 0]]), poly([[2, 1], [2 * h, 0]]), poly([[2, 2], [-2 * h, 1]])]),
         S.eq('At the minimum, dy/dx = 0. Solve it:', `x = ${fmt(h)}`, [`x = ${fmt(-h)}`, `x = ${fmt(2 * h)}`, `x = ${fmt(h + 1)}`], true),
         S.num(`Put x = ${fmt(h)} back into y. The minimum value is`, k, [-k, h * h + k, h])] }; }),
     SK('nature', 'E', 'Maximum or minimum?', () => { const s = pick([1, -1]), h = nz(-4, 4);
-      return { html: `y = ${poly([[s, 2], [-2 * s * h, 1], [ri(-5, 5), 0]])}. Find d²y/dx².`, answer: 2 * s, dp: 0, tip: `dy/dx = ${poly([[2 * s, 1], [-2 * s * h, 0]])}. Differentiate again. Positive means a minimum, negative a maximum.` }; })
+      return { html: `y = ${poly([[s, 2], [-2 * s * h, 1], [ri(-5, 5), 0]])}. Find d²y/dx².`, tip: `dy/dx = ${poly([[2 * s, 1], [-2 * s * h, 0]])}. Differentiate again. Positive means a minimum, negative a maximum.`, steps: [
+        S.ex('First, dy/dx =', poly([[2 * s, 1], [-2 * s * h, 0]]), 'expanded', [poly([[s, 1], [-2 * s * h, 0]]), poly([[2 * s, 1], [2 * s * h, 0]]), poly([[-2 * s, 1], [-2 * s * h, 0]])]),
+        S.num('Differentiate again. d²y/dx² =', 2 * s, [-2 * s, s, 0])] }; })
   ];
 
   for (const k of Object.keys(M)) if (/^a-/.test(k)) M[k] = M[k].map(wrap);
