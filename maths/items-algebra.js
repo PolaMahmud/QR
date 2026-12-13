@@ -14,22 +14,7 @@
   const sgn = n => (n < 0 ? ' − ' : ' + ') + fmt(Math.abs(n));          // " + 5" or " − 5"
   const bracket = (a, b, v = 'x') => '(' + poly([[a, 1], [b, 0]], v) + ')';
   const par = n => n < 0 ? '(' + fmt(n) + ')' : fmt(n);
-  /* Guided steps: each step is one line of working, marked on its own, with a "choose" list for when a student is stuck.
-     S.num  a number answer; S.ex  an expression (form: expanded, factorised or any); S.eq  an equation line.
-     alt lists wrong answers to offer beside the right one; ones equal in value to the right answer are dropped. */
-  const X = () => I.expr || { check: () => false, sameEquation: () => false };   // expr.js marks algebra; pages without it still load
-  const pickAlts = (right, cands, same) => { const out = []; for (const c of cands) if (out.length < 2 && !same(c) && !out.includes(c) && c !== right) out.push(c); return out; };
-  const S = {
-    // Each builder adds near misses (one more, one less) after the planned wrong answers, so there are always two to offer.
-    num: (ask, v, alt) => ({ ask, answer: v, dp: 0, show: fmt(v), keys: 'num', alt: pickAlts(fmt(v), alt.concat([v + 1, v - 1, v + 2]).map(fmt), c => c === fmt(v)) }),
-    ex: (ask, show, mode, alt, nf) => ({ ask, form: 'expr', expr: show, mode: mode || 'any', nf, show, keys: /y/.test(show) ? 'exprY' : 'expr', alt: pickAlts(show, alt.concat(show === '0' ? ['1', '−1'] : [show + ' + 1', show + ' − 1']), c => X().check({ form: 'expr', expr: show, mode: 'any' }, c)) }),
-    eq: (ask, show, alt, single) => { const m = show.match(/^(.*) = (−?\d+)$/), near = m ? [1, -1, 2].map(d => `${m[1]} = ${fmt(+m[2].replace('−', '-') + d)}`) : [];
-      return { ask, form: 'eq', expr: show, single: !!single, show, keys: /y/.test(show) ? 'eqY' : 'eq', alt: pickAlts(show, alt.concat(near), c => X().sameEquation(c, show)) }; },
-    // S.dec  a number answer given to dp decimal places.
-    dec: (ask, v, dp, alt) => { const r = round(v, dp); return { ask, answer: r, dp, show: fmt(r), keys: 'num', alt: pickAlts(fmt(r), alt.concat([r + 1, r - 1, r + 2]).map(x => fmt(round(x, dp))), c => c === fmt(r)) }; },
-    // S.fr  a fraction answer n/d, simplified, typed with the / key; wrong answers are [n, d] pairs.
-    fr: (ask, n, d, alt) => { const f = fracAns(n, d); return Object.assign(f, { ask, keys: 'frac', alt: pickAlts(f.show, alt.concat([[n + d, d], [-n, d], [n, d + 1]]).filter(([, q]) => q !== 0).map(([p, q]) => fracAns(p, q).show), c => I.check(f, c)) }); }
-  };
+  const S = I.S;   // guided step builders, in items.js
 
   M['a-expressions'] = [
     SK('sub-1', 'S7', 'Substitute into an expression', () => { const a = ri(2, 9), b = ri(1, 12), x = ri(2, 10);
@@ -401,7 +386,6 @@
   ];
 
   for (const k of Object.keys(M)) if (/^a-/.test(k)) M[k] = M[k].map(wrap);
-  // A guided question has several lines of working, so it gets more time before it counts as slow.
-  for (const k of Object.keys(M)) if (/^a-/.test(k)) for (const sk of M[k]) { let most = 0; for (let i = 0; i < 12; i++) { const q = sk.gen(); if (q.steps) most = Math.max(most, q.steps.length); } if (most) sk.timeScale = Math.max(1.5, most * 0.8); }
+  I.timeSteps(/^a-/);   // more time for guided questions
   for (const m of I.CATALOGUE) if (I.MODULES[m.id] && I.MODULES[m.id].length && !m.built) { m.built = true; m.href = 'module.html?m=' + m.id; }
 })(typeof window !== 'undefined' ? window : globalThis);

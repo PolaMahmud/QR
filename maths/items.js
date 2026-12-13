@@ -199,4 +199,24 @@
   const MENTAL_TARGET = { F: 8000, S7: 10000, S8: 10000, S9: 12000, C: 15000, E: 15000 };
 
   root.ITEMS = { R, ri, pick, round, fmt, CATALOGUE, fact, numeracySet, tapNumbers, PLACE, PLACE_LEVELS, check, MENTAL, MENTAL_TARGET, gcd, fracAns, MODULES: {}, MODULE_TARGET: { F: 15000, S7: 20000, S8: 25000, S9: 30000, C: 40000, E: 50000 } };
+
+  /* Guided steps: each step is one line of working, marked on its own, with a "choose" list for when a student is stuck.
+     S.num  a number answer; S.ex  an expression (form: expanded, factorised or any); S.eq  an equation line.
+     alt lists wrong answers to offer beside the right one; ones equal in value to the right answer are dropped. */
+  const I = root.ITEMS;
+  const X = () => I.expr || { check: () => false, sameEquation: () => false };   // expr.js marks algebra; pages without it still load
+  const pickAlts = (right, cands, same) => { const out = []; for (const c of cands) if (out.length < 2 && !same(c) && !out.includes(c) && c !== right) out.push(c); return out; };
+  // A guided question has several lines of working, so it gets more time before it counts as slow.
+  I.timeSteps = re => { for (const k of Object.keys(I.MODULES)) if (re.test(k)) for (const sk of I.MODULES[k]) { let most = 0; for (let i = 0; i < 12; i++) { const q = sk.gen(); if (q && q.steps) most = Math.max(most, q.steps.length); } if (most) sk.timeScale = Math.max(1.5, most * 0.8); } };
+  I.S = {
+    // Each builder adds near misses (one more, one less) after the planned wrong answers, so there are always two to offer.
+    num: (ask, v, alt) => ({ ask, answer: v, dp: 0, show: fmt(v), keys: 'num', alt: pickAlts(fmt(v), alt.concat([v + 1, v - 1, v + 2]).map(fmt), c => c === fmt(v)) }),
+    ex: (ask, show, mode, alt, nf) => ({ ask, form: 'expr', expr: show, mode: mode || 'any', nf, show, keys: /y/.test(show) ? 'exprY' : 'expr', alt: pickAlts(show, alt.concat(show === '0' ? ['1', '−1'] : [show + ' + 1', show + ' − 1']), c => X().check({ form: 'expr', expr: show, mode: 'any' }, c)) }),
+    eq: (ask, show, alt, single) => { const m = show.match(/^(.*) = (−?\d+)$/), near = m ? [1, -1, 2].map(d => `${m[1]} = ${fmt(+m[2].replace('−', '-') + d)}`) : [];
+      return { ask, form: 'eq', expr: show, single: !!single, show, keys: /y/.test(show) ? 'eqY' : 'eq', alt: pickAlts(show, alt.concat(near), c => X().sameEquation(c, show)) }; },
+    // S.dec  a number answer given to dp decimal places.
+    dec: (ask, v, dp, alt) => { const r = round(v, dp); return { ask, answer: r, dp, show: fmt(r), keys: 'num', alt: pickAlts(fmt(r), alt.concat([r + 1, r - 1, r + 2]).map(x => fmt(round(x, dp))), c => c === fmt(r)) }; },
+    // S.fr  a fraction answer n/d, simplified, typed with the / key; wrong answers are [n, d] pairs.
+    fr: (ask, n, d, alt) => { const f = fracAns(n, d); return Object.assign(f, { ask, keys: 'frac', alt: pickAlts(f.show, alt.concat([[n + d, d], [-n, d], [n, d + 1]]).filter(([, q]) => q !== 0).map(([p, q]) => fracAns(p, q).show), c => I.check(f, c)) }); }
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
