@@ -38,7 +38,7 @@
     if (/natural|neural|online|premium|enhanced|siri/i.test(n)) sc += 10;
     if (/google/i.test(n)) sc += 6;
     if (/compact|espeak|robot|novelty|bad news|bells|boing|bubbles|cellos|whisper|zarvox|trinoids|albert|jester|organ|superstar|wobble|bahh|good news/i.test(n)) sc -= 20;
-    if (/^en[-_]GB/i.test(l)) sc += 3; else if (/^en[-_](AU|IE|NZ|ZA|US)/i.test(l)) sc += 2; else if (/^en/i.test(l)) sc += 1;
+    if (/^en[-_]US/i.test(l)) sc += 3; else if (/^en[-_](GB|AU|IE|NZ|ZA)/i.test(l)) sc += 2; else if (/^en/i.test(l)) sc += 1;   // Pola liked the US voice best
     return sc;
   }
   const englishVoices = () => (canSpeak() ? speechSynthesis.getVoices() || [] : []).filter(v => /^en/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a) || a.name.localeCompare(b.name));
@@ -52,7 +52,7 @@
   if (canSpeak() && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => { chosen = null; pickVoice(); });
   function speakNow(text, onstart, onboundary, fin) {
     const u = new SpeechSynthesisUtterance(text), v = pickVoice();
-    if (v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.rate = voiceRate(); u.pitch = 1;
+    if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = voiceRate(); u.pitch = 1;
     u.onend = fin; u.onerror = fin; u.onstart = onstart; u.onboundary = onboundary;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   }
