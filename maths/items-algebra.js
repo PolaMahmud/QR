@@ -25,6 +25,8 @@
     ex: (ask, show, mode, alt, nf) => ({ ask, form: 'expr', expr: show, mode: mode || 'any', nf, show, keys: /y/.test(show) ? 'exprY' : 'expr', alt: pickAlts(show, alt.concat(show === '0' ? ['1', '−1'] : [show + ' + 1', show + ' − 1']), c => X().check({ form: 'expr', expr: show, mode: 'any' }, c)) }),
     eq: (ask, show, alt, single) => { const m = show.match(/^(.*) = (−?\d+)$/), near = m ? [1, -1, 2].map(d => `${m[1]} = ${fmt(+m[2].replace('−', '-') + d)}`) : [];
       return { ask, form: 'eq', expr: show, single: !!single, show, keys: /y/.test(show) ? 'eqY' : 'eq', alt: pickAlts(show, alt.concat(near), c => X().sameEquation(c, show)) }; },
+    // S.dec  a number answer given to dp decimal places.
+    dec: (ask, v, dp, alt) => { const r = round(v, dp); return { ask, answer: r, dp, show: fmt(r), keys: 'num', alt: pickAlts(fmt(r), alt.concat([r + 1, r - 1, r + 2]).map(x => fmt(round(x, dp))), c => c === fmt(r)) }; },
     // S.fr  a fraction answer n/d, simplified, typed with the / key; wrong answers are [n, d] pairs.
     fr: (ask, n, d, alt) => { const f = fracAns(n, d); return Object.assign(f, { ask, keys: 'frac', alt: pickAlts(f.show, alt.concat([[n + d, d], [-n, d], [n, d + 1]]).filter(([, q]) => q !== 0).map(([p, q]) => fracAns(p, q).show), c => I.check(f, c)) }); }
   };
@@ -41,7 +43,11 @@
     SK('formula-sub', 'S9', 'Substitute into a formula', () => { const u = ri(2, 20), a = ri(2, 9) * pick([1, 1, -1]), t = ri(2, 8);
       return { html: `v = u + at. Find v when u = ${u}, a = ${fmt(a)} and t = ${t}.`, answer: u + a * t, dp: 0, tip: `at means a × t = ${fmt(a)} × ${t} = ${fmt(a * t)}. Then add u.` }; }),
     SK('sub-quad', 'C', 'Substitute into harder expressions', () => { const a = ri(2, 4), b = ri(1, 6), c = ri(1, 9), x = nz(-4, 4);
-      return { html: `Find ${poly([[a, 2], [-b, 1], [c, 0]])} when x = ${fmt(x)}`, answer: a * x * x - b * x + c, dp: 0, tip: `x² = ${x * x}, so ${a} × ${x * x} − ${b} × ${par(x)} + ${c}. Watch the signs.` }; })
+      return { html: `Find ${poly([[a, 2], [-b, 1], [c, 0]])} when x = ${fmt(x)}`, tip: `x² = ${x * x}, so ${a} × ${x * x} − ${b} × ${par(x)} + ${c}. Watch the signs.`, steps: [
+        S.num(`x² = ${par(x)}² =`, x * x, [2 * x, -x * x, x]),
+        S.num(`${term(a, 'x', 2)} = ${a} × ${x * x} =`, a * x * x, [(a * x) ** 2, a + x * x, 2 * a * x]),
+        S.num(`${term(b, 'x', 1)} = ${b} × ${par(x)} =`, b * x, [-b * x, b + x, b * x + 1]),
+        S.num(`So ${a * x * x} − ${par(b * x)} + ${c} =`, a * x * x - b * x + c, [a * x * x + b * x + c, a * x * x - b * x - c, a * x * x - b * x + c + 1])] }; })
   ];
 
   M['a-expand-factorise'] = [
@@ -185,19 +191,28 @@
       return { html: `${[0, 1, 2, 3].map(i => fmt(a + i * d)).join(', ')}, … Find the nth term, an + b.`, tip: `a is the difference, ${fmt(d)}. For b, work out the term before the first: ${fmt(a)} − ${par(d)}.`, steps: [
         S.num('The difference between terms is a =', d, [-d, a, d + 1]),
         S.num(`b is the term before the first: ${fmt(a)} − ${par(d)} =`, a - d, [a + d, a, d - a])] }; }),
-    SK('which-term', 'S9', 'Which term is it?', () => { const a = ri(2, 8), b = nz(-9, 12), n = ri(12, 60);
-      return { html: `The nth term is ${poly([[a, 1], [b, 0]], 'n')}. Which term is equal to ${a * n + b}?`, answer: n, dp: 0, tip: `Solve ${poly([[a, 1], [b, 0]], 'n')} = ${a * n + b}.` }; }),
+    SK('which-term', 'S9', 'Which term is it?', () => { const a = ri(2, 8), b = nz(-9, 12), n = ri(12, 60), V = a * n + b;
+      return { html: `The nth term is ${poly([[a, 1], [b, 0]], 'n')}. Which term is equal to ${V}?`, tip: `Solve ${poly([[a, 1], [b, 0]], 'n')} = ${V}.`, steps: [
+        S.num(`Solve ${poly([[a, 1], [b, 0]], 'n')} = ${V}. ${b > 0 ? 'Subtract' : 'Add'} ${Math.abs(b)} on both sides: ${a}n =`, a * n, [V + b, V, a * n + 1]),
+        S.num(`Divide both sides by ${a}: n =`, n, [a * n - a, n + 1, V])] }; }),
     SK('quad-next', 'C', 'Quadratic sequences', () => { const a = pick([1, 1, 2]), b = ri(-3, 4), c = ri(-5, 6), t = n => a * n * n + b * n + c;
       return { html: `${[1, 2, 3, 4].map(n => fmt(t(n))).join(', ')}, … What is the next term?`, answer: t(5), dp: 0, tip: `The differences go up by ${2 * a} each time. Find the next difference and add it.` }; }),
     SK('geometric', 'C', 'Geometric sequences', () => { const a = ri(1, 5), r = pick([2, 3, -2]), n = ri(6, 8);
       return { html: `${[0, 1, 2, 3].map(i => fmt(a * r ** i)).join(', ')}, … Find the ${n}th term.`, answer: a * r ** (n - 1), dp: 0, tip: `Each term is multiplied by ${fmt(r)}. The nth term is ${a} × ${par(r)}^(n − 1).` }; }),
-    SK('quad-nth', 'E', 'nth term of a quadratic sequence', () => { const a = pick([1, 2, 3]), b = ri(-4, 5), c = ri(-5, 6), t = n => a * n * n + b * n + c, ask = pick(['a', 'b', 'c']);
-      return { html: `${[1, 2, 3, 4].map(n => fmt(t(n))).join(', ')}, … The nth term is an² + bn + c. Find ${ask}.`, answer: ask === 'a' ? a : ask === 'b' ? b : c, dp: 0, tip: `The second difference is ${2 * a}, so a = ${a}. Take ${term(a, 'n', 2)} away from each term and find the nth term of what is left.` }; })
+    SK('quad-nth', 'E', 'nth term of a quadratic sequence', () => { const a = pick([1, 2, 3]), b = ri(-4, 5), c = ri(-5, 6), t = n => a * n * n + b * n + c;
+      return { html: `${[1, 2, 3, 4].map(n => fmt(t(n))).join(', ')}, … Find the nth term, an² + bn + c.`, tip: `The second difference is ${2 * a}, so a = ${a}. Take ${term(a, 'n', 2)} away from each term and find the nth term of what is left.`, steps: [
+        S.num('Find the differences, then the differences of those. The second difference is', 2 * a, [a, t(2) - t(1), 4 * a]),
+        S.num('Halve the second difference. a =', a, [2 * a, a + 1, -a]),
+        S.num(`Take ${term(a, 'n', 2)} away from each term: ${[1, 2, 3, 4].map(n => fmt(b * n + c)).join(', ')}. This goes up by b =`, b, [-b, c, b + c]),
+        S.num('c is the term before the first of those. c =', c, [b + c, -c, c - b])] }; })
   ];
 
   M['a-straight-lines'] = [
-    SK('gradient-points', 'S8', 'Gradient from two points', () => { const m = nz(-4, 5), x1 = ri(-5, 4), dx = ri(1, 5), y1 = ri(-6, 6);
-      return { html: `Find the gradient of the line through (${fmt(x1)}, ${fmt(y1)}) and (${fmt(x1 + dx)}, ${fmt(y1 + m * dx)}).`, answer: m, dp: 2, tip: 'Gradient = change in y ÷ change in x.' }; }),
+    SK('gradient-points', 'S8', 'Gradient from two points', () => { const m = nz(-4, 5), x1 = ri(-5, 4), dx = ri(1, 5), y1 = ri(-6, 6), x2 = x1 + dx, y2 = y1 + m * dx;
+      return { html: `Find the gradient of the line through (${fmt(x1)}, ${fmt(y1)}) and (${fmt(x2)}, ${fmt(y2)}).`, tip: 'Gradient = change in y ÷ change in x.', steps: [
+        S.num(`Change in y: ${fmt(y2)} − ${par(y1)} =`, m * dx, [y2 + y1, -m * dx, m * dx + 1]),
+        S.num(`Change in x: ${fmt(x2)} − ${par(x1)} =`, dx, [x2 + x1, -dx, dx + 1]),
+        S.num(`Gradient = ${fmt(m * dx)} ÷ ${dx} =`, m, [-m, dx, m * dx])] }; }),
     SK('read-equation', 'S8', 'Gradient and intercept from an equation', () => { const m = nz(-6, 6), c = nz(-9, 9), k = pick([1, 2, 3]), ask = pick(['m', 'c']);
       const html = k === 1 ? `y = ${poly([[m, 1], [c, 0]])}` : `${k}y = ${poly([[k * m, 1], [k * c, 0]])}`;
       return { html: `${html}. What is the ${ask === 'm' ? 'gradient' : 'y-intercept'}?`, answer: ask === 'm' ? m : c, dp: 2, tip: k === 1 ? 'In y = mx + c, m is the gradient and c is the y-intercept.' : `Divide everything by ${k} first to get y = mx + c.` }; }),
@@ -207,8 +222,16 @@
         S.num(`So c = ${fmt(y)} − ${par(m * x)} =`, c, [y + m * x, -c, c + 1]),
         S.eq('So the equation is', `y = ${poly([[m, 1], [c, 0]])}`, [`y = ${poly([[m, 1], [-c, 0]])}`, `y = ${poly([[c, 1], [m, 0]])}`, `y = ${poly([[-m, 1], [c, 0]])}`])] }; }),
     SK('midpoint', 'C', 'Midpoint and length of a line segment', () => { const x1 = ri(-6, 6), y1 = ri(-6, 6), dx = nz(-8, 8), dy = nz(-8, 8), x2 = x1 + dx, y2 = y1 + dy, t = pick(['mx', 'my', 'len']);
-      if (t === 'len') return { html: `Find the length of the line from (${fmt(x1)}, ${fmt(y1)}) to (${fmt(x2)}, ${fmt(y2)}), to 2 decimal places.`, answer: round(Math.hypot(dx, dy), 2), dp: 2, tip: `Use Pythagoras: √(${par(dx)}² + ${par(dy)}²).` };
-      return { html: `Find the ${t === 'mx' ? 'x' : 'y'}-coordinate of the midpoint of (${fmt(x1)}, ${fmt(y1)}) and (${fmt(x2)}, ${fmt(y2)}).`, answer: t === 'mx' ? (x1 + x2) / 2 : (y1 + y2) / 2, dp: 2, tip: 'Add the two coordinates and halve.' }; }),
+      const P = `(${fmt(x1)}, ${fmt(y1)}) and (${fmt(x2)}, ${fmt(y2)})`;
+      if (t === 'len') return { html: `Find the length of the line from (${fmt(x1)}, ${fmt(y1)}) to (${fmt(x2)}, ${fmt(y2)}), to 2 decimal places.`, tip: `Use Pythagoras: √(${par(dx)}² + ${par(dy)}²).`, steps: [
+        S.num(`Change in x is ${fmt(dx)}. Square it: ${par(dx)}² =`, dx * dx, [2 * dx, -dx * dx, Math.abs(dx)]),
+        S.num(`Change in y is ${fmt(dy)}. Square it: ${par(dy)}² =`, dy * dy, [2 * dy, -dy * dy, Math.abs(dy)]),
+        S.num('Add them:', dx * dx + dy * dy, [dx * dx - dy * dy, Math.abs(dx + dy) ** 2, dx * dx + dy * dy + 1]),
+        S.dec('Take the square root, to 2 decimal places:', Math.hypot(dx, dy), 2, [(dx * dx + dy * dy) / 2, Math.abs(dx) + Math.abs(dy), Math.hypot(dx, dy) + 0.5])] };
+      const v = t === 'mx' ? [x1, x2] : [y1, y2], L = t === 'mx' ? 'x' : 'y';
+      return { html: `Find the midpoint of ${P}. Give its ${L}-coordinate.`, tip: 'Add the two coordinates and halve.', steps: [
+        S.num(`Add the ${L}-coordinates: ${fmt(v[0])} + ${par(v[1])} =`, v[0] + v[1], [v[1] - v[0], v[0] - v[1], v[0] + v[1] + 1]),
+        S.dec('Halve it:', (v[0] + v[1]) / 2, 1, [v[0] + v[1], (v[1] - v[0]) / 2, -(v[0] + v[1]) / 2])] }; }),
     SK('parallel', 'C', 'Parallel lines', () => { const m = nz(-5, 5), c0 = nz(-6, 6), x = ri(-3, 4), c = nz(-9, 9);
       return { html: `A line is parallel to y = ${poly([[m, 1], [c0, 0]])} and passes through (${fmt(x)}, ${fmt(m * x + c)}). Its equation is y = ${term(m, 'x', 1)} + c. Find c.`, answer: c, dp: 2, tip: `Parallel lines have the same gradient, ${fmt(m)}. Put the point in to find c.` }; }),
     SK('perp-gradient', 'E', 'Perpendicular gradients', () => { const n = nz(-5, 5), d = pick([1, 1, 2, 3]); const m = n / d; if (gcd(Math.abs(n), d) > 1) return null;
@@ -287,8 +310,10 @@
         S.num('Its y-coordinate is', k, [-k, h, h * h + k])] }; }),
     SK('discriminant', 'E', 'How many solutions?', () => { const a = ri(1, 3), b = ri(-8, 8); const t = pick([0, 1, 2]); let c;
       if (t === 1) { if (b % (2) !== 0 || (b * b) % (4 * a) !== 0) return null; c = b * b / (4 * a); } else if (t === 2) c = Math.floor(b * b / (4 * a)) - ri(1, 5); else c = Math.floor(b * b / (4 * a)) + ri(1, 5);
-      const D = b * b - 4 * a * c;
-      return { html: `How many real solutions does ${poly([[a, 2], [b, 1], [c, 0]])} = 0 have?`, answer: D > 0 ? 2 : D === 0 ? 1 : 0, dp: 0, tip: `Work out b² − 4ac = ${fmt(D)}. Positive: 2 solutions; zero: 1; negative: none.` }; })
+      const D = b * b - 4 * a * c, n = D > 0 ? 2 : D === 0 ? 1 : 0;
+      return { html: `How many real solutions does ${poly([[a, 2], [b, 1], [c, 0]])} = 0 have?`, tip: `Work out b² − 4ac = ${fmt(D)}. Positive: 2 solutions; zero: 1; negative: none.`, steps: [
+        S.num(`Work out b² − 4ac, with a = ${a}, b = ${fmt(b)} and c = ${fmt(c)}:`, D, [b * b + 4 * a * c, -D, 4 * a * c - b]),
+        Object.assign(S.num(`b² − 4ac is ${D > 0 ? 'positive' : D === 0 ? 'zero' : 'negative'}. How many real solutions?`, n, []), { alt: [0, 1, 2].filter(v => v !== n).map(fmt) })] }; })
   ];
 
   M['a-graphs'] = [
@@ -324,24 +349,34 @@
         S.eq(`f⁻¹(${fmt(y)}) is the x that makes f(x) = ${fmt(y)}. Write that as an equation:`, `${poly([[a, 1], [b, 0]])} = ${fmt(y)}`, [`${poly([[1, 1], [b, 0]])} = ${fmt(a * y)}`, `${poly([[a, 1], [-b, 0]])} = ${fmt(y)}`, `${poly([[b, 1], [a, 0]])} = ${fmt(y)}`]),
         S.eq(`${b > 0 ? 'Subtract' : 'Add'} ${Math.abs(b)} on both sides:`, `${term(a, 'x', 1)} = ${fmt(y - b)}`, [`${term(a, 'x', 1)} = ${fmt(y + b)}`, `${term(a, 'x', 1)} = ${fmt(b - y)}`, `${term(a, 'x', 1)} = ${fmt(y)}`]),
         S.fr(`Divide both sides by ${a}. x =`, y - b, a, [[y + b, a], [a, y - b || 1], [y - b, a + 1]])] }; }),
-    SK('direct', 'E', 'Direct variation', () => { const n = pick([1, 2]), x1 = ri(2, 5), k = ri(2, 6), x2 = ri(2, 9); if (x2 === x1) return null;
-      return { html: `y is directly proportional to x${n === 2 ? '²' : ''}. y = ${k * x1 ** n} when x = ${x1}. Find y when x = ${x2}.`, answer: k * x2 ** n, dp: 2, tip: `y = kx${n === 2 ? '²' : ''}. Find k: ${k * x1 ** n} ÷ ${x1 ** n} = ${k}.` }; }),
-    SK('inverse-var', 'E', 'Inverse variation', () => { const n = pick([1, 2]), k = pick([36, 48, 72, 144]), x1 = pick([2, 3, 4, 6]), x2 = pick([2, 3, 4, 6, 12].filter(v => v !== x1));
-      return { html: `y is inversely proportional to x${n === 2 ? '²' : ''}. y = ${round(k / x1 ** n, 4)} when x = ${x1}. Find y when x = ${x2}${Number.isInteger(k / x2 ** n) ? '' : ', to 2 decimal places'}.`, answer: round(k / x2 ** n, 2), dp: 2, tip: `y = k ÷ x${n === 2 ? '²' : ''}. Find k: ${round(k / x1 ** n, 4)} × ${x1 ** n} = ${k}.` }; })
+    SK('direct', 'E', 'Direct variation', () => { const n = pick([1, 2]), x1 = ri(2, 5), k = ri(2, 6), x2 = ri(2, 9); if (x2 === x1) return null; const P = n === 2 ? '²' : '';
+      return { html: `y is directly proportional to x${P}. y = ${k * x1 ** n} when x = ${x1}. Find y when x = ${x2}.`, tip: `y = kx${P}. Find k: ${k * x1 ** n} ÷ ${x1 ** n} = ${k}.`, steps: [
+        S.num(`y = kx${P}, so k = ${k * x1 ** n} ÷ ${x1}${P} =`, k, [k * x1 ** n - x1 ** n, k * x1, x1]),
+        S.num(`Now y = ${k} × ${x2}${P} =`, k * x2 ** n, [k * x2, k + x2 ** n, k * x2 ** n + k])] }; }),
+    SK('inverse-var', 'E', 'Inverse variation', () => { const n = pick([1, 2]), k = pick([36, 48, 72, 144]), x1 = pick([2, 3, 4, 6].filter(v => k % v ** n === 0)), x2 = pick([2, 3, 4, 6, 12].filter(v => v !== x1)), P = n === 2 ? '²' : '', y2 = round(k / x2 ** n, 2);
+      return { html: `y is inversely proportional to x${P}. y = ${k / x1 ** n} when x = ${x1}. Find y when x = ${x2}${Number.isInteger(k / x2 ** n) ? '' : ', to 2 decimal places'}.`, tip: `y = k ÷ x${P}. Find k: ${k / x1 ** n} × ${x1 ** n} = ${k}.`, steps: [
+        S.num(`y = k ÷ x${P}, so k = ${k / x1 ** n} × ${x1}${P} =`, k, [k / x1 ** n / x1 ** n, k / x1 ** n + x1 ** n, k / x1]),
+        S.dec(`Now y = ${k} ÷ ${x2}${P}${Number.isInteger(k / x2 ** n) ? '' : ', to 2 decimal places'} =`, k / x2 ** n, 2, [k * x2 ** n, k / x2, k / x1 ** n])] }; })
   ];
 
   M['a-differentiation'] = [
     SK('power-rule', 'E', 'Differentiate a power of x', () => { const a = ri(2, 9), n = ri(2, 5);
       return { html: `y = ${term(a, 'x', n)}. dy/dx = k${term(1, 'x', n - 1)}. Find k.`.replace('kx¹', 'kx').replace(/k(x\^?\d?)/, 'k$1'), answer: a * n, dp: 0, tip: `Multiply by the power and take 1 off it: ${a} × ${n}.` }; }),
     SK('gradient-at', 'E', 'Gradient at a point', () => { const a = ri(1, 3), b = ri(-6, 6), c = ri(-9, 9), x = nz(-3, 3), cub = R.rnd() < 0.5;
-      if (cub) return { html: `Find the gradient of y = ${poly([[1, 3], [b, 2], [c, 0]])} at x = ${fmt(x)}.`, answer: 3 * x * x + 2 * b * x, dp: 0, tip: `dy/dx = ${poly([[3, 2], [2 * b, 1]])}. Put x = ${fmt(x)}.` };
-      return { html: `Find the gradient of y = ${poly([[a, 2], [b, 1], [c, 0]])} at x = ${fmt(x)}.`, answer: 2 * a * x + b, dp: 0, tip: `dy/dx = ${poly([[2 * a, 1], [b, 0]])}. Put x = ${fmt(x)}.` }; }),
+      const y = cub ? poly([[1, 3], [b, 2], [c, 0]]) : poly([[a, 2], [b, 1], [c, 0]]), d = cub ? [[3, 2], [2 * b, 1]] : [[2 * a, 1], [b, 0]], g = cub ? 3 * x * x + 2 * b * x : 2 * a * x + b;
+      const alts = cub ? [poly([[3, 2], [b, 1]]), poly([[1, 2], [2 * b, 1]]), poly([[3, 2], [2 * b, 1], [c, 0]])] : [poly([[a, 1], [b, 0]]), poly([[2 * a, 1], [c, 0]]), poly([[2 * a, 2], [b, 1]])];
+      return { html: `Find the gradient of y = ${y} at x = ${fmt(x)}.`, tip: `dy/dx = ${poly(d)}. Put x = ${fmt(x)}.`, steps: [
+        S.ex('Differentiate. dy/dx =', poly(d), 'expanded', alts),
+        S.num(`Put x = ${fmt(x)} into dy/dx:`, g, [-g, g + 1, cub ? x * x * x + b * x * x + c : a * x * x + b * x + c])] }; }),
     SK('stationary-x', 'E', 'Find a turning point', () => { const t = R.rnd() < 0.5;
       if (t) { const h = nz(-6, 6), c = ri(-9, 9), a = pick([1, 2]); return { html: `Find the x-coordinate of the turning point of y = ${poly([[a, 2], [-2 * a * h, 1], [c, 0]])}.`, answer: h, dp: 2, tip: `dy/dx = ${poly([[2 * a, 1], [-2 * a * h, 0]])}. Set it to 0.` }; }
       const k = pick([3, 12, 27, 48]), r = Math.sqrt(k / 3);
       return { html: `y = x³ − ${k}x has two turning points. Find the positive x-coordinate.`, answer: r, dp: 2, tip: `dy/dx = 3x² − ${k} = 0, so x² = ${k / 3}.` }; }),
     SK('stationary-y', 'E', 'Value at a turning point', () => { const h = nz(-5, 5), k = ri(-10, 10);
-      return { html: `Find the minimum value of y = ${poly([[1, 2], [-2 * h, 1], [h * h + k, 0]])}.`, answer: k, dp: 0, tip: `dy/dx = ${poly([[2, 1], [-2 * h, 0]])} = 0 at x = ${fmt(h)}. Put that x back into y.` }; }),
+      return { html: `Find the minimum value of y = ${poly([[1, 2], [-2 * h, 1], [h * h + k, 0]])}.`, tip: `dy/dx = ${poly([[2, 1], [-2 * h, 0]])} = 0 at x = ${fmt(h)}. Put that x back into y.`, steps: [
+        S.ex('Differentiate. dy/dx =', poly([[2, 1], [-2 * h, 0]]), 'expanded', [poly([[1, 1], [-2 * h, 0]]), poly([[2, 1], [2 * h, 0]]), poly([[2, 2], [-2 * h, 1]])]),
+        S.eq('At the minimum, dy/dx = 0. Solve it:', `x = ${fmt(h)}`, [`x = ${fmt(-h)}`, `x = ${fmt(2 * h)}`, `x = ${fmt(h + 1)}`], true),
+        S.num(`Put x = ${fmt(h)} back into y. The minimum value is`, k, [-k, h * h + k, h])] }; }),
     SK('nature', 'E', 'Maximum or minimum?', () => { const s = pick([1, -1]), h = nz(-4, 4);
       return { html: `y = ${poly([[s, 2], [-2 * s * h, 1], [ri(-5, 5), 0]])}. Find d²y/dx².`, answer: 2 * s, dp: 0, tip: `dy/dx = ${poly([[2 * s, 1], [-2 * s * h, 0]])}. Differentiate again. Positive means a minimum, negative a maximum.` }; })
   ];
