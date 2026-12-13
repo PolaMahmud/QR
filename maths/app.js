@@ -313,7 +313,7 @@
       track('Quick mental arithmetic', 'mental.html', mDone, mSkills.length, 'Skills mastered' + (mm.level ? '. Warm-ups are at ' + MH.LEVEL_SHORT[mm.level] + '.' : '.')) +
       ITEMS.CATALOGUE.filter(m => m.built && ITEMS.MODULES[m.id]).map(m => {
         const sks = ITEMS.MODULES[m.id], mm2 = MH.loadModule(m.id);
-        const done = sks.filter(s => MH.skillLevel(mm2.skills[s.id], ITEMS.MODULE_TARGET[s.level]) === 3).length;
+        const done = sks.filter(s => MH.skillLevel(mm2.skills[s.id], ITEMS.MODULE_TARGET[s.level] * (s.timeScale || 1)) === 3).length;
         if (!done && !mm2.sessions.length) return '';
         return track(m.name, m.href, done, sks.length, 'Skills mastered' + (mm2.level ? '. Practising at ' + MH.LEVEL_SHORT[mm2.level] + '.' : '.'));
       }).join('') +

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Maths Hub module (test page)</title>
 <meta name="theme-color" content="#2a78d6">
-<link rel="stylesheet" href="app.css?v=7">
+<link rel="stylesheet" href="app.css?v=8">
 </head>
 <body>
 <div class="wrap">
@@ -46,6 +46,8 @@
       <p class="hint-text" id="qSkill" style="margin:10px 0 0"></p>
       <div class="stage">
         <div id="qText" class="question"></div>
+        <ol class="work hidden" id="work" aria-label="Working"></ol>
+        <p class="step-ask hidden" id="stepAsk"></p>
         <div class="answer-box">
           <input id="answer" type="text" inputmode="decimal" autocomplete="off" aria-label="Your answer">
           <button class="btn primary" id="checkBtn">OK</button>
@@ -54,6 +56,7 @@
         <div class="keypad" id="keypad" data-keys="num"></div>
         <div class="hint-row">
           <button class="btn small" id="hintBtn">Show me how</button>
+          <div class="choices hidden" id="choices"></div>
           <button class="btn primary hidden" id="nextBtn">Next</button>
         </div>
       </div>
@@ -78,11 +81,12 @@
 <script src="keypad.js?v=1"></script>
 <script src="engine.js?v=4"></script>
 <script src="items.js?v=5"></script>
+<script src="expr.js?v=1"></script>
 <script src="items-number.js?v=2"></script>
-<script src="items-algebra.js?v=1"></script>
+<script src="items-algebra.js?v=2"></script>
 <script src="items-geometry.js?v=1"></script>
 <script src="items-statistics.js?v=1"></script>
 <script src="items-foundations.js?v=1"></script>
-<script src="module.js?v=4"></script>
+<script src="module.js?v=5"></script>
 </body>
 </html>

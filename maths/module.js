@@ -38,7 +38,8 @@
     return best ? fit(best) : LEVELS[0];
   }
   let level = startLevel();
-  const target = sk => ITEMS.MODULE_TARGET[sk.level] || 30000;
+  // Guided questions have several lines of working, so their skills carry a longer time target (timeScale).
+  const target = sk => (ITEMS.MODULE_TARGET[sk.level] || 30000) * (sk.timeScale || 1);
   const skillRec = id => mod.skills[id] || (mod.skills[id] = MH.blankSkill());
   const skillState = sk => MH.skillLevel(mod.skills[sk.id], target(sk));
   const levelDays = L => (mod.mastered[L] || []).length;
@@ -114,19 +115,73 @@
     $('feedback').innerHTML = '';
     const a = $('answer'); a.value = ''; a.className = ''; a.readOnly = coarse; a.disabled = false;
     a.placeholder = c.form === 'frac' ? 'Fraction, like 3/4' : '';
-    if (!coarse) a.focus();
-    $('hintBtn').classList.toggle('hidden', !c.tip);
+    a.inputMode = 'decimal';
     $('nextBtn').classList.add('hidden');
-    useKeys(c.keys || (c.form === 'frac' ? 'frac' : 'num'));
+    $('work').innerHTML = ''; $('work').classList.toggle('hidden', !c.steps);
+    $('choices').innerHTML = ''; $('choices').classList.add('hidden');
+    $('stepAsk').classList.add('hidden');
+    $('hintBtn').textContent = 'Show me how';
+    $('hintBtn').classList.toggle('hidden', !c.tip);
+    R.hinted = false; R.waiting = false; R.st = null;
+    if (c.steps) { R.st = { i: 0, wrong: false, typed: [] }; showStep(); }
+    else { useKeys(c.keys || (c.form === 'frac' ? 'frac' : 'num')); if (!coarse) a.focus(); }
     $('okKey').textContent = 'OK';
-    R.hinted = false; R.waiting = false;
     shownAt = performance.now();
+  }
+
+  /* ---------- guided questions: one line of working at a time ---------- */
+  // Each step is marked on its own. A wrong step shows the right line and the question carries on, so the student
+  // always sees the whole method. "Stuck? Choose" offers the right line and two wrong ones; using it counts as a hint.
+  function showStep() {
+    const c = R.qs[R.i], st = c.steps[R.st.i], a = $('answer');
+    $('stepAsk').innerHTML = `<span class="n">Step ${R.st.i + 1} of ${c.steps.length}</span> `;
+    $('stepAsk').appendChild(document.createTextNode(st.ask));
+    $('stepAsk').classList.remove('hidden');
+    a.value = ''; a.className = ''; a.disabled = false;
+    useKeys(st.keys);
+    a.inputMode = /^(expr|eq)/.test(st.keys) ? 'text' : 'decimal';
+    a.placeholder = st.form === 'eq' ? 'Like 3x = 12' : st.form === 'expr' ? 'Type it here' : '';
+    $('choices').innerHTML = ''; $('choices').classList.add('hidden');
+    $('hintBtn').textContent = 'Stuck? Choose'; $('hintBtn').classList.toggle('hidden', !st.alt || !st.alt.length);
+    if (!coarse) a.focus();
+  }
+  function stepDone(ok, raw, chose) {
+    const c = R.qs[R.i], st = c.steps[R.st.i];
+    if (!ok) R.st.wrong = true;
+    if (chose) R.hinted = true;
+    R.st.typed.push(raw);
+    const li = document.createElement('li');
+    li.className = ok ? (chose ? 'chose' : 'ok') : 'bad';
+    li.innerHTML = '<span class="w-ask"></span><b class="w-line"></b>' + (ok ? '' : '<span class="w-you"></span>');
+    li.querySelector('.w-ask').textContent = st.ask;
+    li.querySelector('.w-line').textContent = st.show;
+    if (!ok) li.querySelector('.w-you').textContent = 'You put ' + raw;
+    $('work').appendChild(li);
+    R.st.i++;
+    if (R.st.i < c.steps.length) return showStep();
+    // Last line done: the whole question is marked once.
+    const right = !R.st.wrong, ms = Math.round(performance.now() - shownAt), last = c.steps[c.steps.length - 1].show;
+    R.answers.push({ ok: right, ms, hinted: R.hinted, skill: c.skill, html: c.html, answer: last, typed: R.st.typed.join(', then ') });
+    MH.recordSkill(skillRec(c.skill), right, ms, R.hinted);
+    if (!right) mod.mistakes[c.skill] = (mod.mistakes[c.skill] || 0) + 1;
+    MH.saveModule(MOD, mod);
+    $('stepAsk').classList.add('hidden'); $('choices').classList.add('hidden'); $('hintBtn').classList.add('hidden');
+    const a = $('answer'); a.value = ''; a.disabled = !coarse;
+    if (right) $('feedback').innerHTML = `<span class="fb-good">${R.hinted ? 'Done, with help' : 'Right'}</span>`;
+    else {
+      $('feedback').innerHTML = '<div class="fb-bad"><div class="line1">Not quite</div><div class="line2">The right working is above.</div><div class="tip"></div></div>';
+      $('feedback').querySelector('.tip').textContent = c.tip || '';
+    }
+    R.waiting = true;
+    $('nextBtn').classList.remove('hidden'); $('okKey').textContent = 'Next';
+    if (!coarse) $('nextBtn').focus();
   }
   function shownAnswer(c) { return c.form === 'frac' ? c.show : ITEMS.fmt(ITEMS.round(c.answer, c.dp)); }
   function submit() {
     if (!R) return;
     if (R.waiting) return next();
     const c = R.qs[R.i], raw = $('answer').value.trim();
+    if (c.steps && raw) return stepDone(ITEMS.check(c.steps[R.st.i], raw), raw, false);
     if (!raw) { $('answer').classList.add('shake'); setTimeout(() => $('answer').classList.remove('shake'), 400); return; }
     const ms = Math.round(performance.now() - shownAt);
     const ok = ITEMS.check(c, raw);
@@ -164,7 +219,15 @@
   // Typed answers keep only the characters the question's keypad offers (algebra also allows letters, powers and brackets).
   $('answer').addEventListener('input', () => { const a = $('answer'); a.value = a.value.replace(/^(expr|eq)/.test(keySet) ? /[^0-9.\-−/xy^()+=²³ ]/g : /[^0-9.\-−/]/g, ''); });
   $('hintBtn').addEventListener('click', () => {
-    const c = R && R.qs[R.i]; if (!c || !c.tip || R.waiting) return;
+    const c = R && R.qs[R.i];
+    if (c && c.steps && !R.waiting) {
+      const st = c.steps[R.st.i], opts = [st.show, ...st.alt];
+      for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(ITEMS.R.rnd() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+      $('choices').innerHTML = opts.map(o => `<button type="button" class="btn choice" data-c="${esc(o)}">${esc(o)}</button>`).join('');
+      $('choices').classList.remove('hidden'); $('hintBtn').classList.add('hidden');
+      return;
+    }
+    if (!c || !c.tip || R.waiting) return;
     R.hinted = true;
     $('feedback').innerHTML = '<div class="hint-box"></div>';
     $('feedback').firstChild.textContent = c.tip;
@@ -176,6 +239,10 @@
     if (k === 'ok') return submit();
     if (R.waiting) return;
     MHKeypad.press(a, k, keySet);
+  });
+  $('choices').addEventListener('click', e => {
+    const b = e.target.closest('button[data-c]'); const c = R && R.qs[R.i]; if (!b || !c || !c.steps || R.waiting) return;
+    stepDone(b.dataset.c === c.steps[R.st.i].show, b.dataset.c, true);
   });
   $('quitBtn').addEventListener('click', () => { clearTimeout(timer); if (R && R.answers.length) finish(); else { R = null; renderMenu(); show('menu'); } });
 

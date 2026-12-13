@@ -383,3 +383,16 @@ svg.dg text.s { font-size: 14px; font-weight: 500; }
 .question table.tb th { font-weight: 700; }
 .question table.tb.sl td.lv { text-align: left; letter-spacing: .25em; min-width: 140px; }
 .question table.tb + small { text-align: center; }
+
+/* Guided questions: the working builds up line by line under the question */
+.work { list-style: none; margin: 14px auto 0; padding: 0; max-width: 520px; text-align: left; display: grid; gap: 6px; }
+.work li { background: var(--card-2); border-radius: 10px; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; border-left: 4px solid var(--good); }
+.work li.chose { border-left-color: var(--accent); }
+.work li.bad { border-left-color: var(--bad); }
+.work .w-ask { color: var(--ink-2); font-size: 14.5px; }
+.work .w-line { font-size: 19px; font-weight: 650; }
+.work .w-you { width: 100%; color: var(--bad-ink); font-size: 14px; }
+.step-ask { margin: 16px auto 0; max-width: 520px; font-size: 18px; font-weight: 600; }
+.step-ask .n { display: block; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
+.choices .choice { font-size: 18px; font-weight: 600; min-width: 90px; }
