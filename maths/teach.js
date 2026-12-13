@@ -26,14 +26,55 @@
   const canSpeak = () => !!(root.speechSynthesis && root.SpeechSynthesisUtterance);
   const voiceOn = () => { try { return localStorage.getItem(VOICE_KEY) !== 'off'; } catch (e) { return true; } };
   const setVoice = on => { try { localStorage.setItem(VOICE_KEY, on ? 'on' : 'off'); } catch (e) { /* private mode */ } };
+  // The voice: the most natural English voice the device has, unless the learner picked one.
+  // Names with Natural, Neural, Online, Premium, Enhanced or Siri are the newer, less robotic voices.
+  const NAME_KEY = 'mathsHub.voiceName', RATE_KEY = 'mathsHub.voiceRate';
+  const getPref = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+  const setPref = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
+  const voiceRate = () => { const r = +getPref(RATE_KEY, '0.9'); return r >= 0.6 && r <= 1.3 ? r : 0.9; };
+  function voiceScore(v) {
+    const n = v.name || '', l = v.lang || '';
+    let sc = 0;
+    if (/natural|neural|online|premium|enhanced|siri/i.test(n)) sc += 10;
+    if (/google/i.test(n)) sc += 6;
+    if (/compact|espeak|robot|novelty|bad news|bells|boing|bubbles|cellos|whisper|zarvox|trinoids|albert|jester|organ|superstar|wobble|bahh|good news/i.test(n)) sc -= 20;
+    if (/^en[-_]GB/i.test(l)) sc += 3; else if (/^en[-_](AU|IE|NZ|ZA|US)/i.test(l)) sc += 2; else if (/^en/i.test(l)) sc += 1;
+    return sc;
+  }
+  const englishVoices = () => (canSpeak() ? speechSynthesis.getVoices() || [] : []).filter(v => /^en/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a) || a.name.localeCompare(b.name));
   let chosen = null;
   function pickVoice() {
     if (chosen || !canSpeak()) return chosen;
-    const vs = speechSynthesis.getVoices() || [];
-    chosen = vs.find(v => /^en-GB/i.test(v.lang) && /natural|neural|google|daniel|serena|kate/i.test(v.name)) || vs.find(v => /^en-GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+    const vs = englishVoices(), want = getPref(NAME_KEY, '');
+    chosen = (want && vs.find(v => v.name === want)) || vs[0] || null;
     return chosen;
   }
   if (canSpeak() && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => { chosen = null; pickVoice(); });
+  function speakNow(text, onstart, onboundary, fin) {
+    const u = new SpeechSynthesisUtterance(text), v = pickVoice();
+    if (v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.rate = voiceRate(); u.pitch = 1;
+    u.onend = fin; u.onerror = fin; u.onstart = onstart; u.onboundary = onboundary;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+  // A small panel to choose the voice and how fast it talks, with a button to hear it.
+  function voicePicker(host) {
+    const box = document.createElement('div'); box.className = 'tx-vpick';
+    box.innerHTML = '<label>Voice <select class="tx-vsel"></select></label><label>Speed <input class="tx-vrate" type="range" min="0.7" max="1.15" step="0.05"></label><button type="button" class="btn small tx-vhear">Hear it</button><p class="tx-vnote"></p>';
+    host.appendChild(box);
+    const sel = box.querySelector('.tx-vsel'), rate = box.querySelector('.tx-vrate'), note = box.querySelector('.tx-vnote');
+    rate.value = voiceRate();
+    const fill = () => {
+      const vs = englishVoices(), cur = pickVoice();
+      sel.innerHTML = vs.map((v, i) => `<option value="${i}">${v.name.replace(/&/g, '&amp;').replace(/</g, '&lt;')}${voiceScore(v) >= 10 ? ' ★' : ''}</option>`).join('');
+      if (cur) sel.value = String(vs.indexOf(cur));
+      note.textContent = !canSpeak() ? 'This browser cannot speak.' : !vs.length ? 'No English voices found yet.' : vs.some(v => voiceScore(v) >= 10) ? '★ marks the most natural voices on this device.' : 'This device only has basic voices. Natural ones can be added in the phone\'s settings: on iPhone, Accessibility, Spoken Content, Voices, English, then download an Enhanced or Premium voice.';
+    };
+    fill(); if (canSpeak() && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', fill);
+    sel.onchange = () => { const v = englishVoices()[+sel.value]; if (v) { setPref(NAME_KEY, v.name); chosen = null; pickVoice(); } };
+    rate.oninput = () => setPref(RATE_KEY, rate.value);
+    box.querySelector('.tx-vhear').onclick = () => { if (canSpeak()) speakNow('Three times ex makes three ex. Now add the powers: five plus two is seven.', null, null, null); };
+    return box;
+  }
   // How a caption is read aloud: symbols become words.
   const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
   function toSpeech(t) {
@@ -136,16 +177,12 @@
       const speech = new Promise(res => {
         if (!voice) return res();
         try {
-          speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(spoken), v = pickVoice(); if (v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.rate = 0.95;
           let done = false; const fin = () => { if (!done) { done = true; res(); } };
-          u.onend = fin; u.onerror = fin; u.onstart = () => { started = true; };
-          u.onboundary = ev => { started = true; if (ev.charIndex != null) heard = Math.max(heard, (ev.charIndex + 1) / spoken.length); };
-          speechSynthesis.speak(u);
-          setTimeout(fin, spoken.length * 110 + 3000);   // never wait for ever if the browser goes quiet
+          speakNow(spoken, () => { started = true; }, ev => { started = true; if (ev.charIndex != null) heard = Math.max(heard, (ev.charIndex + 1) / spoken.length); }, fin);
+          setTimeout(fin, spoken.length * 110 / voiceRate() + 3000);   // never wait for ever if the browser goes quiet
         } catch (e) { res(); }
       }).then(() => { heard = 1; });
-      const per = voice ? spoken.length * 62 : Math.max(900, words.length * 240);   // about how long the words take
+      const per = voice ? spoken.length * 62 / voiceRate() : Math.max(900, words.length * 240);   // about how long the words take
       let t0 = now();
       const reveal = new Promise(res => {
         const tick = () => {
@@ -384,5 +421,5 @@
     P.start(); return P;
   }
 
-  root.TX = { expand, powers, balance, toSpeech, row };
+  root.TX = { expand, powers, balance, toSpeech, row, voicePicker, voiceScore };
 })(window);

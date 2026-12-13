@@ -55,3 +55,10 @@
 .tx-unit.take text { fill: var(--c2); }
 
 @media (prefers-reduced-motion: reduce) { .tx-say .w { transition: none; } }
+
+/* voice picker */
+.tx-vpick { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 10px 0 14px; padding: 10px 12px; border: 1px solid var(--line, #ddd); border-radius: 12px; font-size: 14px; }
+.tx-vpick label { display: flex; align-items: center; gap: 6px; }
+.tx-vsel { max-width: 220px; font: inherit; padding: 4px 6px; border-radius: 8px; }
+.tx-vrate { width: 110px; }
+.tx-vnote { flex-basis: 100%; margin: 0; font-size: 12.5px; opacity: .75; }

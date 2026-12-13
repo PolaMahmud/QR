@@ -6,7 +6,7 @@
 <title>Teaching animations: three samples (test page)</title>
 <meta name="theme-color" content="#2a78d6">
 <link rel="stylesheet" href="app.css?v=8">
-<link rel="stylesheet" href="teach.css?v=2">
+<link rel="stylesheet" href="teach.css?v=3">
 </head>
 <body>
 <div class="wrap">
@@ -17,10 +17,12 @@
     </div>
   </header>
   <div class="warn">Three samples, redone: smoother motion, one-line layout, captions that appear word by word and an optional voice. Press Play, or Step to go one step at a time.</div>
+  <div id="voice"></div>
   <div id="samples"></div>
 </div>
-<script src="teach.js?v=2"></script>
+<script src="teach.js?v=3"></script>
 <script>
+  TX.voicePicker(document.getElementById('voice'));
   const host = document.getElementById('samples');
   TX.expand(host, { k: '3', terms: [{ sign: '', show: 'x', prod: '3x' }, { sign: '+', show: '5', prod: '15' }] });
   TX.powers(host, { base: 'x', m: 5, n: 2 });
