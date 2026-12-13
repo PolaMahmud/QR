@@ -8,6 +8,10 @@
   const par = n => n < 0 ? '(' + fmt(n) + ')' : fmt(n);
   const PI = Math.PI, rad = d => d * PI / 180, deg = r => r * 180 / PI;
   const NTS = '<small>Not drawn to scale.</small>';
+  const S = I.S;   // guided step builders, in items.js
+  // A step answer worked from a value rounded to 4 decimal places must round the same way as the exact one: skip draws that sit near a rounding edge.
+  const ok1 = v => Math.abs(Math.abs(v * 10) % 1 - 0.5) > 0.1;
+  const r4 = v => round(v, 4);
 
   /* ---------- diagrams: plain lines and text, coloured by the page ---------- */
   const T = (x, y, s, a) => `<text x="${x}" y="${y}"${a ? ` text-anchor="${a}"` : ''}>${s}</text>`;
@@ -173,37 +177,68 @@
 
   M['g-pythagoras'] = [
     SK('hyp', 'S9', 'Find the longest side', () => { const [a, b] = pick([[3, 4], [5, 12], [8, 15], [6, 8], [7, 24], [9, 12], [ri(3, 12), ri(3, 12)]]);
-      return { html: `Find the length of the longest side, to 1 decimal place.<br>${rightTri({ base: b + ' cm', height: a + ' cm', hyp: 'x' })}${NTS}`, answer: round(Math.hypot(a, b), 1), dp: 1, tip: `x² = ${a}² + ${b}², then square root.` }; }),
+      return { html: `Find the length of the longest side, to 1 decimal place.<br>${rightTri({ base: b + ' cm', height: a + ' cm', hyp: 'x' })}${NTS}`, answer: round(Math.hypot(a, b), 1), dp: 1, tip: `x² = ${a}² + ${b}², then square root.`, steps: [
+        S.num(`x² = ${a}² + ${b}² =`, a * a + b * b, [(a + b) ** 2, a + b, b * b - a * a]),
+        S.dec(`x = √${a * a + b * b}. To 1 decimal place, x =`, Math.hypot(a, b), 1, [(a * a + b * b) / 2, a + b, Math.sqrt(Math.abs(b * b - a * a))])] }; }),
     SK('short', 'S9', 'Find a shorter side', () => { const a = ri(3, 12), c = a + ri(2, 10);
-      return { html: `Find x, to 1 decimal place.<br>${rightTri({ base: 'x', height: a + ' cm', hyp: c + ' cm' })}${NTS}`, answer: round(Math.sqrt(c * c - a * a), 1), dp: 1, tip: `x² = ${c}² − ${a}², then square root.` }; }),
-    SK('distance', 'C', 'Distance between two points', () => { const x1 = ri(-6, 6), y1 = ri(-6, 6), dx = nz(-8, 8), dy = nz(-8, 8);
-      return { html: `Find the distance between (${fmt(x1)}, ${fmt(y1)}) and (${fmt(x1 + dx)}, ${fmt(y1 + dy)}), to 1 decimal place.`, answer: round(Math.hypot(dx, dy), 1), dp: 1, tip: `Across ${Math.abs(dx)}, up or down ${Math.abs(dy)}: √(${Math.abs(dx)}² + ${Math.abs(dy)}²).` }; }),
+      return { html: `Find x, to 1 decimal place.<br>${rightTri({ base: 'x', height: a + ' cm', hyp: c + ' cm' })}${NTS}`, answer: round(Math.sqrt(c * c - a * a), 1), dp: 1, tip: `x² = ${c}² − ${a}², then square root.`, steps: [
+        S.num(`${c} cm is the longest side, so x² = ${c}² − ${a}² =`, c * c - a * a, [c * c + a * a, (c - a) ** 2, c - a]),
+        S.dec(`x = √${c * c - a * a}. To 1 decimal place, x =`, Math.sqrt(c * c - a * a), 1, [(c * c - a * a) / 2, Math.hypot(a, c), c - a])] }; }),
+    SK('distance', 'C', 'Distance between two points', () => { const x1 = ri(-6, 6), y1 = ri(-6, 6), dx = nz(-8, 8), dy = nz(-8, 8), X = Math.abs(dx), Y = Math.abs(dy);
+      return { html: `Find the distance between (${fmt(x1)}, ${fmt(y1)}) and (${fmt(x1 + dx)}, ${fmt(y1 + dy)}), to 1 decimal place.`, answer: round(Math.hypot(dx, dy), 1), dp: 1, tip: `Across ${X}, up or down ${Y}: √(${X}² + ${Y}²).`, steps: [
+        S.num('How far across is it?', X, [Math.abs(x1 + dx + x1), X + 1, Y]),
+        S.num('How far up or down is it?', Y, [Math.abs(y1 + dy + y1), Y + 1, X]),
+        S.num(`${X}² + ${Y}² =`, X * X + Y * Y, [(X + Y) ** 2, X + Y, Math.abs(X * X - Y * Y)]),
+        S.dec(`Distance = √${X * X + Y * Y}. To 1 decimal place:`, Math.hypot(dx, dy), 1, [(X * X + Y * Y) / 2, X + Y, Math.sqrt(Math.abs(X * X - Y * Y))])] }; }),
     SK('context', 'C', 'Pythagoras in context', () => { const l = ri(4, 12), d = ri(1, l - 2);
-      return { html: `A ${l} m ladder leans against a wall with its foot ${d} m from the wall. How high up the wall does it reach, to 2 decimal places?`, answer: round(Math.sqrt(l * l - d * d), 2), dp: 2, tip: `The ladder is the longest side: √(${l}² − ${d}²).` }; }),
-    SK('3d', 'E', 'Pythagoras in 3D', () => { const a = ri(2, 10), b = ri(2, 10), c = ri(2, 10);
-      return { html: `Find the length of the space diagonal of a cuboid ${a} cm by ${b} cm by ${c} cm, to 1 decimal place.`, answer: round(Math.sqrt(a * a + b * b + c * c), 1), dp: 1, tip: `d = √(${a}² + ${b}² + ${c}²).` }; })
+      return { html: `A ${l} m ladder leans against a wall with its foot ${d} m from the wall. How high up the wall does it reach, to 2 decimal places?`, answer: round(Math.sqrt(l * l - d * d), 2), dp: 2, tip: `The ladder is the longest side: √(${l}² − ${d}²).`, steps: [
+        S.num(`The ladder is the longest side. Height² = ${l}² − ${d}² =`, l * l - d * d, [l * l + d * d, (l - d) ** 2, l - d]),
+        S.dec(`Height = √${l * l - d * d}. To 2 decimal places:`, Math.sqrt(l * l - d * d), 2, [(l * l - d * d) / 2, Math.hypot(l, d), l - d])] }; }),
+    SK('3d', 'E', 'Pythagoras in 3D', () => { const a = ri(2, 10), b = ri(2, 10), c = ri(2, 10), s = a * a + b * b + c * c;
+      return { html: `Find the length of the space diagonal of a cuboid ${a} cm by ${b} cm by ${c} cm, to 1 decimal place.`, answer: round(Math.sqrt(s), 1), dp: 1, tip: `d = √(${a}² + ${b}² + ${c}²).`, steps: [
+        S.num(`d² = ${a}² + ${b}² + ${c}² =`, s, [(a + b + c) ** 2, a + b + c, a * a + b * b]),
+        S.dec(`d = √${s}. To 1 decimal place:`, Math.sqrt(s), 1, [s / 2, a + b + c, Math.hypot(a, b)])] }; })
   ];
 
   M['g-trig'] = [
     SK('find-side', 'C', 'Find a side with SOH CAH TOA', () => { const ang = ri(20, 70), k = pick(['opp-hyp', 'adj-hyp', 'opp-adj']), s = ri(5, 20);
-      if (k === 'opp-hyp') return { html: `Find x, to 1 decimal place.<br>${rightTri({ hyp: s + ' cm', height: 'x', ang: ang + '°' })}${NTS}`, answer: round(s * Math.sin(rad(ang)), 1), dp: 1, tip: `x is opposite the angle and ${s} is the hypotenuse: x = ${s} × sin ${ang}°.` };
-      if (k === 'adj-hyp') return { html: `Find x, to 1 decimal place.<br>${rightTri({ hyp: s + ' cm', base: 'x', ang: ang + '°' })}${NTS}`, answer: round(s * Math.cos(rad(ang)), 1), dp: 1, tip: `x is next to the angle and ${s} is the hypotenuse: x = ${s} × cos ${ang}°.` };
-      return { html: `Find x, to 1 decimal place.<br>${rightTri({ base: s + ' cm', height: 'x', ang: ang + '°' })}${NTS}`, answer: round(s * Math.tan(rad(ang)), 1), dp: 1, tip: `x is opposite, ${s} is adjacent: x = ${s} × tan ${ang}°.` }; }),
-    SK('find-hyp', 'C', 'Find the hypotenuse', () => { const ang = ri(20, 70), s = ri(4, 18);
-      return { html: `Find x, to 1 decimal place.<br>${rightTri({ height: s + ' cm', hyp: 'x', ang: ang + '°' })}${NTS}`, answer: round(s / Math.sin(rad(ang)), 1), dp: 1, tip: `sin ${ang}° = ${s} ÷ x, so x = ${s} ÷ sin ${ang}°.` }; }),
-    SK('find-angle', 'C', 'Find an angle', () => { const a = ri(3, 12), b = ri(4, 15), k = pick(['tan', 'sin', 'cos']);
-      if (k === 'tan') return { html: `Find θ, to 1 decimal place.<br>${rightTri({ base: b + ' cm', height: a + ' cm', ang: 'θ' })}${NTS}`, answer: round(deg(Math.atan(a / b)), 1), dp: 1, tip: `tan θ = ${a} ÷ ${b}, so θ = tan⁻¹(${a} ÷ ${b}).` };
-      const h = Math.max(a, b) + ri(1, 6);
-      if (k === 'sin') return { html: `Find θ, to 1 decimal place.<br>${rightTri({ hyp: h + ' cm', height: a + ' cm', ang: 'θ' })}${NTS}`, answer: round(deg(Math.asin(a / h)), 1), dp: 1, tip: `sin θ = ${a} ÷ ${h}.` };
-      return { html: `Find θ, to 1 decimal place.<br>${rightTri({ hyp: h + ' cm', base: b + ' cm', ang: 'θ' })}${NTS}`, answer: round(deg(Math.acos(b / h)), 1), dp: 1, tip: `cos θ = ${b} ÷ ${h}.` }; }),
-    SK('elevation', 'C', 'Angles of elevation', () => { const d = ri(10, 60), ang = ri(15, 60);
-      return { html: `From ${d} m away, the angle of elevation to the top of a tower is ${ang}°. How tall is the tower, to 1 decimal place?`, answer: round(d * Math.tan(rad(ang)), 1), dp: 1, tip: `Height = ${d} × tan ${ang}°.` }; }),
-    SK('sine-rule', 'E', 'The sine rule', () => { const A = ri(30, 80), B = ri(30, 80), a = ri(5, 15);
-      return { html: `Find side b, to 1 decimal place.<br>${triSides({ a: a + ' cm', b: 'b', A: A + '°', B: B + '°' })}${NTS}`, answer: round(a * Math.sin(rad(B)) / Math.sin(rad(A)), 1), dp: 1, tip: `b ÷ sin ${B}° = ${a} ÷ sin ${A}°.` }; }),
-    SK('cosine-side', 'E', 'The cosine rule: a side', () => { const a = ri(5, 15), b = ri(5, 15), C = ri(30, 130);
-      return { html: `Find side c, to 1 decimal place.<br>${triSides({ a: a + ' cm', b: b + ' cm', c: 'c', C: C + '°' })}${NTS}`, answer: round(Math.sqrt(a * a + b * b - 2 * a * b * Math.cos(rad(C))), 1), dp: 1, tip: `c² = ${a}² + ${b}² − 2 × ${a} × ${b} × cos ${C}°.` }; }),
-    SK('cosine-angle', 'E', 'The cosine rule: an angle', () => { const a = ri(5, 12), b = ri(5, 12), c = ri(Math.abs(a - b) + 1, a + b - 1), Cd = deg(Math.acos((a * a + b * b - c * c) / (2 * a * b))); if (Cd < 25 || Cd > 140) return null;
-      return { html: `Find angle C, to 1 decimal place.<br>${triSides({ a: a + ' cm', b: b + ' cm', c: c + ' cm', C: 'C?' })}${NTS}`.replace('>C?<', '>?<'), answer: round(deg(Math.acos((a * a + b * b - c * c) / (2 * a * b))), 1), dp: 1, tip: `cos C = (${a}² + ${b}² − ${c}²) ÷ (2 × ${a} × ${b}).` }; })
+      const fn = k === 'opp-hyp' ? 'sin' : k === 'adj-hyp' ? 'cos' : 'tan', v = Math[fn](rad(ang)), ans = s * v; if (!ok1(ans)) return null;
+      const lab = k === 'opp-hyp' ? { hyp: s + ' cm', height: 'x', ang: ang + '°' } : k === 'adj-hyp' ? { hyp: s + ' cm', base: 'x', ang: ang + '°' } : { base: s + ' cm', height: 'x', ang: ang + '°' };
+      const why = k === 'opp-hyp' ? `x is opposite the angle and ${s} is the hypotenuse` : k === 'adj-hyp' ? `x is next to the angle and ${s} is the hypotenuse` : `x is opposite, ${s} is adjacent`;
+      const other = { sin: 'cos', cos: 'sin', tan: 'sin' }[fn];
+      return { html: `Find x, to 1 decimal place.<br>${rightTri(lab)}${NTS}`, answer: round(ans, 1), dp: 1, tip: `${why}: x = ${s} × ${fn} ${ang}°.`, steps: [
+        S.dec(`${why}, so use ${fn}. ${fn} ${ang}°, to 4 decimal places =`, v, 4, [Math[other](rad(ang)), Math[fn](ang), 1 / v]),
+        S.dec(`x = ${s} × ${fmt(r4(v))}. To 1 decimal place, x =`, ans, 1, [s / v, s * Math[other](rad(ang)), s + v])] }; }),
+    SK('find-hyp', 'C', 'Find the hypotenuse', () => { const ang = ri(20, 70), s = ri(4, 18), v = Math.sin(rad(ang)), ans = s / v; if (!ok1(ans)) return null;
+      return { html: `Find x, to 1 decimal place.<br>${rightTri({ height: s + ' cm', hyp: 'x', ang: ang + '°' })}${NTS}`, answer: round(ans, 1), dp: 1, tip: `sin ${ang}° = ${s} ÷ x, so x = ${s} ÷ sin ${ang}°.`, steps: [
+        S.dec(`${s} is opposite the angle and x is the hypotenuse, so use sin. sin ${ang}°, to 4 decimal places =`, v, 4, [Math.cos(rad(ang)), Math.tan(rad(ang)), 1 / v]),
+        S.dec(`x = ${s} ÷ ${fmt(r4(v))}. To 1 decimal place, x =`, ans, 1, [s * v, s / Math.cos(rad(ang)), s + v])] }; }),
+    SK('find-angle', 'C', 'Find an angle', () => { const a = ri(3, 12), b = ri(4, 15), k = pick(['tan', 'sin', 'cos']), h = Math.max(a, b) + ri(1, 6);
+      const [p, q, lab] = k === 'tan' ? [a, b, { base: b + ' cm', height: a + ' cm', ang: 'θ' }] : k === 'sin' ? [a, h, { hyp: h + ' cm', height: a + ' cm', ang: 'θ' }] : [b, h, { hyp: h + ' cm', base: b + ' cm', ang: 'θ' }];
+      const inv = { tan: Math.atan, sin: Math.asin, cos: Math.acos }[k], th = deg(inv(p / q)), th4 = deg(inv(r4(p / q))); if (!ok1(th) || round(th4, 1) !== round(th, 1)) return null;
+      return { html: `Find θ, to 1 decimal place.<br>${rightTri(lab)}${NTS}`, answer: round(th, 1), dp: 1, tip: `${k} θ = ${p} ÷ ${q}, so θ = ${k}⁻¹(${p} ÷ ${q}).`, steps: [
+        S.dec(`${k} θ = ${p} ÷ ${q}. To 4 decimal places, that is`, p / q, 4, [q / p, p * q, (p + 1) / q]),
+        S.dec(`θ = ${k}⁻¹(${fmt(r4(p / q))}). To 1 decimal place, θ =`, th, 1, [90 - th, p / q * 90, th + 1])] }; }),
+    SK('elevation', 'C', 'Angles of elevation', () => { const d = ri(10, 60), ang = ri(15, 60), v = Math.tan(rad(ang)), ans = d * v; if (!ok1(ans)) return null;
+      return { html: `From ${d} m away, the angle of elevation to the top of a tower is ${ang}°. How tall is the tower, to 1 decimal place?`, answer: round(ans, 1), dp: 1, tip: `Height = ${d} × tan ${ang}°.`, steps: [
+        S.dec(`The height is opposite the angle and ${d} m is adjacent, so use tan. tan ${ang}°, to 4 decimal places =`, v, 4, [Math.sin(rad(ang)), Math.cos(rad(ang)), 1 / v]),
+        S.dec(`Height = ${d} × ${fmt(r4(v))}. To 1 decimal place:`, ans, 1, [d / v, d * Math.sin(rad(ang)), d + v])] }; }),
+    SK('sine-rule', 'E', 'The sine rule', () => { const A = ri(30, 80), B = ri(30, 80), a = ri(5, 15), sA = Math.sin(rad(A)), sB = Math.sin(rad(B)), ans = a * sB / sA; if (!ok1(ans)) return null;
+      return { html: `Find side b, to 1 decimal place.<br>${triSides({ a: a + ' cm', b: 'b', A: A + '°', B: B + '°' })}${NTS}`, answer: round(ans, 1), dp: 1, tip: `b ÷ sin ${B}° = ${a} ÷ sin ${A}°.`, steps: [
+        S.dec(`sin ${B}°, to 4 decimal places =`, sB, 4, [Math.cos(rad(B)), sA, 1 / sB]),
+        S.dec(`sin ${A}°, to 4 decimal places =`, sA, 4, [Math.cos(rad(A)), sB, 1 / sA]),
+        S.dec(`b ÷ ${fmt(r4(sB))} = ${a} ÷ ${fmt(r4(sA))}, so b = ${a} × ${fmt(r4(sB))} ÷ ${fmt(r4(sA))}. To 1 decimal place, b =`, ans, 1, [a * sA / sB, a * sB * sA, a / sB])] }; }),
+    SK('cosine-side', 'E', 'The cosine rule: a side', () => { const a = ri(5, 15), b = ri(5, 15), C = ri(30, 130), cC = Math.cos(rad(C)), ans = Math.sqrt(a * a + b * b - 2 * a * b * cC);
+      const c2 = round(a * a + b * b - 2 * a * b * r4(cC), 2); if (!ok1(ans) || round(Math.sqrt(c2), 1) !== round(ans, 1)) return null;
+      return { html: `Find side c, to 1 decimal place.<br>${triSides({ a: a + ' cm', b: b + ' cm', c: 'c', C: C + '°' })}${NTS}`, answer: round(ans, 1), dp: 1, tip: `c² = ${a}² + ${b}² − 2 × ${a} × ${b} × cos ${C}°.`, steps: [
+        S.dec(`cos ${C}°, to 4 decimal places =`, cC, 4, [Math.sin(rad(C)), -cC, 1 / cC]),
+        S.dec(`c² = ${a}² + ${b}² − 2 × ${a} × ${b} × ${fmt(r4(cC))}. To 2 decimal places, c² =`, c2, 2, [a * a + b * b + 2 * a * b * r4(cC), a * a + b * b, (a * a + b * b) * (1 - r4(cC))]),
+        S.dec(`c = √${fmt(c2)}. To 1 decimal place, c =`, Math.sqrt(c2), 1, [c2 / 2, Math.sqrt(a * a + b * b), ans + 1])] }; }),
+    SK('cosine-angle', 'E', 'The cosine rule: an angle', () => { const a = ri(5, 12), b = ri(5, 12), c = ri(Math.abs(a - b) + 1, a + b - 1), n = a * a + b * b - c * c, d = 2 * a * b, Cd = deg(Math.acos(n / d)); if (Cd < 25 || Cd > 140) return null;
+      return { html: `Find angle C, to 1 decimal place.<br>${triSides({ a: a + ' cm', b: b + ' cm', c: c + ' cm', C: 'C?' })}${NTS}`.replace('>C?<', '>?<'), answer: round(Cd, 1), dp: 1, tip: `cos C = (${a}² + ${b}² − ${c}²) ÷ (2 × ${a} × ${b}).`, steps: [
+        S.num(`Top: ${a}² + ${b}² − ${c}² =`, n, [a * a + b * b + c * c, a + b - c, c * c - a * a - b * b]),
+        S.num(`Bottom: 2 × ${a} × ${b} =`, d, [a * b, 2 * (a + b), d + 2]),
+        S.dec(`cos C = ${fmt(n)} ÷ ${d}, so C = cos⁻¹(${fmt(n)} ÷ ${d}). To 1 decimal place, C =`, Cd, 1, [180 - Cd, 90 - Cd, deg(Math.asin(Math.max(-1, Math.min(1, n / d))))])] }; })
   ];
 
   M['g-transformations'] = [
@@ -268,5 +303,6 @@
 
   const wrap = sk => { const g = sk.gen; sk.gen = () => { for (let i = 0; i < 50; i++) { const q = g(); if (q && Number.isFinite(q.answer)) { q.html = q.html.replace(/(^|[\s(,=>])-(\d)/g, '$1−$2'); q.tip = q.tip.replace(/(^|[\s(,=>])-(\d)/g, '$1−$2'); return q; } } throw new Error('generator ' + sk.id); }; return sk; };
   for (const k of Object.keys(M)) if (/^g-/.test(k)) M[k] = M[k].map(wrap);
+  I.timeSteps(/^g-/);
   for (const m of I.CATALOGUE) if (I.MODULES[m.id] && I.MODULES[m.id].length && !m.built) { m.built = true; m.href = 'module.html?m=' + m.id; }
 })(typeof window !== 'undefined' ? window : globalThis);
