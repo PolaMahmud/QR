@@ -14,6 +14,8 @@
   let p = MH.loadProfile();
   let mod = MH.loadModule(MOD);
   if (!MH.storageOK) $('storageWarn').classList.remove('hidden');
+  MH.applyTheme(p);
+  const SPRINT_MS = 60000;
 
   // Starting level: what the student chose here, else the Number placement, else Foundations.
   function startLevel() {
@@ -41,7 +43,13 @@
     }
     $('skillList').innerHTML = out.join('');
     $('factsNote').textContent = factsLine();
+    const open = MH.hasReward(p, 'mode-sprint');
+    $('sprintBtn').classList.toggle('hidden', !open);
+    $('sprintLead').textContent = open
+      ? 'As many number facts as you can in one minute.' + (mod.sprintBest ? ` Your best is ${mod.sprintBest}.` : '')
+      : 'Locked. Meet any number-facts bar on two different days to unlock it.';
   }
+  $('sprintBtn').addEventListener('click', () => start('sprint'));
   $('levelSeg').addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; level = b.dataset.l; mod.level = level; MH.saveModule(MOD, mod); renderMenu(); });
   $('skillList').addEventListener('click', e => { const b = e.target.closest('button[data-skill]'); if (b) start('practice', b.dataset.skill); });
   $('warmBtn').addEventListener('click', () => start('warm'));
@@ -85,22 +93,33 @@
       while (facts.length || sk.length) { if (facts.length) mixed.push(facts.shift()); if (sk.length) mixed.push(sk.shift()); if (sk.length && mixed.length % 5 === 4) mixed.push(sk.shift()); }
       return mixed;
     }
+    if (mode === 'sprint') { const ops = ['+', '-', 'x', '/']; return Array.from({ length: 4 }, (_, k) => Object.assign({ kind: 'fact', name: 'Number facts' }, ITEMS.fact(ops[Math.floor(ITEMS.R.rnd() * 4)]))); }
     const s = SKILLS.find(x => x.id === skillId);
     for (let k = 0; k < PRACTICE; k++) qs.push(Object.assign({ kind: 'skill', skill: s.id, name: s.name }, s.gen()));
     return qs;
   }
 
   /* ---------- running a round ---------- */
-  let R = null, shownAt = 0, timer = null;
+  let R = null, shownAt = 0, timer = null, tick = null;
+  function sprintClock() { $('qCount').textContent = Math.max(0, Math.ceil((SPRINT_MS - (performance.now() - R.t0)) / 1000)) + ' s left'; }
   function start(mode, skillId) {
     R = { mode, skillId, qs: build(mode, skillId), i: 0, answers: [], started: Date.now(),
-      before: Object.fromEntries(SKILLS.map(s => [s.id, skillState(s)])), numBefore: p.numeracy.level, hinted: false, waiting: false };
+      before: Object.fromEntries(SKILLS.map(s => [s.id, skillState(s)])), numBefore: p.numeracy.level, hinted: false, waiting: false,
+      t0: performance.now() };
     show('quiz'); renderQ();
+    clearInterval(tick);
+    if (mode === 'sprint') tick = setInterval(() => { if (!R || R.mode !== 'sprint') return clearInterval(tick); sprintClock(); if (performance.now() - R.t0 >= SPRINT_MS) finish(); }, 250);
   }
   function renderQ() {
+    if (R.mode === 'sprint') {
+      if (R.qs.length - R.i < 3) { const ops = ['+', '-', 'x', '/']; R.qs.push(Object.assign({ kind: 'fact', name: 'Number facts' }, ITEMS.fact(ops[Math.floor(ITEMS.R.rnd() * 4)]))); }
+      $('qBar').style.width = Math.min(100, Math.round((performance.now() - R.t0) / SPRINT_MS * 100)) + '%';
+      sprintClock();
+    } else {
+      $('qBar').style.width = Math.round(R.i / R.qs.length * 100) + '%';
+      $('qCount').textContent = (R.i + 1) + ' of ' + R.qs.length;
+    }
     const c = R.qs[R.i];
-    $('qBar').style.width = Math.round(R.i / R.qs.length * 100) + '%';
-    $('qCount').textContent = (R.i + 1) + ' of ' + R.qs.length;
     $('qSkill').textContent = c.name;
     $('qText').className = c.html.length > 34 ? 'question long' : 'question';
     $('qText').innerHTML = c.html;            // question text comes only from our own generators
@@ -133,6 +152,15 @@
       MH.saveModule(MOD, mod);
     }
     const a = $('answer'); a.disabled = coarse ? false : true;
+    if (R.mode === 'sprint') {
+      // No stopping to explain in a sprint: show a quick mark and go on.
+      a.className = ok ? 'good' : 'bad';
+      if (performance.now() - R.t0 >= SPRINT_MS) return finish();
+      R.waiting = true;
+      timer = setTimeout(next, window.__MH_FAST ? 0 : (ok ? 150 : 500));
+      if (!ok) $('feedback').innerHTML = `<span class="fb-bad" style="padding:4px 12px">${c.html} = <b>${esc(shownAnswer(c))}</b></span>`;
+      return;
+    }
     if (ok) {
       a.className = 'good';
       $('feedback').innerHTML = '<span class="fb-good">Right</span>';
@@ -153,6 +181,7 @@
     clearTimeout(timer);
     if (!R) return;
     R.i++;
+    if (R.mode === 'sprint' && performance.now() - R.t0 >= SPRINT_MS) return finish();
     if (R.i >= R.qs.length) return finish();
     renderQ();
   }
@@ -178,11 +207,13 @@
     if (k === '.' && a.value.includes('.')) return;
     if (a.value.length < 12) a.value += k;
   });
-  $('quitBtn').addEventListener('click', () => { clearTimeout(timer); if (R && R.answers.length) finish(); else { R = null; renderMenu(); show('menu'); } });
+  $('quitBtn').addEventListener('click', () => { clearTimeout(timer); clearInterval(tick); if (R && R.answers.length) finish(); else { R = null; renderMenu(); show('menu'); } });
 
   /* ---------- end of a round ---------- */
   function finish() {
-    clearTimeout(timer);
+    clearTimeout(timer); clearInterval(tick);
+    if (!R || R.done) return;
+    R.done = true;
     const A = R.answers, right = A.filter(a => a.ok).length;
     const secs = Math.round((Date.now() - R.started) / 1000);
     mod.sessions.push({ t: Date.now(), mode: R.mode, skill: R.skillId || null, level, asked: A.length, correct: right, hinted: A.filter(a => a.hinted).length, secs });
@@ -190,11 +221,21 @@
     let movedLevel = null; const fromLevel = level;
     const here = SKILLS.filter(s => s.level === level);
     if (R.mode === 'warm' && here.length && here.every(s => skillState(s) === 3) && MH.nextLevel(level)) { movedLevel = MH.nextLevel(level); level = movedLevel; mod.level = level; }
-    if (A.length) MH.addReward(p, 'mental-first', 'First mental arithmetic round');
+    // A level counts as mastered on a day when every skill at it is mastered at the end of a round.
+    const d = MH.today();
+    for (const L of LEVELS) {
+      const sks = SKILLS.filter(s => s.level === L);
+      if (sks.every(s => skillState(s) === 3)) { const days = mod.mastered[L] || (mod.mastered[L] = []); if (!days.includes(d)) days.push(d); }
+    }
+    let newBest = false;
+    if (R.mode === 'sprint') { if (right > (mod.sprintBest || 0)) { newBest = !!mod.sprintBest || right > 0; mod.sprintBest = right; } }
+    const tt = MH.read(MH.TRAINER).value;
+    const newRewards = A.length ? MH.checkRewards(p, { mental: mod, trainerSessions: tt && Array.isArray(tt.sessions) ? tt.sessions : [] }) : [];
+    MH.snapshot(p);
     MH.saveModule(MOD, mod); MH.saveProfile(p);
 
     $('sScore').textContent = right;
-    $('sOf').textContent = 'out of ' + A.length + ' right';
+    $('sOf').textContent = R.mode === 'sprint' ? 'right in one minute' : 'out of ' + A.length + ' right';
     const mins = Math.floor(secs / 60), s = secs % 60;
     const newly = SKILLS.filter(x => R.before[x.id] < 3 && skillState(x) === 3).map(x => x.name);
     $('sLead').textContent = `Took ${mins ? mins + ' min ' : ''}${s} s.` + (newly.length ? ' Newly mastered: ' + newly.join(', ') + '.' : '');
@@ -202,6 +243,9 @@
     if (R.movedUp) banners.push(`Number facts now meet the ${MH.LEVEL_SHORT[R.movedUp]} bar.`);
     else if (R.cleared) banners.push(`You cleared the ${MH.LEVEL_SHORT[R.cleared]} number-facts bar today. Clear it on one more day to move up.`);
     if (movedLevel) banners.push(`Every ${MH.LEVEL_SHORT[fromLevel]} skill is mastered. Warm-ups now use ${MH.LEVEL_SHORT[movedLevel]}.`);
+    if (newBest) banners.push(`New sprint best: ${right}.`);
+    const got = newRewards.filter(r => !/^numeracy-/.test(r.id));
+    if (got.length) banners.push('New reward' + (got.length > 1 ? 's' : '') + ': ' + got.map(r => r.name).join(', ') + '.');
     $('sUnlock').textContent = banners.join(' ');
     $('sUnlock').classList.toggle('hidden', !banners.length);
     $('sFacts').textContent = factsLine();
@@ -211,6 +255,7 @@
     show('summary');
   }
   $('againBtn').addEventListener('click', () => start(R.mode, R.skillId));
+  window.addEventListener('pagehide', () => { if (R && !R.done && R.answers.length) finish(); });
   $('menuBtn').addEventListener('click', () => { R = null; renderMenu(); show('menu'); });
 
   renderMenu();

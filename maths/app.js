@@ -20,14 +20,15 @@
   if (!MH.storageOK) $('storageWarn').classList.remove('hidden');
 
   /* ---------- screens ---------- */
-  const SCREENS = ['welcome', 'quiz', 'result', 'home', 'settings'];
+  const SCREENS = ['welcome', 'quiz', 'result', 'home', 'progress', 'settings'];
   function show(id) {
     for (const s of SCREENS) $(s).classList.toggle('hidden', s !== id);
-    const tabbed = id === 'home' || id === 'settings';
+    const tabbed = id === 'home' || id === 'progress' || id === 'settings';
     $('tabs').classList.toggle('hidden', !tabbed);
     for (const b of $('tabs').querySelectorAll('button')) b.setAttribute('aria-selected', String(b.dataset.tab === id));
     if (id === 'home') renderHome();
     if (id === 'settings') renderSettings();
+    if (id === 'progress') renderProgress();
     window.scrollTo(0, 0);
   }
   $('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) show(b.dataset.tab); });
@@ -178,11 +179,16 @@
     p.placement = { date: Date.now(), strands, passed, topped: PLACE_STRANDS.filter(s => q.strands[s].hi >= PL.length),
       numeracy: { acc: stats.acc, ms: stats.ms, level: MH.levelFromStats(stats), route: route.kind, workLevel: wl } };
     p.numeracy.keypadMs = keypadMs;
-    p.numeracy.level = MH.levelFromStats(stats);
+    // The quiz counts as the first of the two days needed for a number-facts bar.
+    const measured = MH.levelFromStats(stats);
+    const mi = MH.LEVELS.indexOf(measured);
+    p.numeracy.level = mi > 0 ? MH.LEVELS[mi - 1] : null;
+    if (measured) { const days = p.numeracy.clears[measured] || (p.numeracy.clears[measured] = []); if (!days.includes(MH.today())) days.push(MH.today()); }
     p.numeracy.answers = q.num.ans.slice(-MH.WINDOW);
     p.history.push({ t: Date.now(), kind: 'placement', strands, numeracy: { acc: stats.acc, ms: stats.ms } });
     if (p.history.length > 200) p.history = p.history.slice(-200);
-    MH.addReward(p, 'placement', 'Placement quiz done');
+    MH.checkRewards(p, rewardCtx());
+    MH.snapshot(p);
     MH.saveProfile(p);
     dropDraft();
     q = null;
@@ -243,6 +249,91 @@
     $('catalogue').innerHTML = out.join('');
   }
 
+
+  /* ---------- progress ---------- */
+  function rewardCtx() {
+    const t = MH.read(MH.TRAINER).value;
+    return { mental: MH.loadModule('f-mental'), trainerSessions: t && Array.isArray(t.sessions) ? t.sessions : [] };
+  }
+  // A radar chart: labels around the edge, rings, and one or more shapes (values 0..1 of the radius).
+  function radar(labels, rings, shapes, opt) {
+    opt = opt || {};
+    const W = 420, H = 320, cx = W / 2, cy = 158, R = 108, n = labels.length;
+    const ang = i => -Math.PI / 2 + i * 2 * Math.PI / n;
+    const pt = (i, v) => [cx + Math.cos(ang(i)) * R * v, cy + Math.sin(ang(i)) * R * v];
+    const poly = vals => vals.map((v, i) => pt(i, Math.max(0, Math.min(1, v))).map(x => x.toFixed(1)).join(',')).join(' ');
+    const out = [`<svg class="radar" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.aria || '')}">`];
+    rings.forEach((r, k) => {
+      out.push(`<polygon class="ring" points="${poly(labels.map(() => r.v))}"/>`);
+      if (r.label) out.push(`<text class="rl" x="${cx + 4}" y="${(cy - R * r.v + 11).toFixed(1)}">${esc(r.label)}</text>`);
+    });
+    for (let i = 0; i < n; i++) { const [x, y] = pt(i, 1); out.push(`<line class="spoke" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`); }
+    if (opt.bar) out.push(`<polygon class="barring" points="${poly(labels.map(() => opt.bar))}"/>`);
+    for (const s of shapes) {
+      out.push(`<polygon class="${s.cls}" points="${poly(s.values)}"/>`);
+      if (s.dot) s.values.forEach((v, i) => { const [x, y] = pt(i, Math.max(0, Math.min(1, v))); out.push(`<circle class="${s.dot}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5"/>`); });
+    }
+    labels.forEach((l, i) => {
+      const [x, y] = pt(i, 1.13), c = Math.cos(ang(i));
+      const anchor = Math.abs(c) < 0.2 ? 'middle' : c > 0 ? 'start' : 'end';
+      const dy = Math.sin(ang(i)) < -0.9 ? -4 : Math.sin(ang(i)) > 0.5 ? 12 : 5;
+      out.push(`<text class="axl" x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}">${esc(l)}</text>`);
+    });
+    out.push('</svg>');
+    return out.join('');
+  }
+  const AXES = [['found', 'Number facts'], ['number', 'Number'], ['algebra', 'Algebra'], ['geometry', 'Geometry'], ['stats', 'Statistics']];
+  function renderProgress() {
+    const ctx = rewardCtx();
+    if (MH.checkRewards(p, ctx).length) MH.saveProfile(p);
+    if (MH.snapshot(p)) MH.saveProfile(p);
+    // Where you are
+    const lv = MH.strandLevels(p), old = MH.levelsAgo(p, 28);
+    const rings = MH.LEVELS.map((L, i) => ({ v: (i + 1) / 6, label: L === 'C' ? 'Core' : L === 'E' ? 'Ext' : L }));
+    const shapes = [];
+    if (old) shapes.push({ cls: 'old', values: AXES.map(([k]) => (old[k] || 0) / 6) });
+    shapes.push({ cls: 'now', dot: 'dot-now', values: AXES.map(([k]) => lv[k] / 6) });
+    $('ladderChart').innerHTML = radar(AXES.map(x => x[1]), rings, shapes, { aria: 'Levels: ' + AXES.map(([k, n]) => n + ' ' + (lv[k] ? MH.LEVEL_SHORT[MH.LEVELS[lv[k] - 1]] : 'not placed yet')).join(', ') });
+    $('ladderLegend').innerHTML = '<span><i class="sw line"></i>Now</span>' + (old ? '<span><i class="sw line dash"></i>4 weeks ago</span>' : '<span>Your outline from 4 weeks ago will show here.</span>');
+    // Number facts by operation against the next bar
+    const nm = p.numeracy, target = MH.nextLevel(nm.level) || nm.level || 'F', bar = MH.BARS[target];
+    const SCALE = 1.25;   // the bar sits at 80% of the radius, so going past it shows
+    const ops = [['+', 'Add'], ['-', 'Subtract'], ['x', 'Multiply'], ['/', 'Divide']];
+    const per = ops.map(([o]) => MH.numeracyStats(nm.answers.filter(x => x.op === o), nm.keypadMs));
+    const enough = per.every(s => s.n >= 3);
+    $('factsLead').textContent = enough
+      ? `Your last ${nm.answers.length} answers against the ${MH.LEVEL_SHORT[target]} bar: ${Math.round(bar.acc * 100)}% right in ${(bar.ms / 1000).toFixed(1)} s. Reaching the dashed line meets it.`
+      : 'Answer a few number facts of each kind (in the placement quiz or the daily warm-up) to see this chart.';
+    const accV = per.map(s => s.n ? Math.min(SCALE, s.acc / bar.acc) / SCALE : 0);
+    const spdV = per.map(s => s.ms ? Math.min(SCALE, bar.ms / Math.max(1, s.ms)) / SCALE : 0);
+    $('factsChart').innerHTML = enough ? radar(ops.map(x => x[1]), [0.25, 0.5, 0.75, 1].map(v => ({ v })), [{ cls: 'acc', dot: 'dot-now', values: accV }, { cls: 'spd', dot: 'dot-spd', values: spdV }], { bar: 1 / SCALE, aria: 'Number facts by operation' }) : '';
+    $('factsLegend').innerHTML = enough ? '<span><i class="sw line"></i>Accuracy</span><span><i class="sw line spd"></i>Speed</span><span><i class="sw line bar"></i>The bar</span>' : '';
+    // Module tracks
+    const t = MH.read(MH.TRAINER).value, tm = MH.trainerMastered(t);
+    const mm = ctx.mental, mSkills = ITEMS.MENTAL, mDone = mSkills.filter(s => MH.skillLevel(mm.skills[s.id], ITEMS.MENTAL_TARGET[s.level]) === 3).length;
+    const track = (name, href, value, total, note) => `<div class="track"><div class="row space"><a href="${href}"><b>${esc(name)}</b></a><span>${value} of ${total}</span></div><div class="pbar"><i style="width:${Math.round(value / total * 100)}%"></i></div><p class="hint-text" style="margin:4px 0 0">${esc(note)}</p></div>`;
+    $('tracks').innerHTML = track('Times Tables Trainer', '../TTT', tm, 144, 'Times-table facts mastered.') +
+      track('Quick mental arithmetic', 'mental.html', mDone, mSkills.length, 'Skills mastered' + (mm.level ? '. Warm-ups are at ' + MH.LEVEL_SHORT[mm.level] + '.' : '.')) +
+      '<p class="hint-text" style="margin-top:14px">46 more modules are being built. Each one will add its own track here.</p>';
+    // Rewards
+    const got = Object.fromEntries(p.rewards.map(r => [r.id, r]));
+    const badges = MH.REWARDS;
+    $('rewardLead').textContent = `${badges.filter(r => got[r.id]).length} of ${badges.length} earned. Once earned, a reward stays yours.`;
+    const KIND = { badge: 'Badge', theme: 'Colours', mode: 'Mode' };
+    $('rewardGrid').innerHTML = badges.map(r => got[r.id]
+      ? `<div class="reward got"><span class="kind">${KIND[r.kind]}</span><b>${esc(r.name)}</b>Earned ${esc(new Date(got[r.id].date).toLocaleDateString())}</div>`
+      : `<div class="reward"><span class="kind">${KIND[r.kind]}</span><b>${esc(r.name)}</b>${esc(r.how)}</div>`).join('');
+    const themes = badges.filter(r => r.kind === 'theme' && got[r.id]);
+    const cur = p.prefs.theme || '';
+    $('themeRow').innerHTML = `<button class="btn small theme-btn" data-theme="" aria-pressed="${!cur}"><i style="background:#2a78d6"></i>Blue (standard)</button>` +
+      themes.map(r => `<button class="btn small theme-btn" data-theme="${r.id}" aria-pressed="${cur === r.id}"><i style="background:${r.accent}"></i>${esc(r.name.replace(' colours', ''))}</button>`).join('') +
+      (themes.length ? '' : '<span class="hint-text">Earn colour rewards to change the look.</span>');
+  }
+  $('themeRow').addEventListener('click', e => {
+    const b = e.target.closest('button[data-theme]'); if (!b) return;
+    p.prefs.theme = b.dataset.theme || null; MH.saveProfile(p); MH.applyTheme(p); renderProgress();
+  });
+
   /* ---------- settings ---------- */
   function renderSettings() {
     $('setName').value = p.name || '';
@@ -276,6 +367,7 @@
   });
 
   /* ---------- start ---------- */
+  MH.applyTheme(p);
   if (!p.placement && !p.goal && !readDraft()) show('welcome'); else show('home');
 
   // For tests only.

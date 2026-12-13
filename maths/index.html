@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Maths Hub (test page)</title>
 <meta name="theme-color" content="#2a78d6">
-<link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 <div class="wrap">
@@ -16,6 +16,7 @@
     </div>
     <nav class="tabs" id="tabs" role="tablist">
       <button role="tab" data-tab="home" aria-selected="true">Modules</button>
+      <button role="tab" data-tab="progress" aria-selected="false">Progress</button>
       <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
     </nav>
   </header>
@@ -95,6 +96,35 @@
     </div>
   </section>
 
+  <!-- Progress -->
+  <section id="progress" class="hidden">
+    <div class="two">
+      <div class="card">
+        <h2>Where you are</h2>
+        <p class="lead">Your level in each part of maths, from Foundations in the middle to IGCSE Extended at the edge.</p>
+        <div class="chart" id="ladderChart"></div>
+        <div class="legend" id="ladderLegend"></div>
+      </div>
+      <div class="card">
+        <h2>Number facts</h2>
+        <p class="lead" id="factsLead"></p>
+        <div class="chart" id="factsChart"></div>
+        <div class="legend" id="factsLegend"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Modules</h2>
+      <div id="tracks"></div>
+    </div>
+    <div class="card">
+      <h2>Rewards</h2>
+      <p class="lead" id="rewardLead"></p>
+      <div class="rewards" id="rewardGrid"></div>
+      <h3 style="margin-top:20px">Colours</h3>
+      <div class="row" id="themeRow"></div>
+    </div>
+  </section>
+
   <!-- Settings -->
   <section id="settings" class="hidden">
     <div class="card">
@@ -126,8 +156,8 @@
     </div>
   </section>
 </div>
-<script src="engine.js?v=2"></script>
-<script src="items.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="engine.js?v=4"></script>
+<script src="items.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

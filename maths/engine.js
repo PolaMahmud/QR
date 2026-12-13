@@ -57,7 +57,7 @@
       name: '', goal: null,
       placement: null,            // { date, strands: {number:'S8', ...}, numeracy: {...} }
       numeracy: { level: null, answers: [], clears: {}, keypadMs: null },
-      rewards: [], history: []
+      rewards: [], history: [], prefs: {}, reached: {}
     };
   }
   function normalizeProfile(p) {
@@ -72,6 +72,8 @@
     p.numeracy = n;
     if (!Array.isArray(p.rewards)) p.rewards = [];
     if (!Array.isArray(p.history)) p.history = [];
+    if (!p.prefs || typeof p.prefs !== 'object') p.prefs = {};
+    if (!p.reached || typeof p.reached !== 'object') p.reached = {};
     return p;
   }
   let loadError = false;
@@ -91,7 +93,7 @@
 
   /* ---------- module records ---------- */
   function modKey(id) { return 'mathsHub.' + id + '.v1'; }
-  function blankModule() { return { schema: SCHEMA, updated: Date.now(), level: null, skills: {}, mistakes: {}, sessions: [] }; }
+  function blankModule() { return { schema: SCHEMA, updated: Date.now(), level: null, skills: {}, mistakes: {}, sessions: [], mastered: {} }; }
   function loadModule(id) {
     const r = read(modKey(id));
     const m = r.value && typeof r.value === 'object' ? r.value : blankModule();
@@ -190,6 +192,99 @@
     return 1;
   }
 
+
+  /* ---------- rewards: badges, themes and modes; earned once, never taken away ---------- */
+  const REWARDS = [
+    { id: 'placement', kind: 'badge', name: 'Starting points', how: 'Finish the placement quiz.' },
+    { id: 'mental-first', kind: 'badge', name: 'First warm-up', how: 'Finish a round of Quick mental arithmetic.' },
+    { id: 'days-3', kind: 'badge', name: 'Three practice days', how: 'Practise on three different days.' },
+    { id: 'days-7', kind: 'badge', name: 'Seven practice days', how: 'Practise on seven different days.' },
+    { id: 'days-20', kind: 'badge', name: 'Twenty practice days', how: 'Practise on twenty different days.' }
+  ];
+  for (const L of LEVELS) REWARDS.push({ id: 'numeracy-' + L, kind: 'badge', name: 'Number facts: ' + LEVEL_SHORT[L], how: `Meet the ${LEVEL_SHORT[L]} bar for number facts on two different days.` });
+  for (const L of LEVELS) REWARDS.push({ id: 'mental-' + L, kind: 'badge', name: 'Mental arithmetic: ' + LEVEL_SHORT[L], how: `Master every ${LEVEL_SHORT[L]} skill in Quick mental arithmetic, on two different days.` });
+  REWARDS.push(
+    { id: 'theme-ocean', kind: 'theme', name: 'Ocean colours', how: 'Practise on three different days.', accent: '#0f8b8d' },
+    { id: 'theme-forest', kind: 'theme', name: 'Forest colours', how: 'Meet any number-facts bar on two different days.', accent: '#2f8a3a' },
+    { id: 'theme-sunset', kind: 'theme', name: 'Sunset colours', how: 'Master two levels of Quick mental arithmetic.', accent: '#d2602a' },
+    { id: 'theme-violet', kind: 'theme', name: 'Violet colours', how: 'Practise on twenty different days.', accent: '#7a4fd6' },
+    { id: 'mode-sprint', kind: 'mode', name: '60-second sprint', how: 'Meet any number-facts bar on two different days.' }
+  );
+  // Days on which the student practised anything here or in the Times Tables Trainer.
+  function practiceDays(p, extra) {
+    const days = new Set();
+    for (const h of p.history || []) if (h.kind === 'placement') days.add(today(h.t));
+    for (const list of extra || []) for (const s of list || []) if (s && s.t) days.add(today(s.t));
+    return days;
+  }
+  // Add every reward whose rule is now met. Returns the ones added this time.
+  function checkRewards(p, ctx) {
+    ctx = ctx || {};
+    const has = id => p.rewards.some(r => r.id === id);
+    const added = [];
+    const give = id => { const r = REWARDS.find(x => x.id === id); if (r && addReward(p, id, r.name)) added.push(r); };
+    if (p.placement) give('placement');
+    const mental = ctx.mental || { sessions: [], mastered: {} };
+    if (mental.sessions && mental.sessions.length) give('mental-first');
+    const days = practiceDays(p, [mental.sessions, ctx.trainerSessions]).size;
+    if (days >= 3) { give('days-3'); give('theme-ocean'); }
+    if (days >= 7) give('days-7');
+    if (days >= 20) { give('days-20'); give('theme-violet'); }
+    let mentalLevels = 0;
+    for (const L of LEVELS) if (((mental.mastered || {})[L] || []).length >= 2) { give('mental-' + L); mentalLevels++; }
+    if (mentalLevels >= 2) give('theme-sunset');
+    if (LEVELS.some(L => has('numeracy-' + L))) { give('theme-forest'); give('mode-sprint'); }
+    return added;
+  }
+  function hasReward(p, id) { return (p.rewards || []).some(r => r.id === id); }
+  function applyTheme(p, doc) {
+    doc = doc || (typeof document !== 'undefined' ? document : null);
+    if (!doc) return;
+    const id = p.prefs && p.prefs.theme;
+    const t = REWARDS.find(r => r.id === id && r.kind === 'theme');
+    const root = doc.documentElement;
+    if (t && hasReward(p, t.id)) { root.style.setProperty('--accent', t.accent); root.style.setProperty('--accent-soft', `color-mix(in srgb, ${t.accent} 15%, var(--card))`); root.dataset.theme2 = t.id; }
+    else { root.style.removeProperty('--accent'); root.style.removeProperty('--accent-soft'); delete root.dataset.theme2; }
+  }
+
+  /* ---------- where the student is on the ladder (for the progress chart) ---------- */
+  // 0 = nothing yet, 1 = Foundations ... 6 = IGCSE Extended.
+  function strandLevels(p) {
+    const idx = L => (LEVELS.indexOf(L) + 1) || 0;
+    const out = { found: idx(p.numeracy.level) };
+    const passed = (p.placement && p.placement.passed) || {};
+    for (const s of ['number', 'algebra', 'geometry', 'stats']) out[s] = idx(passed[s]);
+    for (const [s, L] of Object.entries(p.reached || {})) if (out[s] !== undefined) out[s] = Math.max(out[s], idx(L));
+    return out;
+  }
+  // Keep one picture of the levels per day, so the chart can show where the student was 4 weeks ago.
+  function snapshot(p, t) {
+    const d = today(t), lv = strandLevels(p);
+    const last = [...p.history].reverse().find(h => h.kind === 'levels');
+    if (last && today(last.t) === d) { last.levels = lv; last.t = t || Date.now(); return false; }
+    p.history.push({ kind: 'levels', t: t || Date.now(), levels: lv });
+    if (p.history.length > 400) p.history = p.history.slice(-400);
+    return true;
+  }
+  function levelsAgo(p, days, now) {
+    const cut = (now || Date.now()) - days * 86400000;
+    const old = p.history.filter(h => h.kind === 'levels' && h.t <= cut);
+    return old.length ? old[old.length - 1].levels : null;
+  }
+  // Facts the Times Tables Trainer counts as mastered (same rule as the trainer, read only).
+  function trainerMastered(t) {
+    if (!t || !t.facts) return 0;
+    let n = 0;
+    for (let a = 1; a <= 12; a++) for (let b = 1; b <= 12; b++) {
+      const k = a + 'x' + b, f = t.facts[k];
+      if (!f || !f.n || (t.mistakes && t.mistakes[k])) continue;
+      const last3 = (f.rec || []).slice(-3), ms = (f.ms || []).slice(-3), hr = (f.hr || []).slice(-3);
+      const avg = ms.length ? ms.reduce((x, y) => x + y, 0) / ms.length : null;
+      if (last3.length >= 3 && last3.every(Boolean) && !hr.some(Boolean) && avg !== null && avg <= 5000) n++;
+    }
+    return n;
+  }
+
   /* ---------- backup ---------- */
   function exportAll() {
     const out = { app: 'mathsHub', exported: Date.now(), keys: {} };
@@ -228,6 +323,7 @@
     blankProfile, normalizeProfile, loadProfile, saveProfile,
     modKey, loadModule, saveModule, median,
     numeracyStats, meetsBar, levelFromStats, routing, nextLevel, recordNumeracy, addReward,
-    blankSkill, recordSkill, skillLevel, exportAll, importAll
+    blankSkill, recordSkill, skillLevel, exportAll, importAll,
+    REWARDS, checkRewards, hasReward, applyTheme, practiceDays, strandLevels, snapshot, levelsAgo, trainerMastered
   };
 })(typeof window !== 'undefined' ? window : globalThis);
