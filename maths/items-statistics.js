@@ -116,7 +116,7 @@
       const i = ri(0, 3), each = 360 / tot;
       return { html: `${tot} students were asked how they travel to school. Find the angle for ${t[i].n} in a pie chart of the results.` + table([['Transport', ...t.map(x => x.n)], ['Frequency', ...f]], true),
         answer: f[i] * each, dp: 0, tip: `Each student gets 360 ÷ ${tot} = ${each}°, so ${t[i].n} gets ${f[i]} × ${each}°.`, steps: [
-          S.num(`The whole pie is 360° for ${tot} students. Degrees for each student = 360 ÷ ${tot} =`, each, [tot / 360 * 100, 360 - tot, 180 / tot]),
+          S.num(`The whole pie is 360° for ${tot} students. Degrees for each student = 360 ÷ ${tot} =`, each, [each * 2, 360 - tot, each + 1]),
           S.num(`${t[i].n}: ${f[i]} × ${each}° =`, f[i] * each, [f[i] + each, f[i] * each / 2, f[i]])] };
     }),
     SK('pie-freq', 'S9', 'Read a pie chart', () => {
@@ -125,7 +125,7 @@
       return { html: `The pie chart shows how ${tot} students travel to school. How many students ${t[i].p}?` + pie(t.map((x, j) => ({ name: x.n, angle: a[j] }))),
         answer: a[i] * tot / 360, dp: 0, tip: `${t[i].n} is ${a[i]}° out of 360°: ${a[i]} ÷ 360 × ${tot}.`, steps: [
           S.num(`${t[i].n} is ${a[i]}° out of 360°. First, ${a[i]} × ${tot} =`, a[i] * tot, [a[i] + tot, a[i] * 360, a[i] * tot / 2]),
-          S.num(`Now divide by 360: ${a[i] * tot} ÷ 360 =`, a[i] * tot / 360, [a[i], a[i] * tot / 180, 360 / a[i]])] };
+          S.num(`Now divide by 360: ${a[i] * tot} ÷ 360 =`, a[i] * tot / 360, [a[i], a[i] * tot / 180, a[i] * tot / 360 + 1])] };
     }),
     SK('stem-leaf', 'S9', 'Stem-and-leaf diagrams', () => {
       const n = pick([11, 13, 15]), lo = ri(1, 5), d = range(1, n).map(() => ri(lo * 10, lo * 10 + 39)), s = sorted(d), med = R.rnd() < 0.5;
@@ -268,9 +268,12 @@
         answer: sum(d) / 5, dp: 1, tip: `Add the ${v} values (${sum(d)}) and divide by 5.` };
     }),
     SK('lobf-gradient', 'C', 'Gradient of a line of best fit', () => {
-      const x1 = ri(0, 10), x2 = x1 + ri(3, 12), y1 = ri(10, 50), y2 = ri(10, 50); if (y1 === y2) return null;
-      return { html: `A line of best fit passes through (${x1}, ${y1}) and (${x2}, ${y2}). Find its gradient, to 2 decimal places.`, answer: round((y2 - y1) / (x2 - x1), 2), dp: 2,
-        tip: `Gradient = change in y ÷ change in x = (${y2} − ${y1}) ÷ (${x2} − ${x1}).` };
+      const x1 = ri(0, 10), x2 = x1 + ri(3, 12), y1 = ri(10, 50), y2 = ri(10, 50); if (y1 === y2) return null; const dy = y2 - y1, dx = x2 - x1;
+      return { html: `A line of best fit passes through (${x1}, ${y1}) and (${x2}, ${y2}). Find its gradient, to 2 decimal places.`, answer: round(dy / dx, 2), dp: 2,
+        tip: `Gradient = change in y ÷ change in x = (${y2} − ${y1}) ÷ (${x2} − ${x1}).`, steps: [
+          S.num(`Change in y = ${y2} − ${y1} =`, dy, [-dy, y2 + y1, dx]),
+          S.num(`Change in x = ${x2} − ${x1} =`, dx, [-dx, x2 + x1, dy]),
+          S.dec(`Gradient = ${fmt(dy)} ÷ ${dx}. To 2 decimal places:`, dy / dx, 2, [dx / dy, -dy / dx, dy * dx])] };
     }),
     SK('lobf-equation', 'C', 'Equation of a line of best fit', () => {
       const m = pick([0.5, 1.5, 2, 2.5, 3, -0.5, -1.5, -2]), mx = ri(2, 15), my = ri(20, 60), c = my - m * mx;
@@ -304,13 +307,21 @@
       const bd = pick([[0, 10, 15, 20, 30, 50], [0, 5, 10, 20, 40, 60], [20, 30, 35, 40, 50, 80]]), f = range(1, 5).map(() => ri(2, 30)), i = ri(0, 4), w = bd[i + 1] - bd[i];
       return { html: `The table shows the heights of some plants. A histogram is drawn. Find the frequency density for the class ${bd[i]} ${LT} h ≤ ${bd[i + 1]}.` +
           table([['Height (h cm)', 'Frequency'], ...f.map((x, j) => [`${bd[j]} ${LT} h ≤ ${bd[j + 1]}`, x])]),
-        answer: round(f[i] / w, 2), dp: 2, tip: `Frequency density = frequency ÷ class width = ${f[i]} ÷ ${w}.` };
+        answer: round(f[i] / w, 2), dp: 2, tip: `Frequency density = frequency ÷ class width = ${f[i]} ÷ ${w}.`, steps: [
+          S.num(`Class width = ${bd[i + 1]} − ${bd[i]} =`, w, [bd[i + 1], bd[i + 1] + bd[i], (bd[i + 1] + bd[i]) / 2]),
+          S.dec(`Frequency density = frequency ÷ class width = ${f[i]} ÷ ${w}. To 2 decimal places:`, f[i] / w, 2, [w / f[i], f[i] * w, f[i] / bd[i + 1]])] };
     }),
     SK('hist-freq', 'E', 'Read a histogram', () => {
       const ws = pick(HIST); let a = 0; const cls = ws.map(w => { const c = { a, b: a + w, fd: ri(1, 8) / 2 }; a += w; return c; });
       const top = Math.max(1, Math.ceil(Math.max(...cls.map(c => c.fd)))), ch = histogram(cls, top, 'Time (minutes)'), lead = 'The histogram shows how long some people waited at a bank. ';
-      if (R.rnd() < 0.7) { const c = pick(cls); return { html: lead + `How many people waited more than ${c.a} minutes and up to ${c.b} minutes?` + ch, answer: c.fd * (c.b - c.a), dp: 0, tip: `Frequency = frequency density × class width = ${c.fd} × ${c.b - c.a}.` }; }
-      return { html: lead + 'How many people are shown altogether?' + ch, answer: sum(cls.map(c => c.fd * (c.b - c.a))), dp: 0, tip: `Work out frequency density × class width for each bar and add: ${cls.map(c => c.fd + ' × ' + (c.b - c.a)).join(' + ')}.` };
+      if (R.rnd() < 0.7) { const c = pick(cls), w = c.b - c.a; return { html: lead + `How many people waited more than ${c.a} minutes and up to ${c.b} minutes?` + ch, answer: c.fd * w, dp: 0, tip: `Frequency = frequency density × class width = ${c.fd} × ${w}.`, steps: [
+          S.num(`Class width = ${c.b} − ${c.a} =`, w, [c.b, c.b + c.a, w + 1]),
+          S.dec(`Read the frequency density from the height of that bar:`, c.fd, 1, [c.fd + 0.5, c.fd * 2, c.fd - 0.5 || c.fd + 1]),
+          S.num(`Frequency = ${fmt(c.fd)} × ${w} =`, c.fd * w, [c.fd + w, c.fd * w + w, c.fd])] }; }
+      const fs = cls.map(c => c.fd * (c.b - c.a));
+      return { html: lead + 'How many people are shown altogether?' + ch, answer: sum(fs), dp: 0, tip: `Work out frequency density × class width for each bar and add: ${cls.map(c => c.fd + ' × ' + (c.b - c.a)).join(' + ')}.`, steps: [
+          ...cls.map((c, j) => S.num(`Bar ${j + 1}, from ${c.a} to ${c.b}: frequency density × width = ${fmt(c.fd)} × ${c.b - c.a} =`, fs[j], [c.fd + c.b - c.a, c.fd, c.b - c.a])),
+          S.num(`Add them: ${fs.join(' + ')} =`, sum(fs), [sum(cls.map(c => c.fd)), sum(fs) + 1, sum(fs) - fs[0]])] };
     })
   ];
 
@@ -371,46 +382,79 @@
       const a = ri(3, 5), b = ri(3, 6), all = []; for (let i = 1; i <= a; i++) for (let j = 1; j <= b; j++) all.push([i, j]);
       const k = pick(['same', 'sum', 'even']), s = ri(3, a + b - 1);
       const c = all.filter(([i, j]) => k === 'same' ? i === j : k === 'sum' ? i + j === s : (i * j) % 2 === 0).length, w = { same: 'both show the same number', sum: `the total is ${s}`, even: 'the product of the two numbers is even' }[k];
-      return F(c, a * b, `Spinner A has the numbers 1 to ${a}. Spinner B has the numbers 1 to ${b}. Both are fair and are spun once. Find the probability that ${w}.${FRAC}`,
-        `There are ${a} × ${b} = ${a * b} equally likely outcomes. List them and count: ${c} of them work.`);
+      return Object.assign(F(c, a * b, `Spinner A has the numbers 1 to ${a}. Spinner B has the numbers 1 to ${b}. Both are fair and are spun once. Find the probability that ${w}.${FRAC}`,
+        `There are ${a} × ${b} = ${a * b} equally likely outcomes. List them and count: ${c} of them work.`), { steps: [
+          S.num(`How many equally likely outcomes are there? ${a} × ${b} =`, a * b, [a + b, a * b - 1, 2 * a * b]),
+          S.num(`List the pairs. How many have ${w.replace('the total is', 'a total of').replace('both show the same number', 'the same number on both').replace('the product of the two numbers is even', 'an even product')}?`, c, [c + 1, c - 1 || c + 2, a * b - c]),
+          S.fr(`Probability = ${c} out of ${a * b}. In its simplest form:`, c, a * b, [[a * b, c], [c, a + b], [a * b - c, a * b]])] });
     }),
     SK('and-frac', 'S9', 'Both of two independent events', () => {
       const [a, b] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [1, 6], [5, 6]]), [c, d] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [4, 5], [5, 6], [3, 7]]), both = R.rnd() < 0.6;
       const lead = `The probability that Ali scores a goal is ${a}/${b}. The probability that Ben scores a goal is ${c}/${d}. These are independent. `;
       return both ? F(a * c, b * d, lead + `Find the probability that both score.${FRAC}`, `Multiply: ${a}/${b} × ${c}/${d}.`)
-        : F((b - a) * (d - c), b * d, lead + `Find the probability that neither scores.${FRAC}`, `Not scoring: ${b - a}/${b} and ${d - c}/${d}. Multiply them.`);
+        : Object.assign(F((b - a) * (d - c), b * d, lead + `Find the probability that neither scores.${FRAC}`, `Not scoring: ${b - a}/${b} and ${d - c}/${d}. Multiply them.`), { steps: [
+          S.fr(`The probability that Ali does not score = 1 − ${a}/${b} =`, b - a, b, [[a, b], [b, b - a], [1, b]]),
+          S.fr(`The probability that Ben does not score = 1 − ${c}/${d} =`, d - c, d, [[c, d], [d, d - c], [1, d]]),
+          S.fr(`Neither scores: ${fracAns(b - a, b).show} × ${fracAns(d - c, d).show}. In its simplest form:`, (b - a) * (d - c), b * d, [[a * c, b * d], [(b - a) + (d - c), b + d], [b * d - (b - a) * (d - c), b * d]])] });
     }),
     SK('tree-with', 'C', 'Tree diagrams with replacement', () => {
       const r = ri(2, 8), b = ri(2, 8), t = r + b, P = [`${r}/${t}`, `${b}/${t}`], ch = tree(P, [P, P]), k = pick(['rr', 'bb', 'mix', 'one']);
       const lead = `A bag has ${r} red and ${b} blue counters. A counter is taken, its colour is noted and it is put back. Then a second counter is taken. R is red and B is blue. `;
       const W = { rr: ['both counters are red', r * r, `${r}/${t} × ${r}/${t}`], bb: ['both counters are blue', b * b, `${b}/${t} × ${b}/${t}`], mix: ['the counters are different colours', 2 * r * b, `Red then blue plus blue then red: 2 × ${r}/${t} × ${b}/${t}`], one: ['at least one counter is red', t * t - b * b, `1 − P(both blue) = 1 − ${b}/${t} × ${b}/${t}`] }[k];
-      return F(W[1], t * t, lead + `Find the probability that ${W[0]}.${FRAC}` + ch, W[2] + '.');
+      const steps = k === 'mix' ? [S.fr(`Red then blue: ${r}/${t} × ${b}/${t} =`, r * b, t * t, [[r + b, 2 * t], [r * b, t], [r * r, t * t]], true),
+          S.fr(`Blue then red is the same. Add both ways: 2 × ${r * b}/${t * t}. In its simplest form:`, 2 * r * b, t * t, [[r * b, t * t], [2 * r * b, 2 * t * t], [r * b, 2 * t * t]])]
+        : k === 'one' ? [S.fr(`First find P(both blue) = ${b}/${t} × ${b}/${t} =`, b * b, t * t, [[2 * b, 2 * t], [r * r, t * t], [b, t]], true),
+          S.fr(`At least one red = 1 − ${b * b}/${t * t}. In its simplest form:`, t * t - b * b, t * t, [[b * b, t * t], [t * t - b, t * t], [r * r, t * t]])] : undefined;
+      return Object.assign(F(W[1], t * t, lead + `Find the probability that ${W[0]}.${FRAC}` + ch, W[2] + '.'), { steps });
     }),
     SK('at-least', 'C', 'At least one', () => {
-      const [a, b] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5], [5, 6], [3, 8], [5, 8], [7, 10]]);
-      return F(b * b - (b - a) * (b - a), b * b, `The probability that a seed grows is ${a}/${b}. Two seeds are planted and grow independently. Find the probability that at least one seed grows.${FRAC}`,
-        `1 − P(neither grows) = 1 − ${b - a}/${b} × ${b - a}/${b}.`);
+      const [a, b] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5], [5, 6], [3, 8], [5, 8], [7, 10]]), n = b - a;
+      return Object.assign(F(b * b - n * n, b * b, `The probability that a seed grows is ${a}/${b}. Two seeds are planted and grow independently. Find the probability that at least one seed grows.${FRAC}`,
+        `1 − P(neither grows) = 1 − ${n}/${b} × ${n}/${b}.`), { steps: [
+          S.fr(`The probability that one seed does not grow = 1 − ${a}/${b} =`, n, b, [[a, b], [b, n], [1, b]]),
+          S.fr(`Neither grows: ${fracAns(n, b).show} × ${fracAns(n, b).show} =`, n * n, b * b, [[2 * n, 2 * b], [a * a, b * b], [2 * n, b]], true),
+          S.fr(`At least one grows = 1 − P(neither). In its simplest form:`, b * b - n * n, b * b, [[n * n, b * b], [a * a, b * b], [2 * a, b]])] });
     }),
     SK('without', 'E', 'Without replacement', () => {
       const r = ri(2, 8), b = ri(2, 8), t = r + b, k = pick(['rr', 'same', 'mix']);
       const lead = `A bag has ${r} red and ${b} blue counters. Two counters are taken at random, without replacement. `;
-      if (k === 'rr') return F(r * (r - 1), t * (t - 1), lead + `Find the probability that both are red.${FRAC}`, `${r}/${t} × ${r - 1}/${t - 1}: after one red is taken there are ${r - 1} red out of ${t - 1}.`);
-      if (k === 'same') return F(r * (r - 1) + b * (b - 1), t * (t - 1), lead + `Find the probability that both are the same colour.${FRAC}`, `P(both red) + P(both blue) = ${r}/${t} × ${r - 1}/${t - 1} + ${b}/${t} × ${b - 1}/${t - 1}.`);
-      return F(2 * r * b, t * (t - 1), lead + `Find the probability that they are different colours.${FRAC}`, `Red then blue plus blue then red: ${r}/${t} × ${b}/${t - 1} + ${b}/${t} × ${r}/${t - 1}.`);
+      const RR = S.fr(`Both red: ${r}/${t} × ${r - 1}/${t - 1} =`, r * (r - 1), t * (t - 1), [[r * r, t * t], [r * (r - 1), t * t], [2 * r - 1, 2 * t - 1]], true);
+      if (k === 'rr') return Object.assign(F(r * (r - 1), t * (t - 1), lead + `Find the probability that both are red.${FRAC}`, `${r}/${t} × ${r - 1}/${t - 1}: after one red is taken there are ${r - 1} red out of ${t - 1}.`), { steps: [
+          S.fr(`P(the first is red) =`, r, t, [[b, t], [r, b], [r - 1, t - 1]]),
+          S.fr(`One red has gone. P(the second is red) =`, r - 1, t - 1, [[r, t], [r - 1, t], [r, t - 1]]),
+          S.fr(`Multiply: ${fracAns(r, t).show} × ${fracAns(r - 1, t - 1).show}. In its simplest form:`, r * (r - 1), t * (t - 1), [[r * r, t * t], [2 * r - 1, 2 * t - 1], [r * (r - 1), t * t]])] });
+      if (k === 'same') return Object.assign(F(r * (r - 1) + b * (b - 1), t * (t - 1), lead + `Find the probability that both are the same colour.${FRAC}`, `P(both red) + P(both blue) = ${r}/${t} × ${r - 1}/${t - 1} + ${b}/${t} × ${b - 1}/${t - 1}.`), { steps: [RR,
+          S.fr(`Both blue: ${b}/${t} × ${b - 1}/${t - 1} =`, b * (b - 1), t * (t - 1), [[b * b, t * t], [b * (b - 1), t * t], [2 * b - 1, 2 * t - 1]], true),
+          S.fr(`Add them. In its simplest form:`, r * (r - 1) + b * (b - 1), t * (t - 1), [[r * r + b * b, t * t], [2 * r * b, t * (t - 1)], [r * (r - 1) * b * (b - 1), (t * (t - 1)) ** 2]])] });
+      return Object.assign(F(2 * r * b, t * (t - 1), lead + `Find the probability that they are different colours.${FRAC}`, `Red then blue plus blue then red: ${r}/${t} × ${b}/${t - 1} + ${b}/${t} × ${r}/${t - 1}.`), { steps: [
+          S.fr(`Red then blue: ${r}/${t} × ${b}/${t - 1} =`, r * b, t * (t - 1), [[r * b, t * t], [r + b, 2 * t - 1], [r * (r - 1), t * (t - 1)]], true),
+          S.fr(`Blue then red is the same. Add both ways: 2 × ${r * b}/${t * (t - 1)}. In its simplest form:`, 2 * r * b, t * (t - 1), [[r * b, t * (t - 1)], [2 * r * b, t * t], [r * b, 2 * t * (t - 1)]])] });
     }),
     SK('tree-without', 'E', 'Tree diagrams without replacement', () => {
       const r = ri(2, 7), b = ri(2, 7), t = r + b, u = t - 1, ch = tree([`${r}/${t}`, `${b}/${t}`], [[`${r - 1}/${u}`, `${b}/${u}`], [`${r}/${u}`, `${b - 1}/${u}`]]), k = pick(['bb', 'mix', 'one']);
       const lead = `A bag has ${r} red and ${b} blue counters. Two counters are taken at random, without replacement. R is red and B is blue. `;
       const W = { bb: ['both counters are blue', b * (b - 1), `${b}/${t} × ${b - 1}/${u}`], mix: ['the counters are different colours', 2 * r * b, `${r}/${t} × ${b}/${u} + ${b}/${t} × ${r}/${u}`], one: ['at least one counter is red', t * u - b * (b - 1), `1 − P(both blue) = 1 − ${b}/${t} × ${b - 1}/${u}`] }[k];
-      return F(W[1], t * u, lead + `Find the probability that ${W[0]}.${FRAC}` + ch, W[2] + '.');
+      const BB = (fin) => S.fr(`Follow B then B: ${b}/${t} × ${b - 1}/${u} =`.replace(' =', fin ? '. In its simplest form:' : ' ='), b * (b - 1), t * u, [[b * b, t * t], [b * (b - 1), t * t], [2 * b - 1, t + u]], !fin);
+      const steps = k === 'bb' ? [S.fr(`After one blue is taken, how likely is a second blue? Read the B branch after B:`, b - 1, u, [[b, t], [b, u], [b - 1, t]]), BB(true)]
+        : k === 'one' ? [BB(false), S.fr(`At least one red = 1 − ${b * (b - 1)}/${t * u}. In its simplest form:`, t * u - b * (b - 1), t * u, [[b * (b - 1), t * u], [t * t - b * b, t * t], [r * (r - 1), t * u]])]
+        : [S.fr(`Red then blue: ${r}/${t} × ${b}/${u} =`, r * b, t * u, [[r * b, t * t], [r + b, t + u], [r * (r - 1), t * u]], true),
+          S.fr(`Blue then red: ${b}/${t} × ${r}/${u} =`, r * b, t * u, [[r * b, t * t], [r + b, t + u], [b * (b - 1), t * u]], true),
+          S.fr(`Add them: ${r * b}/${t * u} + ${r * b}/${t * u}. In its simplest form:`, 2 * r * b, t * u, [[r * b, t * u], [2 * r * b, 2 * t * u], [2 * r * b, t * t]])];
+      return Object.assign(F(W[1], t * u, lead + `Find the probability that ${W[0]}.${FRAC}` + ch, W[2] + '.'), { steps });
     }),
     SK('conditional', 'E', 'Conditional probability', () => {
-      const cols = picks(['Chess', 'Art', 'Music', 'Drama'], 3), g = [0, 1].map(() => cols.map(() => ri(3, 20))), ct = [0, 1, 2].map(j => g[0][j] + g[1][j]), rt = g.map(sum);
-      const tb = table([['', ...cols, 'Total'], ...[0, 1].map(i => ['Year ' + (10 + i), ...g[i], rt[i]]), ['Total', ...ct, rt[0] + rt[1]]], true);
+      const cols = picks(['Chess', 'Art', 'Music', 'Drama'], 3), g = [0, 1].map(() => cols.map(() => ri(3, 20))), ct = [0, 1, 2].map(j => g[0][j] + g[1][j]), rt = g.map(sum), all = rt[0] + rt[1];
+      const tb = table([['', ...cols, 'Total'], ...[0, 1].map(i => ['Year ' + (10 + i), ...g[i], rt[i]]), ['Total', ...ct, all]], true);
       const lead = 'The table shows the club chosen by students in Year 10 and Year 11. ';
-      if (R.rnd() < 0.5) { const j = ri(0, 2), i = ri(0, 1); return F(g[i][j], ct[j], lead + `A student who chose ${cols[j]} is picked at random. Find the probability that they are in Year ${10 + i}.${FRAC}` + tb, `Only look at the ${ct[j]} students who chose ${cols[j]}. ${g[i][j]} of them are in Year ${10 + i}.`); }
+      if (R.rnd() < 0.5) { const j = ri(0, 2), i = ri(0, 1); return Object.assign(F(g[i][j], ct[j], lead + `A student who chose ${cols[j]} is picked at random. Find the probability that they are in Year ${10 + i}.${FRAC}` + tb, `Only look at the ${ct[j]} students who chose ${cols[j]}. ${g[i][j]} of them are in Year ${10 + i}.`), { steps: [
+          S.num(`We already know they chose ${cols[j]}. How many students chose ${cols[j]}?`, ct[j], [all, rt[i], g[i][j]]),
+          S.num(`How many of them are in Year ${10 + i}?`, g[i][j], [g[1 - i][j], rt[i], ct[j]]),
+          S.fr(`Probability = ${g[i][j]} out of ${ct[j]}. In its simplest form:`, g[i][j], ct[j], [[g[i][j], all], [g[i][j], rt[i]], [ct[j], all]])] }); }
       const i = ri(0, 1), j = ri(0, 2);
-      return F(g[i][j], rt[i], lead + `A student in Year ${10 + i} is picked at random. Find the probability that they chose ${cols[j]}.${FRAC}` + tb, `Only look at the ${rt[i]} students in Year ${10 + i}. ${g[i][j]} of them chose ${cols[j]}.`);
+      return Object.assign(F(g[i][j], rt[i], lead + `A student in Year ${10 + i} is picked at random. Find the probability that they chose ${cols[j]}.${FRAC}` + tb, `Only look at the ${rt[i]} students in Year ${10 + i}. ${g[i][j]} of them chose ${cols[j]}.`), { steps: [
+          S.num(`We already know they are in Year ${10 + i}. How many students are in Year ${10 + i}?`, rt[i], [all, ct[j], g[i][j]]),
+          S.num(`How many of them chose ${cols[j]}?`, g[i][j], [g[1 - i][j], ct[j], rt[i]]),
+          S.fr(`Probability = ${g[i][j]} out of ${rt[i]}. In its simplest form:`, g[i][j], rt[i], [[g[i][j], all], [g[i][j], ct[j]], [rt[i], all]])] });
     })
   ];
 

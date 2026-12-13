@@ -125,9 +125,10 @@
     const s = String(typed).replace(/−/g, '-').replace(/,/g, '').trim();
     if (q.form === 'frac') {
       // A fraction answer must be in its simplest form; a whole-number answer may be typed as a whole number.
+      // A guided step marked loose takes any equal fraction, since only the final answer has to be simplified.
       const [n, d] = q.frac, m = s.match(/^(-?\d+)\/(\d+)$/);
-      if (m) { const a = +m[1], b = +m[2]; return b > 0 && b !== 1 && a * d === n * b && gcd(Math.abs(a), b) === 1; }
-      return d === 1 && /^-?\d+$/.test(s) && +s === n;
+      if (m) { const a = +m[1], b = +m[2]; return b > 0 && b !== 1 && a * d === n * b && (q.loose || gcd(Math.abs(a), b) === 1); }
+      return (d === 1 || q.loose) && /^-?\d+$/.test(s) && +s * d === n;
     }
     if (!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return false;
     const x = Number(s), want = round(q.answer, q.dp || 0);
@@ -210,13 +211,13 @@
   I.timeSteps = re => { for (const k of Object.keys(I.MODULES)) if (re.test(k)) for (const sk of I.MODULES[k]) { let most = 0; for (let i = 0; i < 12; i++) { const q = sk.gen(); if (q && q.steps) most = Math.max(most, q.steps.length); } if (most) sk.timeScale = Math.max(1.5, most * 0.8); } };
   I.S = {
     // Each builder adds near misses (one more, one less) after the planned wrong answers, so there are always two to offer.
-    num: (ask, v, alt) => ({ ask, answer: v, dp: 0, show: fmt(v), keys: 'num', alt: pickAlts(fmt(v), alt.concat([v + 1, v - 1, v + 2]).map(fmt), c => c === fmt(v)) }),
+    num: (ask, v, alt) => ({ ask, answer: v, dp: 0, show: fmt(v), keys: 'num', alt: pickAlts(fmt(v), alt.filter(a => Number.isFinite(a) && (!Number.isInteger(v) || Number.isInteger(a))).concat([v + 1, v - 1, v + 2]).map(fmt), c => c === fmt(v)) }),   // a whole-number step never offers a decimal choice, which would give the answer away
     ex: (ask, show, mode, alt, nf) => ({ ask, form: 'expr', expr: show, mode: mode || 'any', nf, show, keys: /y/.test(show) ? 'exprY' : 'expr', alt: pickAlts(show, alt.concat(show === '0' ? ['1', '−1'] : [show + ' + 1', show + ' − 1']), c => X().check({ form: 'expr', expr: show, mode: 'any' }, c)) }),
     eq: (ask, show, alt, single) => { const m = show.match(/^(.*) = (−?\d+)$/), near = m ? [1, -1, 2].map(d => `${m[1]} = ${fmt(+m[2].replace('−', '-') + d)}`) : [];
       return { ask, form: 'eq', expr: show, single: !!single, show, keys: /y/.test(show) ? 'eqY' : 'eq', alt: pickAlts(show, alt.concat(near), c => X().sameEquation(c, show)) }; },
     // S.dec  a number answer given to dp decimal places.
     dec: (ask, v, dp, alt) => { const r = round(v, dp); return { ask, answer: r, dp, show: fmt(r), keys: 'num', alt: pickAlts(fmt(r), alt.concat([r + 1, r - 1, r + 2]).map(x => fmt(round(x, dp))), c => c === fmt(r)) }; },
     // S.fr  a fraction answer n/d, simplified, typed with the / key; wrong answers are [n, d] pairs.
-    fr: (ask, n, d, alt) => { const f = fracAns(n, d); return Object.assign(f, { ask, keys: 'frac', alt: pickAlts(f.show, alt.concat([[n + d, d], [-n, d], [n, d + 1]]).filter(([, q]) => q !== 0).map(([p, q]) => fracAns(p, q).show), c => I.check(f, c)) }); }
+    fr: (ask, n, d, alt, loose) => { const f = fracAns(n, d); if (loose) f.loose = true; return Object.assign(f, { ask, keys: 'frac', alt: pickAlts(f.show, alt.concat([[n + d, d], [-n, d], [n, d + 1]]).filter(([, q]) => q !== 0).map(([p, q]) => fracAns(p, q).show), c => I.check(f, c)) }); }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
