@@ -378,11 +378,13 @@ input[type="text"].name:focus { outline: 2px solid var(--accent); outline-offset
           <button class="btn small" id="pickNone">Clear</button>
         </div>
 
+        <div id="modeBox">
         <span class="field-label">What to practise?</span>
         <div class="seg" id="modeSeg">
           <button data-mode="times" aria-pressed="true">× Times</button>
           <button data-mode="divide" aria-pressed="false">÷ Divide</button>
           <button data-mode="mixed" aria-pressed="false">Mixed</button>
+        </div>
         </div>
       </div>
 
@@ -844,10 +846,16 @@ function tilesHTML() {
     tile('Mistakes to fix', mist, mist ? 'See the Fix mistakes tab' : 'All clear');
 }
 
+/* ---------- free edition: multiplication only ---------- */
+// The open trainer asks × questions only. Missing-number and division questions are kept for students with an
+// account (coming later). Saved progress for them (prefs.mode, each fact's inv and mc) is left exactly as it is,
+// so nothing is lost when an account turns them back on.
+const FULL = false;
+
 /* ---------- practice setup ---------- */
 let selTables = new Set(state.prefs.tables);
 let selLength = state.prefs.length;
-let selMode = state.prefs.mode || 'times';
+let selMode = FULL ? (state.prefs.mode || 'times') : 'times';
 
 function renderPractice() {
   $('#homeTiles').innerHTML = tilesHTML();
@@ -864,7 +872,8 @@ function renderPractice() {
   $('#pathOfferText').textContent = `It picks your questions and unlocks one number at a time. From what you've already mastered, you'd start at up to ${state.stage} × ${state.stage}. Free practice stays one tap away.`;
   $('#homeTip').classList.toggle('hidden', !preview && (!(isIOS && !isStandalone) || !!state.prefs.homeTipSeen));
   $('#inAppWarn').classList.toggle('hidden', !(isInApp || preview));
-  $('#previewDiv').classList.toggle('hidden', !preview);
+  $('#previewDiv').classList.toggle('hidden', !preview || !FULL);
+  $('#modeBox').classList.toggle('hidden', !FULL);
   $('#previewBtn').textContent = preview ? 'Hide the preview' : 'Show all new messages';
   $$('#pathSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.path === state.prefs.path)));
   $('#guidedBox').classList.toggle('hidden', !guided);
@@ -878,7 +887,7 @@ function renderPath() {
   $('#pathBar').style.width = Math.min(100, Math.round(100 * m / need)) + '%';
   let inv1 = 0, inv2 = 0;
   for (let a = 1; a <= n; a++) for (let b = 1; b <= n; b++) { const v = invLevel(key(a, b)); if (v >= 1) inv1++; if (v >= 2) inv2++; }
-  const extra = inv1 ? ` Missing-number questions: ${inv1} fact${inv1 === 1 ? '' : 's'}.` + (inv2 ? ` Division: ${inv2}.` : '') : '';
+  const extra = FULL && inv1 ? ` Missing-number questions: ${inv1} fact${inv1 === 1 ? '' : 's'}.` + (inv2 ? ` Division: ${inv2}.` : '') : '';
   $('#pathNext').textContent = (n < 12
     ? (m >= need ? `${m} of ${n * n} facts mastered. Finish your next round to unlock the ${n + 1}s!`
                  : `${m} of ${n * n} facts mastered. Master ${need - m} more to unlock the ${n + 1}s.`)
@@ -896,7 +905,7 @@ function updateStart() {
     `${selLength} questions from the ${[...selTables].sort((a, b) => a - b).join(', ')} times table${n > 1 ? 's' : ''}.`;
   state.prefs.tables = [...selTables];
   state.prefs.length = selLength;
-  state.prefs.mode = selMode;
+  if (FULL) state.prefs.mode = selMode;
   if (n) $('#startHint').textContent += ` Level: ${DIFF_NAMES[state.diff]}.`;
   save();
 }
@@ -1046,7 +1055,8 @@ function nextQuestion() {
   // Same fact (a × b) can be asked three ways, so the saved stats stay the same.
   const kinds = ['times', 'divide', 'missing'];
   let kind;
-  if (quiz.style === 'mixed') kind = kinds[Math.floor(Math.random() * 3)];
+  if (!FULL) kind = 'times';
+  else if (quiz.style === 'mixed') kind = kinds[Math.floor(Math.random() * 3)];
   else if (quiz.style === 'path') {
     // Guided path: only question types this fact has unlocked. Mostly × , some of the others.
     const v = invLevel(item.k), roll = Math.random();
@@ -1414,7 +1424,7 @@ $('#importFile').addEventListener('change', e => {
       if (!d || typeof d.facts !== 'object' || !Array.isArray(d.sessions)) throw new Error('bad');
       if (!confirm('Replace the progress on this device with the backup?')) { e.target.value = ''; return; }
       state = normalize(d); seedState();
-      selTables = new Set(state.prefs.tables); selLength = state.prefs.length; selMode = state.prefs.mode;
+      selTables = new Set(state.prefs.tables); selLength = state.prefs.length; selMode = FULL ? state.prefs.mode : 'times';
       save(); renderProgress(); updateHeader();
       $('#settingsMsg').textContent = 'Backup loaded.';
     } catch (err) { $('#settingsMsg').textContent = 'That file is not a Times Tables Trainer backup.'; }
@@ -1424,7 +1434,7 @@ $('#importFile').addEventListener('change', e => {
 });
 $('#resetBtn').onclick = () => {
   if (!confirm('Delete ALL progress on this device? This cannot be undone. (Tip: save a backup first.)')) return;
-  state = blank(); seedState(); selTables = new Set(state.prefs.tables); selLength = state.prefs.length; selMode = state.prefs.mode;
+  state = blank(); seedState(); selTables = new Set(state.prefs.tables); selLength = state.prefs.length; selMode = FULL ? state.prefs.mode : 'times';
   save(); renderProgress(); updateHeader();
   $('#settingsMsg').textContent = 'All progress deleted.';
 };
