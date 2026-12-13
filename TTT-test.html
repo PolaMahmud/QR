@@ -322,7 +322,7 @@ input[type="text"].name:focus { outline: 2px solid var(--accent); outline-offset
     </nav>
   </header>
 
-  <div class="warn" id="testNote" style="background:var(--accent-soft);color:var(--ink)">Test copy. It started from a copy of the progress saved on this device. Nothing you do here changes the real trainer.</div>
+  <div class="warn" id="testNote" style="background:var(--accent-soft);color:var(--ink)">Test copy. It started from a copy of the progress saved on this device. Nothing you do here changes the real trainer.<br><button class="btn" id="previewBtn" style="margin-top:8px">Show all new messages</button></div>
   <div id="inAppWarn" class="warn hidden">You opened this inside another app, which can delete your progress when you close it. Open the link in Chrome or Safari instead.</div>
   <div id="storageWarn" class="warn hidden">This browser is not letting the page save, so progress will be lost when you close it. Try opening the file in Chrome, Edge or Firefox in a normal (not private) window.</div>
 
@@ -333,6 +333,10 @@ input[type="text"].name:focus { outline: 2px solid var(--accent); outline-offset
     <div class="card banner hidden" id="homeTip">
       <p><strong>Keep your progress safe on iPhone and iPad</strong><br><span>Safari can delete your progress if you don't practise for a week. Tap Share, then Add to Home Screen, and open the trainer from there.</span></p>
       <button class="btn" id="homeTipOk">Got it</button>
+    </div>
+
+    <div class="card banner hidden" id="previewDiv">
+      <p><strong>Preview: division comes sooner</strong><br><span>Once a fact's missing-number question is answered right without a hint, that fact starts asking division too, in about 1 in 4 of its questions.</span></p>
     </div>
 
     <div class="card banner hidden" id="pathOffer">
@@ -581,6 +585,7 @@ const UA = navigator.userAgent || '';
 const isIOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
 // In-app browsers that can wipe saved data on close. WhatsApp often opens a normal browser tab and can't always be detected.
+let preview = /[?&]preview\b/.test(location.search);
 const isInApp = /FBAN|FBAV|FB_IAB|Instagram|Snapchat|TikTok|musical_ly|BytedanceWebview|Line\/|WhatsApp/i.test(UA);
 
 /* ---------- helpers ---------- */
@@ -853,9 +858,12 @@ function renderPractice() {
   $$('#lengthSeg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.len === selLength)));
   $$('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === selMode)));
   const guided = state.prefs.path === 'guided';
-  $('#pathOffer').classList.toggle('hidden', guided || state.prefs.pathOffered || !state.sessions.length);
+  $('#pathOffer').classList.toggle('hidden', !preview && (guided || state.prefs.pathOffered || !state.sessions.length));
   $('#pathOfferText').textContent = `It picks your questions and unlocks one number at a time. From what you've already mastered, you'd start at up to ${state.stage} × ${state.stage}. Free practice stays one tap away.`;
-  $('#homeTip').classList.toggle('hidden', !(isIOS && !isStandalone) || !!state.prefs.homeTipSeen);
+  $('#homeTip').classList.toggle('hidden', !preview && (!(isIOS && !isStandalone) || !!state.prefs.homeTipSeen));
+  $('#inAppWarn').classList.toggle('hidden', !(isInApp || preview));
+  $('#previewDiv').classList.toggle('hidden', !preview);
+  $('#previewBtn').textContent = preview ? 'Hide the preview' : 'Show all new messages';
   $$('#pathSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.path === state.prefs.path)));
   $('#guidedBox').classList.toggle('hidden', !guided);
   $('#freeBox').classList.toggle('hidden', guided);
@@ -918,9 +926,10 @@ $('#pathSeg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   state.prefs.path = b.dataset.path; save(); renderPractice();
 });
-$('#pathOfferYes').onclick = () => { state.prefs.path = 'guided'; state.prefs.pathOffered = true; save(); renderPractice(); };
-$('#pathOfferNo').onclick = () => { state.prefs.pathOffered = true; save(); renderPractice(); };
-$('#homeTipOk').onclick = () => { state.prefs.homeTipSeen = true; save(); renderPractice(); };
+$('#previewBtn').onclick = () => { preview = !preview; renderPractice(); };
+$('#pathOfferYes').onclick = () => { if (preview) { $('#pathOffer').classList.add('hidden'); return; } state.prefs.path = 'guided'; state.prefs.pathOffered = true; save(); renderPractice(); };
+$('#pathOfferNo').onclick = () => { if (preview) { $('#pathOffer').classList.add('hidden'); return; } state.prefs.pathOffered = true; save(); renderPractice(); };
+$('#homeTipOk').onclick = () => { if (preview) { $('#homeTip').classList.add('hidden'); return; } state.prefs.homeTipSeen = true; save(); renderPractice(); };
 $('#startBtn').onclick = () => state.prefs.path === 'guided'
   ? startQuiz({ mode: 'practice', tables: TABLES.filter(t => t <= state.stage), maxMult: state.stage, length: selLength, style: 'path' })
   : startQuiz({ mode: 'practice', tables: [...selTables].sort((a, b) => a - b), length: selLength, style: selMode });
