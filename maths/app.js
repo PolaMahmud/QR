@@ -314,7 +314,14 @@
     const track = (name, href, value, total, note) => `<div class="track"><div class="row space"><a href="${href}"><b>${esc(name)}</b></a><span>${value} of ${total}</span></div><div class="pbar"><i style="width:${Math.round(value / total * 100)}%"></i></div><p class="hint-text" style="margin:4px 0 0">${esc(note)}</p></div>`;
     $('tracks').innerHTML = track('Times Tables Trainer', '../TTT', tm, 144, 'Times-table facts mastered.') +
       track('Quick mental arithmetic', 'mental.html', mDone, mSkills.length, 'Skills mastered' + (mm.level ? '. Warm-ups are at ' + MH.LEVEL_SHORT[mm.level] + '.' : '.')) +
-      '<p class="hint-text" style="margin-top:14px">46 more modules are being built. Each one will add its own track here.</p>';
+      ITEMS.CATALOGUE.filter(m => m.built && ITEMS.MODULES[m.id]).map(m => {
+        const sks = ITEMS.MODULES[m.id], mm2 = MH.loadModule(m.id);
+        const done = sks.filter(s => MH.skillLevel(mm2.skills[s.id], ITEMS.MODULE_TARGET[s.level]) === 3).length;
+        if (!done && !mm2.sessions.length) return '';
+        return track(m.name, m.href, done, sks.length, 'Skills mastered' + (mm2.level ? '. Practising at ' + MH.LEVEL_SHORT[mm2.level] + '.' : '.'));
+      }).join('') +
+      (() => { const left = ITEMS.CATALOGUE.filter(m => !m.built).length, started = ITEMS.CATALOGUE.filter(m => m.built && ITEMS.MODULES[m.id] && !MH.loadModule(m.id).sessions.length).length;
+        return '<p class="hint-text" style="margin-top:14px">' + (started ? started + ' ready module' + (started > 1 ? 's' : '') + ' will show here once you start ' + (started > 1 ? 'them' : 'it') + '. ' : '') + (left ? left + ' more module' + (left > 1 ? 's are' : ' is') + ' being built.' : '') + '</p>'; })();
     // Rewards
     const got = Object.fromEntries(p.rewards.map(r => [r.id, r]));
     const badges = MH.REWARDS;

@@ -8,6 +8,9 @@
   const round = (x, dp) => { const f = Math.pow(10, dp); return Math.round(x * f) / f; };
   const fmt = x => String(x).replace('-', '−');
   const DEG = Math.PI / 180;
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  // A fraction question's answer: simplest form, shown as n/d (or a whole number).
+  function fracAns(n, d) { if (d < 0) { n = -n; d = -d; } const g = gcd(Math.abs(n), d) || 1; n /= g; d /= g; return { answer: n / d, frac: [n, d], form: 'frac', show: d === 1 ? fmt(n) : fmt(n) + '/' + d, dp: 6 }; }
 
   /* ---------- catalogue: one ladder, 48 modules (level ranges are a first estimate) ---------- */
   const M = (id, strand, name, from, to, extra) => Object.assign({ id, strand, name, from, to }, extra || {});
@@ -120,6 +123,12 @@
   // An answer is right when it matches the expected value to the decimal places asked for.
   function check(q, typed) {
     const s = String(typed).replace(/−/g, '-').replace(/,/g, '').trim();
+    if (q.form === 'frac') {
+      // A fraction answer must be in its simplest form; a whole-number answer may be typed as a whole number.
+      const [n, d] = q.frac, m = s.match(/^(-?\d+)\/(\d+)$/);
+      if (m) { const a = +m[1], b = +m[2]; return b > 0 && b !== 1 && a * d === n * b && gcd(Math.abs(a), b) === 1; }
+      return d === 1 && /^-?\d+$/.test(s) && +s === n;
+    }
     if (!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return false;
     const x = Number(s), want = round(q.answer, q.dp || 0);
     return Math.abs(x - want) <= 0.5 * Math.pow(10, -(q.dp || 0)) + 1e-9;
@@ -129,7 +138,6 @@
   /* ---------- Quick mental arithmetic: 22 skills on the same ladder ---------- */
   // Each skill gives a question with a short "how to do it in your head" tip.
   const sq = n => n * n;
-  const gcd = (a, b) => b ? gcd(b, a % b) : a;
   const SK = (id, level, name, gen) => ({ id, level, name, gen });
   const MENTAL = [
     SK('m-bonds100', 'F', 'Number bonds to 100', () => { const a = ri(11, 89); const up = Math.ceil(a / 10) * 10;
@@ -190,5 +198,5 @@
   ];
   const MENTAL_TARGET = { F: 8000, S7: 10000, S8: 10000, S9: 12000, C: 15000, E: 15000 };
 
-  root.ITEMS = { R, ri, pick, round, fmt, CATALOGUE, fact, numeracySet, tapNumbers, PLACE, PLACE_LEVELS, check, MENTAL, MENTAL_TARGET };
+  root.ITEMS = { R, ri, pick, round, fmt, CATALOGUE, fact, numeracySet, tapNumbers, PLACE, PLACE_LEVELS, check, MENTAL, MENTAL_TARGET, gcd, fracAns, MODULES: {}, MODULE_TARGET: { F: 15000, S7: 20000, S8: 25000, S9: 30000, C: 40000, E: 50000 } };
 })(typeof window !== 'undefined' ? window : globalThis);

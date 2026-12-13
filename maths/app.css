@@ -361,3 +361,9 @@ input[type="text"].name:focus { outline: 2px solid var(--accent); outline-offset
 .reward .kind { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; font-weight: 650; }
 .theme-btn { display: inline-flex; align-items: center; gap: 8px; }
 .theme-btn i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+
+/* Module pages: longer word questions */
+.mistake-list.long { grid-template-columns: 1fr; }
+.mistake-list.long li b { font-size: 16px; font-weight: 600; display: block; }
+.question.long sup, .question.long sub { font-size: 0.7em; }
+.question small { display: block; font-size: 15px; font-weight: 500; color: var(--ink-2); margin-top: 6px; }
