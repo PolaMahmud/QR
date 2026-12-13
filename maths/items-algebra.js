@@ -72,14 +72,27 @@
         S.num(`Two numbers multiply to ${fmt(p * q)} and add to ${fmt(p + q)}. The smaller one is`, lo, [-lo, hi, -hi, lo - 1]),
         S.num('The larger one is', hi, [-hi, lo, -lo, hi + 1]),
         S.ex(`So ${e} =`, bracket(1, p) + bracket(1, q), 'factorised', [bracket(1, -p) + bracket(1, -q), bracket(1, p) + bracket(1, -q), bracket(1, p + q) + bracket(1, p * q)], 2)] }; }),
-    SK('diff-squares', 'C', 'Difference of two squares', () => { const a = ri(1, 4), b = ri(2, 12), t = R.rnd() < 0.5;
-      if (t) return { html: `x² − ${b * b} = (x + k)(x − k). Find k.`, answer: b, dp: 0, tip: `${b * b} = ${b}², so x² − ${b}² = (x + ${b})(x − ${b}).` };
-      return { html: `${a * a > 1 ? a * a : ''}x² − ${b * b} = (${a > 1 ? a : ''}x + k)(${a > 1 ? a : ''}x − k). Find k.`, answer: b, dp: 0, tip: `Both terms are squares: (${a > 1 ? a : ''}x)² and ${b}².` }; }),
+    SK('diff-squares', 'C', 'Difference of two squares', () => { const a = pick([1, 1, 2, 3]); let b = ri(2, 12); while (gcd(a, b) > 1) b = ri(2, 12);
+      const A = a > 1 ? a + 'x' : 'x', e = `${a > 1 ? a * a : ''}x² − ${b * b}`, steps = [];
+      if (a > 1) steps.push(S.ex(`${a * a}x² is a square. ${a * a}x² = ( ? )². What goes in the bracket?`, A, 'any', [`${a * a}x`, `${a}x²`, `${a * a / 2}x`]));
+      steps.push(S.num(`${b * b} is a square. ${b * b} = ( ? )². What goes in the bracket?`, b, [2 * b, b * b, b + 1]));
+      steps.push(S.ex(`So ${e} =`, `(${A} + ${b})(${A} − ${b})`, 'factorised', [`(${A} − ${b})²`, `(${A} + ${b})²`, `(${A} + ${b * b})(${A} − 1)`], 2));
+      return { html: `Factorise ${e}`, tip: `Both terms are squares: (${A})² and ${b}². A difference of two squares factorises as (${A} + ${b})(${A} − ${b}).`, steps }; }),
     SK('factorise-a', 'E', 'Factorise when x² has a coefficient', () => { const a = pick([2, 3, 5]), c = pick([1, 2, 3].filter(x => x !== a)); let b = nz(-7, 7), d = nz(-7, 7); while (gcd(a, Math.abs(b)) > 1) b = nz(-7, 7); while (gcd(c, Math.abs(d)) > 1) d = nz(-7, 7);
-      return { html: `${poly([[a * c, 2], [a * d + b * c, 1], [b * d, 0]])} = ${bracket(a, b)}(${c > 1 ? c : ''}x + k). Find k.`, answer: d, dp: 0, tip: `The number terms multiply to ${fmt(b * d)}, so ${par(b)} × k = ${fmt(b * d)}. Check the x terms add to ${term(a * d + b * c, 'x', 1)}.` }; }),
-    SK('expand-triple', 'E', 'Expand three brackets', () => { const p = nz(-4, 4), q = nz(-4, 4), r = nz(-4, 4), ask = pick(['a', 'b', 'c']);
-      const A = p + q + r, B = p * q + q * r + p * r, C = p * q * r;
-      return { html: `${bracket(1, p)}${bracket(1, q)}${bracket(1, r)} = x³ + ax² + bx + c. Find ${ask}.`, answer: ask === 'a' ? A : ask === 'b' ? B : C, dp: 0, tip: `Expand two brackets first: ${bracket(1, p)}${bracket(1, q)} = ${poly([[1, 2], [p + q, 1], [p * q, 0]])}. Then multiply by ${bracket(1, r)}.` }; })
+      const m = a * d + b * c, ac = a * c, bd = b * d; if (m === 0) return null;
+      const e = poly([[ac, 2], [m, 1], [bd, 0]]), lo = Math.min(a * d, b * c), hi = Math.max(a * d, b * c);
+      return { html: `Factorise ${e}`, tip: `Multiply ${ac} × ${par(bd)} = ${fmt(ac * bd)}. Find two numbers that multiply to ${fmt(ac * bd)} and add to ${fmt(m)}, split the middle term with them, then factorise in pairs.`, steps: [
+        S.num(`Multiply the x² number by the number term: ${ac} × ${par(bd)} =`, ac * bd, [ac + bd, -ac * bd, bd]),
+        S.num(`Two numbers multiply to ${fmt(ac * bd)} and add to ${fmt(m)}. The smaller one is`, lo, [-lo, hi, -hi]),
+        S.num('The larger one is', hi, [-hi, lo, -lo]),
+        S.ex(`Split the middle term into ${term(lo, 'x', 1)} and ${term(hi, 'x', 1)}, then factorise in pairs. So ${e} =`, bracket(a, b) + bracket(c, d), 'factorised', [bracket(a, d) + bracket(c, b), bracket(a, -b) + bracket(c, -d), bracket(a, b) + bracket(c, -d)], 2)] }; }),
+    SK('expand-triple', 'E', 'Expand three brackets', () => { const p = nz(-4, 4), q = nz(-4, 4), r = nz(-4, 4);
+      const B3 = bracket(1, p) + bracket(1, q) + bracket(1, r), Q = poly([[1, 2], [p + q, 1], [p * q, 0]]);
+      return { html: `Expand ${B3}`, tip: `Expand two brackets first: ${bracket(1, p)}${bracket(1, q)} = ${Q}. Then multiply every term by x and by ${par(r)}, and collect.`, steps: [
+        S.ex(`First, ${bracket(1, p)}${bracket(1, q)} =`, Q, 'expanded', [poly([[1, 2], [p * q, 1], [p + q, 0]]), poly([[1, 2], [p * q, 0]]), poly([[1, 2], [p + q, 1], [-p * q, 0]])]),
+        S.ex(`x × (${Q}) =`, poly([[1, 3], [p + q, 2], [p * q, 1]]), 'expanded', [poly([[1, 2], [p + q, 1], [p * q, 0]]), poly([[1, 3], [p + q, 2], [p * q, 0]]), poly([[1, 3], [p + q, 1], [p * q, 0]])]),
+        S.ex(`${par(r)} × (${Q}) =`, poly([[r, 2], [r * (p + q), 1], [r * p * q, 0]]), 'expanded', [poly([[r, 2], [p + q, 1], [p * q, 0]]), poly([[-r, 2], [-r * (p + q), 1], [-r * p * q, 0]]), poly([[r, 3], [r * (p + q), 2], [r * p * q, 1]])]),
+        S.ex(`Collect like terms. So ${B3} =`, poly([[1, 3], [p + q + r, 2], [p * q + q * r + p * r, 1], [p * q * r, 0]]), 'expanded', [poly([[1, 3], [p + q + r, 2], [p * q + q * r + p * r, 1], [-p * q * r, 0]]), poly([[1, 3], [p * q * r, 0]]), poly([[1, 3], [p + q + r, 2], [p * q * r, 1], [p * q + q * r + p * r, 0]])])] }; })
   ];
 
   M['a-linear'] = [
@@ -101,10 +114,15 @@
       if (n > 1) steps.push(S.eq(`Divide both sides by ${n}:`, `x = ${fmt(x)}`, [`x = ${fmt(-x)}`, `x = ${fmt(x + 1)}`, `x = ${fmt(d - k * b - n)}`], true));
       return { html: `Solve ${k}${bracket(1, b)} = ${poly([[c, 1], [d, 0]])}`, tip: 'Expand the bracket first, then get the x terms on one side.', steps }; }),
     SK('frac-eq', 'S9', 'Equations with fractions', () => { if (R.rnd() < 0.5) { const d = ri(2, 6), x = ri(-5, 15), b = nz(-6, 6), r = (x + b) / d;
-        if (Number.isInteger(r)) return { html: `Solve <sup>${poly([[1, 1], [b, 0]])}</sup>⁄<sub>${d}</sub> = ${fmt(r)}`, answer: x, dp: 0, tip: `Multiply both sides by ${d} first.` }; }
+        if (Number.isInteger(r)) return { html: `Solve <sup>${poly([[1, 1], [b, 0]])}</sup>⁄<sub>${d}</sub> = ${fmt(r)}`, tip: `Multiply both sides by ${d} first. Then ${b > 0 ? 'subtract' : 'add'} ${Math.abs(b)}.`, steps: [
+          S.eq(`Multiply both sides by ${d}:`, `${poly([[1, 1], [b, 0]])} = ${fmt(d * r)}`, [`${poly([[1, 1], [b, 0]])} = ${fmt(r)}`, `${poly([[1, 1], [d * b, 0]])} = ${fmt(d * r)}`, `${poly([[1, 1], [b, 0]])} = ${fmt(d + r)}`]),
+          S.eq(`${b > 0 ? 'Subtract' : 'Add'} ${Math.abs(b)} on both sides:`, `x = ${fmt(x)}`, [`x = ${fmt(d * r + b)}`, `x = ${fmt(-x)}`, `x = ${fmt(r - b)}`], true)] }; }
       // (2x + b)/3 = (x + k)/2  ->  2(2x + b) = 3(x + k)  ->  x = 3k − 2b
-      const b = nz(-5, 5), k = nz(-6, 6);
-      return { html: `Solve <sup>${poly([[2, 1], [b, 0]])}</sup>⁄<sub>3</sub> = <sup>${poly([[1, 1], [k, 0]])}</sup>⁄<sub>2</sub>`, answer: 3 * k - 2 * b, dp: 0, tip: `Cross-multiply: 2${bracket(2, b)} = 3${bracket(1, k)}. Then solve.` }; }),
+      const b = nz(-5, 5), k = nz(-6, 6), x = 3 * k - 2 * b;
+      return { html: `Solve <sup>${poly([[2, 1], [b, 0]])}</sup>⁄<sub>3</sub> = <sup>${poly([[1, 1], [k, 0]])}</sup>⁄<sub>2</sub>`, tip: `Multiply both sides by 6 to clear the fractions: 2${bracket(2, b)} = 3${bracket(1, k)}. Then solve.`, steps: [
+        S.eq('Multiply both sides by 6 and expand:', `${poly([[4, 1], [2 * b, 0]])} = ${poly([[3, 1], [3 * k, 0]])}`, [`${poly([[2, 1], [b, 0]])} = ${poly([[1, 1], [k, 0]])}`, `${poly([[6, 1], [3 * b, 0]])} = ${poly([[2, 1], [2 * k, 0]])}`, `${poly([[4, 1], [b, 0]])} = ${poly([[3, 1], [k, 0]])}`, `${poly([[4, 1], [2 * b, 0]])} = ${poly([[3, 1], [2 * k, 0]])}`, `${poly([[4, 1], [2 * b, 0]])} = ${poly([[3, 1], [-3 * k, 0]])}`]),
+        S.eq('Take 3x from both sides:', `${poly([[1, 1], [2 * b, 0]])} = ${fmt(3 * k)}`, [`${poly([[7, 1], [2 * b, 0]])} = ${fmt(3 * k)}`, `${poly([[1, 1], [2 * b, 0]])} = ${fmt(-3 * k)}`, `${poly([[1, 1], [2 * b, 0]])} = ${fmt(k)}`]),
+        S.eq(`${2 * b > 0 ? 'Subtract' : 'Add'} ${Math.abs(2 * b)} on both sides:`, `x = ${fmt(x)}`, [`x = ${fmt(3 * k + 2 * b)}`, `x = ${fmt(-x)}`, `x = ${fmt(k - b)}`], true)] }; }),
     SK('inequality', 'S9', 'Solve inequalities', () => { const a = ri(2, 8), x = ri(-4, 10), b = nz(-12, 12), s = pick(['<', '≤', '>', '≥']), E = t => t.replace('<', '&lt;').replace('>', '&gt;');
       return { html: `Solve ${poly([[a, 1], [b, 0]])} ${E(s)} ${a * x + b}. The answer is x ${E(s)} k. Find k.`, answer: x, dp: 0, tip: `Solve it like an equation: ${b > 0 ? 'subtract' : 'add'} ${Math.abs(b)}, then divide by ${a}. The sign stays the same because ${a} is positive.` }; }),
     SK('ineq-integers', 'C', 'Integers that satisfy an inequality', () => { const a = ri(2, 3), b = nz(-5, 5); const lo = ri(-8, 0), hi = lo + ri(6, 14);
@@ -184,23 +202,51 @@
       steps.push(Object.assign(S.eq(a * x === 0 ? 'Put x = 0 into the first equation:' : `Put x = ${fmt(x)} into the first equation and ${a * x > 0 ? 'take ' + fmt(a * x) + ' from' : 'add ' + fmt(-a * x) + ' to'} both sides:`, `${term(b, 'y', 1)} = ${fmt(b * y)}`, [`${term(b, 'y', 1)} = ${fmt(e1 + a * x)}`, `${term(b, 'y', 1)} = ${fmt(e1)}`, `${term(b, 'y', 1)} = ${fmt(-b * y)}`], b === 1), { keys: 'eqY' }));
       if (b > 1) steps.push(Object.assign(S.eq(`Divide both sides by ${b}:`, `y = ${fmt(y)}`, [`y = ${fmt(-y)}`, `y = ${fmt(y + 1)}`, `y = ${fmt(b * y - b)}`], true), { keys: 'eqY' }));
       return { html: `${eq(a, b)} = ${fmt(e1)}<br>${eq(c, -b)} = ${fmt(c * x - b * y)}<br><small>Solve for x and y.</small>`, tip: `Add the two equations: + ${term(b, 'y', 1)} and − ${term(b, 'y', 1)} cancel, leaving only x.`, steps }; }),
-    SK('sim-multiply', 'C', 'Elimination after multiplying', () => { const x = ri(-5, 6), y = ri(-5, 6); const a = ri(2, 5), b = ri(1, 4), c = ri(1, 4), d = ri(2, 5); if (a * d === b * c) return null; const ask = pick(['x', 'y']);
-      const eq = (p, q) => `${term(p, 'x', 1)} ${q < 0 ? '−' : '+'} ${term(Math.abs(q), 'y', 1)}`;
-      return { html: `${eq(a, b)} = ${a * x + b * y}<br>${eq(c, -d)} = ${c * x - d * y}<br><small>Find ${ask}.</small>`, answer: ask === 'x' ? x : y, dp: 0, tip: 'Multiply one or both equations so a letter has the same number in front, then add or subtract to remove it.' }; }),
+    SK('sim-multiply', 'C', 'Elimination after multiplying', () => { const x = ri(-5, 6), y = ri(-5, 6); const a = ri(2, 5), b = ri(1, 4), c = ri(1, 4), d = ri(2, 5);
+      const eq = (p, q) => `${term(p, 'x', 1)} ${q < 0 ? '−' : '+'} ${term(Math.abs(q), 'y', 1)}`, e1 = a * x + b * y, e2 = c * x - d * y, n = a * d + b * c;
+      const steps = [S.eq(`Multiply the first equation by ${d}, so the y terms match:`, `${eq(a * d, b * d)} = ${fmt(d * e1)}`, [`${eq(a * d, b)} = ${fmt(d * e1)}`, `${eq(a * d, b * d)} = ${fmt(e1)}`, `${eq(a, b * d)} = ${fmt(d * e1)}`])];
+      if (b > 1) steps.push(S.eq(`Multiply the second equation by ${b}:`, `${eq(b * c, -b * d)} = ${fmt(b * e2)}`, [`${eq(b * c, -d)} = ${fmt(b * e2)}`, `${eq(b * c, -b * d)} = ${fmt(e2)}`, `${eq(c, -b * d)} = ${fmt(b * e2)}`]));
+      steps.push(S.eq('Add the two equations. The y terms cancel:', `${term(n, 'x', 1)} = ${fmt(n * x)}`, [`${term(a * d - b * c, 'x', 1)} = ${fmt(d * e1 - b * e2)}`, `${term(n, 'x', 1)} = ${fmt(d * e1 - b * e2)}`, `${term(n, 'x', 1)} = ${fmt(-n * x)}`]));
+      steps.push(S.eq(`Divide both sides by ${n}:`, `x = ${fmt(x)}`, [`x = ${fmt(-x)}`, `x = ${fmt(x + 1)}`, `x = ${fmt(n * x - n)}`], true));
+      steps.push(S.eq(a * x === 0 ? 'Put x = 0 into the first equation:' : `Put x = ${fmt(x)} into the first equation and ${a * x > 0 ? 'take ' + fmt(a * x) + ' from' : 'add ' + fmt(-a * x) + ' to'} both sides:`, `${term(b, 'y', 1)} = ${fmt(b * y)}`, [`${term(b, 'y', 1)} = ${fmt(e1 + a * x)}`, `${term(b, 'y', 1)} = ${fmt(e1)}`, `${term(b, 'y', 1)} = ${fmt(-b * y)}`], b === 1));
+      if (b > 1) steps.push(S.eq(`Divide both sides by ${b}:`, `y = ${fmt(y)}`, [`y = ${fmt(-y)}`, `y = ${fmt(y + 1)}`, `y = ${fmt(b * y - b)}`], true));
+      return { html: `${eq(a, b)} = ${fmt(e1)}<br>${eq(c, -d)} = ${fmt(e2)}<br><small>Solve for x and y.</small>`, tip: `Multiply so the y terms have the same number in front (${b * d}y), then add the equations to remove y.`, steps }; }),
     SK('sim-context', 'C', 'Simultaneous equations in context', () => { const pa = ri(2, 9) * 10, pb = ri(2, 9) * 10 + 5, n1 = ri(2, 5), m1 = ri(1, 4), n2 = ri(1, 4), m2 = ri(2, 5); if (n1 * m2 === n2 * m1) return null; const ask = pick(['a', 'b']);
-      const A = n => n + (n === 1 ? ' apple' : ' apples'), B = n => n + (n === 1 ? ' banana' : ' bananas');
-      return { html: `${A(n1)} and ${B(m1)} cost ${n1 * pa + m1 * pb} cents. ${A(n2)} and ${B(m2)} cost ${n2 * pa + m2 * pb} cents. How much is one ${ask === 'a' ? 'apple' : 'banana'}, in cents?`, answer: ask === 'a' ? pa : pb, dp: 0, tip: 'Write two equations, one for each shopping list, and solve them together.' }; }),
+      const A = n => n + (n === 1 ? ' apple' : ' apples'), B = n => n + (n === 1 ? ' banana' : ' bananas'), T1 = n1 * pa + m1 * pb, T2 = n2 * pa + m2 * pb;
+      const eq = (p, q) => `${term(p, 'x', 1)} + ${term(q, 'y', 1)}`;
+      // Remove the letter that is not asked for: match its numbers by the lowest common multiple, then subtract.
+      const t = ask === 'a' ? 'x' : 'y', o = ask === 'a' ? 'y' : 'x', c1 = ask === 'a' ? m1 : n1, c2 = ask === 'a' ? m2 : n2, L = c1 * c2 / gcd(c1, c2), k1 = L / c1, k2 = L / c2;
+      const u1 = ask === 'a' ? n1 : m1, u2 = ask === 'a' ? n2 : m2, D = Math.abs(u1 * k1 - u2 * k2), val = ask === 'a' ? pa : pb;
+      const mul = [k1 > 1 ? `the first equation by ${k1}` : '', k2 > 1 ? `the second by ${k2}` : ''].filter(Boolean).join(' and ');
+      const steps = [
+        S.eq('Let x be the price of one apple and y the price of one banana, in cents. Write the first shopping list as an equation:', `${eq(n1, m1)} = ${T1}`, [`${eq(m1, n1)} = ${T1}`, `${eq(n1, m1)} = ${T2}`]),
+        S.eq('Now the second shopping list:', `${eq(n2, m2)} = ${T2}`, [`${eq(m2, n2)} = ${T2}`, `${eq(n2, m2)} = ${T1}`]),
+        S.eq(`${mul ? 'Multiply ' + mul + ', then s' : 'S'}ubtract one equation from the other. The ${o} terms cancel:`, `${term(D, t, 1)} = ${fmt(D * val)}`, [`${term(u1 * k1 + u2 * k2, t, 1)} = ${fmt(k1 * T1 + k2 * T2)}`, `${term(D, t, 1)} = ${fmt(Math.abs(k1 * T1 - T2))}`, `${term(D, t, 1)} = ${fmt(Math.abs(T1 - T2))}`], D === 1)];
+      if (D > 1) steps.push(S.eq(`Divide both sides by ${D}:`, `${t} = ${val}`, [`${t} = ${val + 10}`, `${t} = ${val - 5}`, `${t} = ${fmt(D * val - D)}`], true));
+      return { html: `${A(n1)} and ${B(m1)} cost ${T1} cents. ${A(n2)} and ${B(m2)} cost ${T2} cents. How much is one ${ask === 'a' ? 'apple' : 'banana'}, in cents?`, tip: 'Write two equations, one for each shopping list, and solve them together.', steps }; }),
     SK('sim-quad', 'E', 'A line and a curve', () => { const r1 = ri(-5, 5); let r2 = ri(-5, 5); while (r2 === r1) r2 = ri(-5, 5); const m = nz(-3, 4), k = ri(-6, 6), p = m - (r1 + r2), q = k + r1 * r2;
-      return { html: `y = ${poly([[1, 2], [p, 1], [q, 0]])}<br>y = ${poly([[m, 1], [k, 0]])}<br><small>Find the larger x value where they meet.</small>`, answer: Math.max(r1, r2), dp: 2, tip: `Set them equal: ${poly([[1, 2], [p, 1], [q, 0]])} = ${poly([[m, 1], [k, 0]])}, rearrange to = 0 and factorise.` }; })
+      const fac = (a, b) => [a, b].map(r => r === 0 ? 'x' : bracket(1, -r)).join(''), quad = poly([[1, 2], [-(r1 + r2), 1], [r1 * r2, 0]]), lo = Math.min(r1, r2), hi = Math.max(r1, r2);
+      return { html: `y = ${poly([[1, 2], [p, 1], [q, 0]])}<br>y = ${poly([[m, 1], [k, 0]])}<br><small>Find the larger x value where they meet.</small>`, tip: `Set them equal: ${poly([[1, 2], [p, 1], [q, 0]])} = ${poly([[m, 1], [k, 0]])}, rearrange to = 0 and factorise.`, steps: [
+        S.eq('Set the two equal and move everything to one side:', `${quad} = 0`, [`${poly([[1, 2], [p + m, 1], [q + k, 0]])} = 0`, `${poly([[1, 2], [p, 1], [q - k, 0]])} = 0`, `${poly([[1, 2], [p - m, 1], [q, 0]])} = 0`]),
+        S.ex(`Factorise ${quad}:`, fac(r1, r2), 'factorised', [fac(-r1, -r2), fac(r1, -r2), fac(r2 + 1, r1 - 1)], 2),
+        S.num('So the larger x value is', hi, [-hi, lo, -lo])] }; })
   ];
 
   M['a-quadratics'] = [
     SK('solve-factor', 'S9', 'Solve by factorising', () => { const p = ri(-8, 8); let q = ri(-8, 8); while (q === p) q = ri(-8, 8); const big = pick([true, false]);
-      return { html: `Solve ${poly([[1, 2], [-(p + q), 1], [p * q, 0]])} = 0. Give the ${big ? 'larger' : 'smaller'} solution.`, answer: big ? Math.max(p, q) : Math.min(p, q), dp: 0, tip: `Factorise into (x − a)(x − b): find two numbers that multiply to ${fmt(p * q)} and add to ${fmt(-(p + q))}, then change their signs.` }; }),
+      const fac = (a, b) => [a, b].map(r => r === 0 ? 'x' : bracket(1, -r)).join(''), quad = poly([[1, 2], [-(p + q), 1], [p * q, 0]]), ans = big ? Math.max(p, q) : Math.min(p, q), other = big ? Math.min(p, q) : Math.max(p, q);
+      return { html: `Solve ${quad} = 0. Give the ${big ? 'larger' : 'smaller'} solution.`, tip: `Factorise into (x − a)(x − b): find two numbers that multiply to ${fmt(p * q)} and add to ${fmt(-(p + q))}. Each bracket can be 0, so change their signs.`, steps: [
+        S.ex(`Factorise ${quad}:`, fac(p, q), 'factorised', [fac(-p, -q), fac(p, -q), fac(p + 1, q - 1)], 2),
+        S.num(`Each bracket can equal 0. So the ${big ? 'larger' : 'smaller'} solution is`, ans, [-ans, other, -other])] }; }),
     SK('solve-square', 'C', 'Solve ax² = b', () => { const a = ri(2, 5), x = ri(2, 12), c = ri(0, 1) ? ri(1, 20) : 0;
       return { html: `Solve ${a}x²${c ? ' + ' + c : ''} = ${a * x * x + c}. Give the positive solution.`, answer: x, dp: 2, tip: `${c ? 'Subtract ' + c + ', then d' : 'D'}ivide by ${a}, then square root.` }; }),
-    SK('complete-square', 'C', 'Complete the square', () => { const h = nz(-6, 6), k = ri(-15, 10), ask = pick(['a', 'b']);
-      return { html: `${poly([[1, 2], [2 * h, 1], [h * h + k, 0]])} = (x + a)² + b. Find ${ask}.`, answer: ask === 'a' ? h : k, dp: 0, tip: `a is half of ${fmt(2 * h)}. Then b = ${fmt(h * h + k)} − a².` }; }),
+    SK('complete-square', 'C', 'Complete the square', () => { const h = nz(-6, 6), k = ri(-15, 10), c = h * h + k, e = poly([[1, 2], [2 * h, 1], [c, 0]]);
+      const sq = (a, b) => `(x${sgn(a)})²${b ? sgn(b) : ''}`;
+      return { html: `Write ${e} in the form (x + a)² + b`, tip: `a is half of ${fmt(2 * h)}. (x${sgn(h)})² gives an extra ${h * h}, so take it away: b = ${fmt(c)} − ${h * h}.`, steps: [
+        S.num(`Half of ${fmt(2 * h)} is`, h, [2 * h, -h, h * h]),
+        S.num(`(x${sgn(h)})² = x² ${sgn(2 * h).trim()}x + ${h * h}. The extra number to take away is`, h * h, [2 * h, -h * h, h]),
+        S.num(`${fmt(c)} − ${h * h} =`, k, [c + h * h, -k, k + 1]),
+        S.ex(`So ${e} =`, sq(h, k), 'square', [sq(h, c), sq(-h, k), sq(2 * h, k)])] }; }),
     SK('formula', 'E', 'The quadratic formula', () => { const a = ri(1, 4), b = ri(-9, 9), c = ri(-12, -1), D = b * b - 4 * a * c, big = pick([true, false]); const r = [(-b + Math.sqrt(D)) / (2 * a), (-b - Math.sqrt(D)) / (2 * a)];
       if (Number.isInteger(r[0] * 100)) return null;
       return { html: `Solve ${poly([[a, 2], [b, 1], [c, 0]])} = 0. Give the ${big ? 'larger' : 'smaller'} solution to 2 decimal places.`, answer: round(big ? Math.max(...r) : Math.min(...r), 2), dp: 2, tip: `x = (−b ± √(b² − 4ac)) ÷ 2a, with a = ${a}, b = ${fmt(b)}, c = ${fmt(c)}. b² − 4ac = ${fmt(D)}.` }; }),
@@ -262,6 +308,6 @@
 
   for (const k of Object.keys(M)) if (/^a-/.test(k)) M[k] = M[k].map(wrap);
   // A guided question has several lines of working, so it gets more time before it counts as slow.
-  for (const k of Object.keys(M)) if (/^a-/.test(k)) for (const sk of M[k]) { const q = sk.gen(); if (q.steps) sk.timeScale = Math.max(1.5, q.steps.length * 0.8); }
+  for (const k of Object.keys(M)) if (/^a-/.test(k)) for (const sk of M[k]) { let most = 0; for (let i = 0; i < 12; i++) { const q = sk.gen(); if (q.steps) most = Math.max(most, q.steps.length); } if (most) sk.timeScale = Math.max(1.5, most * 0.8); }
   for (const m of I.CATALOGUE) if (I.MODULES[m.id] && I.MODULES[m.id].length && !m.built) { m.built = true; m.href = 'module.html?m=' + m.id; }
 })(typeof window !== 'undefined' ? window : globalThis);

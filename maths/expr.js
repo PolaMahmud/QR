@@ -3,6 +3,7 @@
    On top of "same value", a step can ask for a form:
      expanded    no brackets left and like terms collected (3x + 15, not 3(x + 5) or 2x + x + 15)
      factorised  a product with at least nf factors that contain a letter, each bracket fully factorised
+     square      a completed square: (x + a)² + b
      any         same value, any form
      eq          an equation equal to the expected one (sides may be swapped): 3x = 15 or 15 = 3x
    Loaded after items.js; adds ITEMS.expr and lets ITEMS.check mark answers with form 'expr' or 'eq'. */
@@ -109,6 +110,15 @@
     if (n.t === 'pow' && n.b.t === 'br') return Array(n.e).fill(n.b);
     return [n];
   }
+  // Completed square: one squared bracket holding the letter, plus or minus a number, like (x + 3)² − 5.
+  function completed(r) {
+    const t = r.tree, items = t.t === 'sum' ? t.items.map(i => i.node) : [t];
+    const lettered = items.filter(n => P.hasVar(value(n)));
+    if (lettered.length !== 1) return false;
+    const n = lettered[0], core = n.t === 'prod' && !n.div.length ? n.f.filter(f => P.hasVar(value(f))) : [n.t === 'neg' ? n.a : n];
+    if (core.length !== 1 || core[0].t !== 'pow' || core[0].b.t !== 'br' || core[0].e !== 2) return false;
+    return items.length <= 2 && items.every(x => x === n || (!hasBracket(x) && P.isConst(value(x))));   // one number after the square, collected
+  }
   function factorised(r, nf) {
     const top = r.tree.t === 'neg' ? r.tree.a : r.tree;
     if (top.t === 'sum') return false;                        // still a sum of terms, so not factorised
@@ -135,6 +145,7 @@
     if (!r || !want || !P.eq(r.val, want.val)) return false;
     if (q.mode === 'expanded') return expanded(r);
     if (q.mode === 'factorised') return factorised(r, q.nf);
+    if (q.mode === 'square') return completed(r);
     return true;
   }
   // Same equation up to multiplying both sides by a number (2x = 12 and 4x = 24): used to keep such lines out of the wrong choices.
