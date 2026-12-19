@@ -401,3 +401,22 @@ svg.dg text.s { font-size: 14px; font-weight: 500; }
 .mods li .vid { margin-left: auto; margin-right: 8px; font-size: 12.5px; white-space: nowrap; text-decoration: none; padding: 3px 8px; border-radius: 999px; border: 1px solid currentColor; opacity: .85; }
 .vid-line { margin-top: 8px; font-size: 13.5px; }
 .vid-line a { font-weight: 600; }
+
+/* Student accounts: account bar, sign-in dialogs, teacher roster */
+.acct { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 12px; padding: 8px 12px; border-radius: 12px; background: var(--card-2); font-size: 14px; color: var(--ink-2); }
+.acct b { color: var(--ink); }
+.acct-dialog { border: 1px solid var(--border); border-radius: 16px; padding: 20px; background: var(--card); color: var(--ink); width: min(420px, calc(100vw - 32px)); box-shadow: var(--shadow); }
+.acct-dialog::backdrop { background: rgba(0,0,0,.35); }
+.acct-dialog h2 { font-size: 17px; margin: 0 0 4px; }
+.acct-dialog .lead { color: var(--ink-2); margin: 0 0 8px; font-size: 14.5px; }
+.acct-form input.name, .card form input.name { width: 100%; min-width: 0; box-sizing: border-box; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--axis); background: var(--card); color: var(--ink); }
+.card form .row input.name { width: auto; flex: 1; }
+.acct-err { min-height: 1.2em; margin: 10px 0 0; font-size: 14px; color: var(--bad-ink); }
+.acct-col { flex-direction: column; align-items: stretch; }
+.table-wrap { overflow-x: auto; }
+table.roster { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.roster th, table.roster td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--grid); }
+table.roster th { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+table.roster td.lv { font-size: 13px; line-height: 1.45; white-space: nowrap; }
+table.roster td.acts { white-space: nowrap; }
+table.roster tr.off td { opacity: .6; }

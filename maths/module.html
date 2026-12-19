@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Maths Hub module (test page)</title>
 <meta name="theme-color" content="#2a78d6">
-<link rel="stylesheet" href="app.css?v=9">
+<link rel="stylesheet" href="app.css?v=10">
 </head>
 <body>
 <div class="wrap">
@@ -78,6 +78,9 @@
     </div>
   </section>
 </div>
+<script src="cloud-config.js?v=1"></script>
+<script src="cloud.js?v=1"></script>
+<script src="sync.js?v=1"></script>
 <script src="keypad.js?v=1"></script>
 <script src="engine.js?v=4"></script>
 <script src="items.js?v=7"></script>
@@ -88,6 +91,9 @@
 <script src="items-statistics.js?v=3"></script>
 <script src="items-foundations.js?v=1"></script>
 <script src="items-videos.js?v=1"></script>
-<script src="module.js?v=6"></script>
+<script>
+  // The page starts once a signed-in student's progress is fetched (or straight away offline and without an account).
+  MHSync.start(function () { var s = document.createElement('script'); s.src = 'module.js?v=6'; document.body.appendChild(s); });
+</script>
 </body>
 </html>

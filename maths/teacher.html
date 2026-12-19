@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Maths Hub: teacher (test page)</title>
+<meta name="theme-color" content="#2a78d6">
+<link rel="stylesheet" href="app.css?v=10">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">M</div>
+      <div><h1>Maths Hub</h1><p class="sub">Teacher page</p></div>
+    </div>
+    <div class="row" id="who"></div>
+  </header>
+
+  <div class="warn" id="testNote">Test page for student accounts.</div>
+  <div class="warn hidden" id="notSetUp">Student accounts are not switched on yet.</div>
+
+  <!-- Sign in -->
+  <section id="signin" class="hidden">
+    <div class="card">
+      <h2>Teacher sign in</h2>
+      <form id="signinForm">
+        <label class="field-label" for="tEmail">Email</label>
+        <input id="tEmail" type="email" class="name" autocomplete="username" required>
+        <label class="field-label" for="tPass">Password</label>
+        <input id="tPass" type="password" class="name" autocomplete="current-password" required>
+        <p class="acct-err" id="signinErr" role="alert"></p>
+        <div class="actions"><button class="btn primary" id="signinBtn">Sign in</button></div>
+      </form>
+      <p class="hint-text">First time here? <button class="btn small" id="toSetup">Set up the teacher account</button></p>
+    </div>
+  </section>
+
+  <!-- First-time setup with the one-time setup code -->
+  <section id="setup" class="hidden">
+    <div class="card">
+      <h2>Set up the teacher account</h2>
+      <p class="lead">This works once, with the setup code. Choose the email and password you will sign in with.</p>
+      <form id="setupForm">
+        <label class="field-label" for="sCode">Setup code</label>
+        <input id="sCode" type="text" class="name" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        <label class="field-label" for="sName">Your name</label>
+        <input id="sName" type="text" class="name" maxlength="60" autocomplete="name" required>
+        <label class="field-label" for="sEmail">Email</label>
+        <input id="sEmail" type="email" class="name" autocomplete="username" required>
+        <label class="field-label" for="sPass">Password (at least 10 characters)</label>
+        <input id="sPass" type="password" class="name" autocomplete="new-password" minlength="10" maxlength="72" required>
+        <label class="field-label" for="sPass2">Password again</label>
+        <input id="sPass2" type="password" class="name" autocomplete="new-password" minlength="10" maxlength="72" required>
+        <p class="acct-err" id="setupErr" role="alert"></p>
+        <div class="actions"><button class="btn primary" id="setupBtn">Create teacher account</button><button class="btn" type="button" id="backToSignin">Back</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dash" class="hidden">
+    <div class="card">
+      <h2>Add a student</h2>
+      <p class="lead">Students sign in on the Maths Hub with this username and password. They don't need an email.</p>
+      <form id="addForm">
+        <label class="field-label" for="aName">Student's name</label>
+        <input id="aName" type="text" class="name" maxlength="60" autocomplete="off" required>
+        <label class="field-label" for="aUser">Username</label>
+        <input id="aUser" type="text" class="name" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        <p class="hint-text">3 to 30 small letters, numbers, dots, dashes or underscores.</p>
+        <label class="field-label" for="aPass">Password</label>
+        <div class="row"><input id="aPass" type="text" class="name" maxlength="72" autocomplete="off" spellcheck="false" required> <button class="btn small" type="button" id="newPass">New password</button></div>
+        <p class="acct-err" id="addErr" role="alert"></p>
+        <div class="actions"><button class="btn primary" id="addBtn">Add student</button></div>
+      </form>
+      <div class="note-box hidden" id="addDone"></div>
+    </div>
+    <div class="card">
+      <h2>Students</h2>
+      <p class="lead" id="listLead"></p>
+      <div class="table-wrap"><table class="tb roster" id="roster"></table></div>
+    </div>
+  </section>
+</div>
+<script>window.MH_AUTH_KEY = 'mhTeacherAuth.v1';</script>
+<script src="cloud-config.js?v=1"></script>
+<script src="cloud.js?v=1"></script>
+<script src="engine.js?v=4"></script>
+<script src="teacher.js?v=1"></script>
+</body>
+</html>
